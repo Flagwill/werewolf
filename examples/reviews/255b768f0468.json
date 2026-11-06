@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "game_id": "255b768f0468",
+  "source_hash": "190f8cb6125216235503090f210b260624ac69042aecea8771ad41fc6e65d08b",
+  "created_at": "2026-11-06T12:54:33.510399+00:00",
+  "status": "error",
+  "provider": "myai",
+  "model": "minimax-code-global/MiniMax-M3.1-Flash",
+  "generation": {
+    "temperature": 0.9,
+    "max_tokens": 32768,
+    "reasoning_effort": "max"
+  },
+  "players": [
+    {
+      "actor": 1,
+      "name": "林序",
+      "role": "villager",
+      "content": {
+        "summary": "我是1号林序，身份为村民，首夜即出局，因此没有发言、查验或投票，无法评价自己的站边效果。赛后看，3号报称首夜查验5号，5号随后被放逐，3号又于次夜出局；这些都是后续公开事件，不能倒推为我当时已掌握的信息。",
+        "key_moment": {
+          "event_ids": [
+            6,
+            12,
+            25,
+            30
+          ],
+          "analysis": "我首夜出局时，只知道自己死亡及身份为村民，场上尚无公开查验、发言或票型，因此没有可归因于我的关键判断。赛后从事件链看，3号的查验声称与5号被投形成强关联，但这只能用于复盘，不能当作我当时依据。"
+        },
+        "lesson": "最大局限是首夜便失去行动机会；我无法评估或改善局面，也不能把后续事件包装成自己的贡献。",
+        "next_time": "下次若首夜存活，开局先明确身份与站边标准，持续记录他人的公开发言和票型；若夜间出局，则只依据已公开事件复盘，不虚构行动。"
+      },
+      "generation": {
+        "parameters": {
+          "temperature": 0.9,
+          "max_tokens": 32768,
+          "reasoning_effort": "max"
+        },
+        "requested_model": "minimax-code-global/MiniMax-M3.1-Flash",
+        "served_model": "MiniMax-M3.1-Flash",
+        "usage": {
+          "completion_tokens": 1046,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 4144,
+          "prompt_tokens_details": {
+            "cache_write_tokens": 0,
+            "cached_tokens": 128
+          },
+          "total_tokens": 5190
+        },
+        "finish_reason": "stop",
+        "seconds": 14.5
+      }
+    },
+    {
+      "actor": 2,
+      "name": "沈雾",
+      "role": "wolf",
+      "content": {
+        "summary": "我是狼人，队友是5号。首夜袭击1号后，3号报出“验5为狼”时，我因该结果符合自己已知的队友身份，反而判断其很可能是真预言家；我仍以延迟亮牌为由改投3号，夜里再将其袭击出局。第2天我由3号转投4号，最终被4、6共同投出；赛后看，连续转向留下的票型轨迹才是致命破绽。",
+        "key_moment": {
+          "event_ids": [
+            12,
+            15,
+            20,
+            28
+          ],
+          "analysis": "3号报“查验5号为狼”时，我只知道5号是自己队友，因此这条查验与事实相符，并使我更怀疑3号是真预言家；但为维持村民表象，我抓住其延迟亮牌和措辞错位改投3号。该选择虽配合夜袭除掉真预言家，却留下首轮清晰转向。"
+        },
+        "lesson": "我会拆真预言家，却不该把每次转向都说成独立逻辑；连续改票、连续攻击好人，最终让票型自己完成定罪。",
+        "next_time": "下次我先固定一条可解释的公开立场，投票前后不随意换靶；若必须转向，就一次完成并准备夜间止损，避免留下连续票型。"
+      },
+      "generation": {
+        "parameters": {
+          "temperature": 0.9,
+          "max_tokens": 32768,
+          "reasoning_effort": "max"
+        },
+        "requested_model": "minimax-code-global/MiniMax-M3.1-Flash",
+        "served_model": "MiniMax-M3.1-Flash",
+        "usage": {
+          "completion_tokens": 2690,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 35436,
+          "prompt_tokens_details": {
+            "cache_write_tokens": 0,
+            "cached_tokens": 0
+          },
+          "total_tokens": 38126
+        },
+        "finish_reason": "stop",
+        "seconds": 16.34
+      }
+    },
+    {
+      "actor": 3,
+      "name": "陆白",
+      "role": "seer",
+      "content": {
+        "summary": "我是预言家3号。首夜查验5号为狼，白天亮身份并推动投票，5号被放逐；次夜我又查验2号为狼，却在自己发言前夜里出局。最终好人获胜。复盘看，查验方向正确，但首轮直到被点名才亮牌，且我误把5号的“要求依据”说成“5号的查验”，让2号、5号以延迟亮牌为由转投我，削弱了预言家的公信力。",
+        "key_moment": {
+          "event_ids": [
+            5,
+            12,
+            14,
+            25
+          ],
+          "analysis": "首夜真实查验明确5号为狼后，我在被点名时公开预言家并投5，依据是自己的查验结果；最终3票将5号放逐。只是我误说“没有回应5号的查验”，而5号当时只要求依据，这给了2号、5号质疑我延迟亮牌的切口。"
+        },
+        "lesson": "查验可以暂缓公开，但发言用词必须精确。我应区分“要求依据”与“声称查验”，并在被质疑时用查验事实、公开时点和票型回应，避免让口误变成身份争议。",
+        "next_time": "以后查验后先记下准确措辞，公开时说“5号要求依据，但未声称查验”；遭质疑只陈述事实和票型，不争辩对方动机，也不在证据不足时追加怀疑。"
+      },
+      "generation": {
+        "parameters": {
+          "temperature": 0.9,
+          "max_tokens": 32768,
+          "reasoning_effort": "max"
+        },
+        "requested_model": "minimax-code-global/MiniMax-M3.1-Flash",
+        "served_model": "MiniMax-M3.1-Flash",
+        "usage": {
+          "completion_tokens": 1887,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 18130,
+          "prompt_tokens_details": {
+            "cache_write_tokens": 0,
+            "cached_tokens": 187
+          },
+          "total_tokens": 20017
+        },
+        "finish_reason": "stop",
+        "seconds": 20.03
+      }
+    },
+    {
+      "actor": 4,
+      "name": "许星",
+      "role": "villager",
+      "content": {
+        "summary": "我是4号普通村民。首轮我没有把1号出局当作狼证，而是先收集发言；3号公开声称查验5号后，我结合6号同向投了5号。次日3号夜间出局，我依据2号与5号共同投3、随后转攻我的票型与转向，最终投2号，好人阵营最终获胜。赛后看方向正确，但我一度“不能证明”却暂站2号，论证不够严谨。",
+        "key_moment": {
+          "event_ids": [
+            25,
+            30,
+            37,
+            41
+          ],
+          "analysis": "第二日最终投2号时，我的依据是：首日2号与5号共同投3，而3号随后夜间出局；次日2号又转投我，6号指出其在切割票型。当时这些是公开事实与推断，3号身份仍未公开；我据此维持对2号的怀疑。"
+        },
+        "lesson": "我的主要局限不是票型，而是表达自相矛盾：第二日先说夜间出局不能证明2号有罪，却又暂站2号，遭质问后才补足依据，让2号得以反问并转移火力。",
+        "next_time": "下次发言按“公开事实—玩家声称—我的推断”三层表述；站边前给出一条可验证的票型联系，若只有方向性怀疑，就标明低置信度并说明改票条件。"
+      },
+      "generation": {
+        "parameters": {
+          "temperature": 0.9,
+          "max_tokens": 32768,
+          "reasoning_effort": "max"
+        },
+        "requested_model": "minimax-code-global/MiniMax-M3.1-Flash",
+        "served_model": "MiniMax-M3.1-Flash",
+        "usage": {
+          "completion_tokens": 2106,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 29332,
+          "prompt_tokens_details": {
+            "cache_write_tokens": 0,
+            "cached_tokens": 256
+          },
+          "total_tokens": 31438
+        },
+        "finish_reason": "stop",
+        "seconds": 13.25
+      }
+    },
+    {
+      "actor": 5,
+      "name": "江野",
+      "role": "wolf",
+      "content": {
+        "summary": "我是狼人5号，首夜与2号共同袭击1号，白天装普通村民。3号自称预言家并称查验我时，我没把声称当事实，而是抓住延迟亮牌和“5号的查验”这一表述矛盾反投3号；最终3号获2票、5号获3票，我被放逐。赛后看，3号当夜被狼袭击且查验线获好人采信，我很可能把攻击落在了真预言家的口径上。",
+        "key_moment": {
+          "event_ids": [
+            12,
+            17,
+            25,
+            28
+          ],
+          "analysis": "当时我只知道3号自称预言家、声称首夜查我是狼，并未掌握其真实身份；我据其延迟公开及“未回应5号的查验”的措辞，判断更像抢归票，于是与2号投3。赛后结合2号夜袭3号及后续票线，我很可能攻击了真预言家而非假身份。"
+        },
+        "lesson": "我把可解释的口误当成身份铁证，低估了预言家夜间验人的信息价值；狼人反投真预言家时，一旦票型落后就应及时止损，避免两狼同时暴露。",
+        "next_time": "再遇查验争议，我先区分口误与逻辑矛盾，再比较各方票型；若对方证据链明显占优，就顺势投狼队友，避免把两票都送到好人身上。"
+      },
+      "generation": {
+        "parameters": {
+          "temperature": 0.9,
+          "max_tokens": 32768,
+          "reasoning_effort": "max"
+        },
+        "requested_model": "minimax-code-global/MiniMax-M3.1-Flash",
+        "served_model": "MiniMax-M3.1-Flash",
+        "usage": {
+          "completion_tokens": 2810,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 13616,
+          "prompt_tokens_details": {
+            "cache_write_tokens": 0,
+            "cached_tokens": 256
+          },
+          "total_tokens": 16426
+        },
+        "finish_reason": "stop",
+        "seconds": 21.06
+      }
+    },
+    {
+      "actor": 6,
+      "name": "苏青",
+      "role": "villager",
+      "content": {
+        "summary": "我是6号普通村民，没有查验信息。首日我先收集发言，3号公开自称查验5号后，我结合2、5同步质疑3号的票型投了5；第二日又依据2号与5号共同投3、随后转攻4号的轨迹改投2号。赛后两票帮助好人获胜，但当时我掌握的都只是公开声称与行为，不能当作已验真的身份。",
+        "key_moment": {
+          "event_ids": [
+            12,
+            24,
+            25,
+            30
+          ],
+          "analysis": "首日我选择投5，而非跟2、5投3。当时依据是3号自称首夜查验5为狼，且2、5同步把矛头转向3号；3号随后夜间出局，使这条查验线更可信，但当时我并未验真3号身份。"
+        },
+        "lesson": "我的局限是无查验时仍让3号的身份声称承担了较高权重，也没有更早聚焦2、5的同票；协调式追问可以更短，把时间留给票型比较。",
+        "next_time": "下次我会明确区分“身份声称”与“已验证信息”，记录每次转向及同票关系；遇到异常先要求具体解释，再按票型与查验权重共同投票。"
+      },
+      "generation": {
+        "parameters": {
+          "temperature": 0.9,
+          "max_tokens": 32768,
+          "reasoning_effort": "max"
+        },
+        "requested_model": "minimax-code-global/MiniMax-M3.1-Flash",
+        "served_model": "MiniMax-M3.1-Flash",
+        "usage": {
+          "completion_tokens": 1964,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens": 29222,
+          "prompt_tokens_details": {
+            "cache_write_tokens": 0,
+            "cached_tokens": 256
+          },
+          "total_tokens": 31186
+        },
+        "finish_reason": "stop",
+        "seconds": 13.32
+      }
+    }
+  ],
+  "coach": null,
+  "error": "模型服务连接失败或超时，请检查网络后重试。",
+  "stats": {
+    "requests": 9,
+    "tokens": 142383,
+    "seconds": 1298.84
+  }
+}

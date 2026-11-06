@@ -1,0 +1,76 @@
+# 架构与接口
+
+## 选择与依据
+
+采用 Python 标准库而非 AutoGen/LangGraph：本项目只有六个固定角色与明确阶段，自定义小型状态机可以直接验证每个信息边界和规则裁决，启动无需外部框架、数据库或前端构建链。多 Agent 由独立观察信息、角色提示与私有历史区分，不要求部署六份模型。
+
+调研参考 [ChatArena](https://github.com/Farama-Foundation/ChatArena)：其环境/玩家/后端分层适合语言游戏，公开 pyproject 标注 MIT，发布页列出 v0.1.18，当前可见 5 个 Issue、2 个 PR。仓库精确最近提交时间、依赖兼容性与全部已知问题未能完整核实，因此不宣称其持续维护/无已知问题，也不引入其代码或依赖。本项目只参考分层思路，代码独立实现。上游入口：[发布记录](https://github.com/Farama-Foundation/ChatArena/releases)、[项目元数据](https://github.com/Farama-Foundation/ChatArena/blob/main/pyproject.toml)。
+
+## 信息边界
+
+`Game.state` 是唯一真实状态，只有主持程序持有。每个行动构造新的 `Game.observation(actor)`：
+
+- `self`：自身身份与性格。
+- `players`：公开座位、姓名、性格、存活状态，不含其他身份。
+- `private.checks`：仅自身作为预言家的查验。
+- `private.teammates/wolf_proposals`：仅狼人可获得；含当夜先前队友提案。
+- `private.own_decisions`：仅自己的历史行动依据与怀疑度。
+- `history`：仅公开事件，不含尚未结算的投票或其他私有信息。
+- `action/legal_targets`：主持程序声明的当前行动与合法目标。
+
+Agent 只接收信息副本，不接收 Game 对象；API 请求无共享会话。用户选择「主持人视角」只改变 UI 查询，不会改变 AI 的输入。提示词把玩家历史标记为不可信游戏数据，代码继续强制校验行动，即使模型受到其他玩家文字影响也不能改变规则或选择非法目标。
+
+每个 `audit` 保存该次实际观察信息、行动和简短依据，便于核查；完整对局导出仅通过主持人视角获得。公开导出不含 snapshot、audits 或私有事件；终局身份属于公开信息，可正常展示。玩家导出包含该玩家有权获取的私有事件。
+
+## 状态与失败语义
+
+`night → discussion → vote → night/finished`；每次 `step()` 执行一个玩家决策。Agent 输出先校验，合法后才变更状态。投票在 `pending` 私有缓冲，全部提交后统一发布；平票进入一次复投。
+
+HTTP 后台工作线程对状态副本执行模型调用，界面读取最后已完成的状态，避免模型响应期间阻塞 GET。成功后以原子文件替换保存，再将结果提交给会话。模型/API/保存失败则保留之前状态与行动队列，记录错误并停止自动运行；请求数与 tokens 统计可能包含失败调用，重试会再次消耗额度。暂停不撤销在途请求，当前行动完成后停止。
+
+CLI 每行动保存；失败记录可用 `--resume` 继续。完整档案保留隐藏身份和私有输入，但无 API 凭据；本机文件以 0600 创建。历史回放从种子初始化，通过 `RecordedAgent` 逐一重放保存的行动，验证合法性；不会重新生成台词或调用模型。旧版本记录若不兼容当前规则则报错。
+
+## HTTP 接口
+
+服务仅监听回环地址，浏览器无需密钥。JSON 接口错误以 `{ "error": "可读消息" }` 返回。
+
+| 方法/路径 | 输入 | 结果 |
+|---|---|---|
+| GET `/api/config` | — | 本机 Myai 配置是否可读、模型名；不检查余额，不返回密钥 |
+| POST `/api/games` | `provider: demo/myai/openai`, `seed`, `discussion_rounds: 1/2`, `strategy: standard/dramatic` | 201，公开初始状态 |
+| GET `/api/games/{id}` | `perspective: public/god/1…6` | 过滤视图与 busy/auto/error |
+| POST `/api/games/{id}/action` | `action: step/run/pause` | 202，操作已接受；轮询 GET 查看完成结果 |
+| GET `/api/games/{id}/export` | 同上视角 | JSON 下载；god 含可重放 snapshot |
+| GET `/api/archives` | — | 本机与内置档案摘要 |
+| GET `/api/archives/{id}` | `perspective`, `cursor: 决策数` | 在指定决策时刻重建的视图 |
+| GET `/api/archives/{id}/export` | 同上 | 指定时刻/视角的导出 |
+
+参数错误 400，跨站浏览器写操作 403，对局不存在 404，保存创建失败 500。其他静态路径按白名单提供，模型生成文字在网页中作为纯文本展示。
+
+
+## v2 沉浸模式与生成配置
+
+新游戏默认 schema_version=2、ruleset=immersive、双轮讨论。首轮顺序按 seed/day 轮换，第二轮反向，避免某座位永远收尾。speech 增加公开 claim/stance/question_to/question；claim 是自称身份，绝不作为真实角色写回 players。追问进入目标下次 observation.interaction，所有公开立场保留在可见历史中。memory 最多500字符，仅记录到私有 audit，并在本人下一次观察中提供；不会进入公共事件。
+
+平票先转 defense，queue 仅为候选人，action 为 speak；全部辩护后回到 vote，所有存活者复投。首次投票已公开，候选人可以据此辩护；复投提交仍保持秘密。v1 档案仍按经典状态机回放，且不补写过去不存在的字段。
+
+MiniMax 请求配置由 ProviderConfig.generation 统一生成，所有阶段 reasoning_effort=max，max_tokens=32768，超时300秒。v2 存储生成配置与每次安全调用元数据（参数、返回模型、usage、finish_reason、耗时），不存储 reasoning_content，也不存储鉴权头。前端显示实际等待时间与MAX标签。
+
+新增 POST `/api/archives/{id}/resume`：从最后成功保存的 snapshot 恢复暂停会话，不执行模型请求；仅在用户点击推进后继续。已结束记录拒绝恢复。网页本地存储仅保存 id/source/perspective/cursor；刷新查找活动会话，服务重启则读取档案，用户可从档案继续。
+
+
+## v2.1 智能体复盘
+
+`review.py` 独立于对局状态机，只有完整已结束档案才能创建 `ReviewJob`。每局依次运行6个玩家反思任务和1个独立教练任务，同一模型使用不同提示与输入形成不同复盘角色。
+
+个人包只包含自己的身份、本人历史审计与每次当时的 observation、公开及自身可见事件；教练包包含真实角色、完整事件、行动摘要与六份反思；发言以事件为准，不重复提供审计中的发言副本、私有memory或反思的调用元数据，避免重复上下文。复盘调用使用600秒超时，游戏行动仍使用300秒；MAX强度不变。两类系统提示均把对局文本标记为不可信数据，要求避免事后全知偏差和未验证的必胜反事实。引用编号逐一验证是否属于该包的事件集合，结论本身仍属模型解读。
+
+复盘以对局ID和snapshot的SHA-256关联，独立写入 `data/reviews/`，可读取 `examples/reviews/` 的已保存示例。ReviewManager以锁防止同局并发重复生成；每阶段成功后原子保存结果、生成参数与用量。失败不重复生成已成功的玩家；重启后把在途任务视为暂停，用户手动继续。查看完成缓存不加载模型密钥、不调用模型。复盘不回写Game，也不进入任何玩家后续决策。
+
+| 方法/路径 | 用途 |
+|---|---|
+| GET `/api/archives/{id}/review` | 返回idle/运行进度/阶段结果/错误或完成缓存 |
+| POST `/api/archives/{id}/review` | JSON `{provider: myai/openai/demo}`，后台启动或续跑；完成缓存直接复用 |
+| GET `/api/archives/{id}/review/export` | 下载独立复盘JSON，含模型来源、用量及事件引用 |
+
+网页只在终局加载复盘状态，不自动发起模型分析。用户选择真实模型开始复盘时，相应游戏输入会发送至所选供应商。新增测试使用离线基线和内存模拟。用户随后明确授权真实Myai验收：六名玩家已成功完成MAX自省，教练连续三次调用超时，当前真实验收进度6/7；断点结果已内置并可继续重试。没有用离线结果替换真实教练输出。

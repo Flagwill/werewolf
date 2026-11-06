@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>雾隐 · AI 狼人杀</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="雾隐首页"><span class="brand-icon">◒</span><strong>雾隐<span>WEREWOLF</span></strong></a>
+  <nav aria-label="主导航"><button class="nav-active" id="room-nav">对局室</button><button id="archive-nav">对局档案 <span>↗</span></button><button id="rules-nav">玩法说明</button></nav>
+  <div class="connection"><span class="status-dot"></span> LOCAL GAME ROOM <span class="version">v2.1</span></div>
+</header>
+<main>
+  <section class="intro">
+    <div><div class="eyebrow"><span></span> MULTI-AGENT SOCIAL DEDUCTION</div><h1>六个智能体，<em>各怀心事。</em></h1><p>当 AI 学会隐藏身份，每一句话都值得重新推敲。</p></div>
+    <div class="intro-actions"><button class="button ghost" id="export-button" disabled>↓ <span>导出记录</span></button><button class="button primary" id="new-button">＋ 开始新对局</button></div>
+  </section>
+  <section class="session-strip" aria-label="对局信息">
+    <div class="strip-title"><span class="live-dot"></span><strong id="game-status">等待开局</strong><span id="game-id">准备进入迷雾</span></div>
+    <div class="strip-metrics"><span>存活 <b id="alive-count">6 / 6</b></span><span>随机种子 <b id="seed-label">—</b></span><span id="source-badge" class="source-badge">独立身份 · 信息隔离</span></div>
+  </section>
+  <div id="error-banner" class="error-banner" role="alert" hidden></div>
+  <div class="workspace">
+    <section class="arena panel">
+      <div class="panel-heading"><div><span class="section-number">01</span><h2>迷雾议事厅</h2></div><label class="view-label">观察视角 <select id="perspective" aria-label="观察视角"><option value="public">公开视角</option><option value="god">主持人 · 全知</option><option value="1">1号 · 林序</option><option value="2">2号 · 沈雾</option><option value="3">3号 · 陆白</option><option value="4">4号 · 许星</option><option value="5">5号 · 江野</option><option value="6">6号 · 苏青</option></select></label></div>
+      <div class="arena-scene">
+        <div class="scene-grain"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <svg class="forest" viewBox="0 0 900 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 220V100L70 160 150 65 215 160 300 100 380 185 450 85 525 160 620 45 720 150 800 60 900 130V220Z" fill="#172824"/><path d="M0 220V165L110 110 220 195 330 145 450 205 570 120 680 190 790 135 900 185V220Z" fill="#10201e"/></svg>
+        <div class="table-center"><div class="moon">◒</div><span class="table-kicker">THE HIDDEN TRUTH</span><h3 id="phase-title">长夜将至</h3><p id="phase-subtitle">身份藏在迷雾里，真相留在对话中。</p><div class="phase-track"><span data-phase="night">夜晚</span><i></i><span data-phase="discussion">讨论</span><i></i><span data-phase="vote">投票</span></div></div>
+        <div id="players" class="players"></div>
+      </div>
+      <div class="arena-footer"><span><i class="legend-dot"></i> 存活 <i class="legend-dot dead"></i> 出局</span><span id="view-hint">公开视角仅展示所有玩家可见的信息</span></div>
+    </section>
+    <section class="conversation panel">
+      <div class="panel-heading"><div><span class="section-number">02</span><h2>对局观察</h2></div><span class="small-tag" id="event-count">0 条记录</span></div>
+      <div class="tabbar" role="tablist" aria-label="对局记录"><button class="active" role="tab" aria-selected="true" data-tab="events">发言与事件</button><button role="tab" aria-selected="false" data-tab="votes">投票记录</button><button role="tab" aria-selected="false" data-tab="audits">决策观察 <span class="lock-icon">◇</span></button></div>
+      <div class="feed-filter"><span id="feed-caption">跟随对话，寻找破绽</span><select id="day-filter" aria-label="筛选天数"><option value="all">全部天数</option></select></div>
+      <div id="feed" class="feed" aria-live="polite"><div class="empty"><div class="empty-symbol">“</div><h3>故事还没有开始</h3><p>六个独立的身份，六种不同的立场。<br>开启一场对局，观察它们如何推理与博弈。</p><button class="text-button" id="empty-start">创建第一场对局 ↗</button></div></div>
+      <div class="feed-footer"><span class="status-dot"></span><span id="feed-footer-text">发言由玩家自主决策，规则由主持程序执行</span></div>
+    </section>
+  </div>
+  <section class="control-bar panel">
+    <div class="control-description"><div class="control-icon" id="control-icon">☾</div><div><strong id="control-title">准备好，进入这场博弈</strong><p id="control-subtitle">选择真实模型或离线演示，随时暂停观察。</p></div></div>
+    <div class="control-actions"><span id="decision-count">0 次决策</span><button class="button ghost" id="step-button" disabled>下一步 <span>→</span></button><button class="button primary" id="run-button" disabled>▶ 自动对局</button></div>
+  </section>
+  <section id="replay-bar" class="replay-bar panel" hidden><strong>↺ 档案回放</strong><button class="icon-button" id="replay-back" aria-label="回放上一步">−</button><input id="replay-slider" type="range" min="0" max="1" value="0" aria-label="回放决策进度"><button class="icon-button" id="replay-next" aria-label="回放下一步">＋</button><span id="replay-progress">0 / 0</span><button class="button ghost compact" id="replay-play">▶ 播放</button><button id="continue-button" class="button primary compact" hidden>继续对局 →</button></section>
+  <section id="review-panel" class="panel review-panel" hidden><div class="panel-heading"><div><span class="section-number">03</span><h2>终局复盘 · 真相浮出迷雾</h2></div><span class="small-tag">实际对局记录</span></div><div id="review-content"></div></section>
+  <section id="ai-review-panel" class="panel review-panel" hidden>
+    <div class="panel-heading"><div><span class="section-number">04</span><h2>AI 复盘室 · 玩家自省与教练点评</h2></div><span class="small-tag" id="ai-review-source">赛后专属</span></div>
+    <div class="ai-review-toolbar"><p>六名玩家回顾自己的实际判断，再由独立教练综合分析关键转折。<br>真实模型使用 MAX 思考；生成结果会保存，后续查看不重复调用。</p><div class="ai-review-controls"><select id="review-provider" aria-label="复盘模型"><option value="myai">Myai · MiniMax MAX</option><option value="openai">自定义 API</option><option value="demo">离线规则演示 · 非模型</option></select><button class="button primary compact" id="ai-review-start">开始 AI 复盘 →</button><button class="button ghost compact" id="ai-review-export" hidden>↓ 导出复盘</button></div></div>
+    <div id="ai-review-progress" class="ai-review-progress" role="status">等待开始 · 共7个阶段</div><div id="ai-review-error" class="form-error ai-review-error" role="alert" hidden></div>
+    <div id="ai-review-content" class="ai-review-content"></div>
+  </section>
+  <footer class="page-footer"><span>雾隐 / AI WEREWOLF LAB</span><p>同一个模型，不同的身份。观察合作、推理与游戏中的策略性欺骗。</p><span>6 AGENTS · 1 GAME MASTER</span></footer>
+</main>
+<dialog id="setup-dialog"><form id="setup-form"><div class="dialog-heading"><div><div class="eyebrow">A NEW EXPERIMENT</div><h2>开启一场身份博弈</h2></div><button type="button" class="icon-button close-dialog" aria-label="关闭">✕</button></div><p class="dialog-copy">2 名狼人 · 1 名预言家 · 3 名村民<br>每个玩家拥有独立身份、可见信息与决策记录。</p>
+  <label class="form-field">玩家驱动<select name="provider" id="provider-select"><option value="myai">真实模型 · Myai / MiniMax M3.1 Flash</option><option value="demo">离线演示 · 启发式程序（非大模型）</option><option value="openai">自定义 · OpenAI 兼容 API / Ollama</option></select></label><p class="field-help" id="provider-help">本机读取 Magpie Myai 配置，密钥不会传到浏览器。</p>
+  <label class="form-field">对局模式<select name="ruleset" id="ruleset-select"><option value="immersive">沉浸模式 · 点名追问 / 反向回应 / 平票PK</option><option value="classic">经典模式 · 按座位讨论 / 直接复投</option></select></label>
+  <div class="form-grid"><label class="form-field">随机种子<input name="seed" type="number" min="0" max="4294967295" value="42" required></label><label class="form-field">每天讨论轮数<select name="rounds"><option value="2">2 轮 · 陈述与回应（推荐）</option><option value="1">1 轮 · 紧凑对局</option></select></label></div>
+  <label class="form-field">策略风格<select name="strategy"><option value="standard">自然博弈 · 证据与独立判断</option><option value="dramatic">激烈交锋 · 鼓励试探与身份对跳</option></select></label>
+  <div class="form-note"><strong>MiniMax 推理强度：MAX</strong><br>保留充分的思考预算，每个行动可能等待较久；生成过程中可查看已完成的发言，暂停将在当前行动结束后生效。离线演示无需网络。</div><div id="setup-error" class="form-error" role="alert"></div><button class="button primary wide" id="create-button" type="submit">分配身份，进入对局 →</button></form></dialog>
+<dialog id="archive-dialog"><div class="dialog-heading"><div><div class="eyebrow">THE ARCHIVE</div><h2>对局档案</h2></div><button class="icon-button close-dialog" aria-label="关闭">✕</button></div><p class="dialog-copy">重新走进一场对局。回放使用真实保存的决策，不再次调用模型。</p><div id="archive-list"></div></dialog>
+<dialog id="rules-dialog"><div class="dialog-heading"><div><div class="eyebrow">HOW IT WORKS</div><h2>迷雾中的规则</h2></div><button class="icon-button close-dialog" aria-label="关闭">✕</button></div><div class="rules-content"><div><b>01 / 隐藏身份</b><p>六人局：2 狼人、1 预言家、3 村民。狼人知道队友；预言家知道自己的查验；村民只知道自己身份。</p></div><div><b>02 / 夜晚行动</b><p>两名狼人依次提名非狼人，后者可见队友提案，多数票决定目标；同票取座位较小者。预言家查验其他存活玩家。夜晚同时结算，当夜出局的预言家仍可查验。</p></div><div><b>03 / 讨论与投票</b><p>沉浸模式逐日轮换首位，第二轮反向发言并回应点名追问；经典模式按座位发言。随后秘密投票，全部提交后同时公开；不能自投。最高票并列时，沉浸模式先让候选人各自PK辩护，再复投一次；仍并列则本日无人出局。出局者不公开身份。</p></div><div><b>04 / 胜负判定</b><p>狼人全灭，好人获胜；存活狼人不少于好人，狼人获胜。最多 8 天，达到上限则平局。终局揭晓身份。</p></div><div><b>05 / 观察与证据</b><p>切换视角仅改变观察者界面，不改变 AI 玩家获得的信息。主持人视角可查看私有行动和简短决策依据；这不是模型完整思考过程。实时对局自动保存在本机，可回放和导出。</p></div><div><b>06 / 两种驱动</b><p>真实模型模式中，所有发言和目标由 API 根据当时信息生成。离线演示使用启发式程序验证规则和界面，明确标注，不作为大模型实验结果。</p></div></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+</body></html>

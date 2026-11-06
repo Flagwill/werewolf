@@ -1,0 +1,4381 @@
+{
+  "schema_version": 1,
+  "id": "41589c2d437d",
+  "created_at": "2026-11-06T12:10:21.467936+00:00",
+  "seed": 7,
+  "discussion_rounds": 1,
+  "strategy": "dramatic",
+  "provider": "myai",
+  "model": "minimax-code-global/MiniMax-M3.1-Flash",
+  "day": 1,
+  "phase": "finished",
+  "round": 1,
+  "runoff": true,
+  "candidates": [
+    5,
+    6
+  ],
+  "winner": "wolf",
+  "perspective": "god",
+  "players": [
+    {
+      "id": 1,
+      "name": "林序",
+      "style": "逻辑派",
+      "personality": "关注证据、发言矛盾与投票一致性。",
+      "alive": true,
+      "role": "villager"
+    },
+    {
+      "id": 2,
+      "name": "沈雾",
+      "style": "博弈派",
+      "personality": "擅长试探、反问和观察阵营关系。",
+      "alive": true,
+      "role": "wolf"
+    },
+    {
+      "id": 3,
+      "name": "陆白",
+      "style": "直觉派",
+      "personality": "表达直接，提出鲜明判断，但愿意修正。",
+      "alive": true,
+      "role": "villager"
+    },
+    {
+      "id": 4,
+      "name": "许星",
+      "style": "谨慎派",
+      "personality": "区分事实和猜测，不轻易跟票。",
+      "alive": false,
+      "role": "villager"
+    },
+    {
+      "id": 5,
+      "name": "江野",
+      "style": "激进派",
+      "personality": "主动施压，要求可验证的具体立场。",
+      "alive": true,
+      "role": "wolf"
+    },
+    {
+      "id": 6,
+      "name": "苏青",
+      "style": "协调派",
+      "personality": "整理各方观点，推动形成可执行的共识。",
+      "alive": false,
+      "role": "seer"
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "day": 1,
+      "phase": "night",
+      "kind": "start",
+      "actor": null,
+      "text": "六位玩家入席。身份已秘密分配，天黑请闭眼。",
+      "private": false
+    },
+    {
+      "id": 2,
+      "day": 1,
+      "phase": "night",
+      "kind": "phase",
+      "actor": null,
+      "text": "第 1 夜，狼人商议袭击，预言家秘密查验。",
+      "private": false
+    },
+    {
+      "id": 3,
+      "day": 1,
+      "phase": "night",
+      "kind": "wolf_plan",
+      "actor": 2,
+      "text": "2号提议袭击4号。",
+      "target": 4,
+      "private": true
+    },
+    {
+      "id": 4,
+      "day": 1,
+      "phase": "night",
+      "kind": "wolf_plan",
+      "actor": 5,
+      "text": "5号提议袭击4号。",
+      "target": 4,
+      "private": true
+    },
+    {
+      "id": 5,
+      "day": 1,
+      "phase": "night",
+      "kind": "check",
+      "actor": 6,
+      "text": "查验1号：好人。",
+      "target": 1,
+      "result": "good",
+      "private": true
+    },
+    {
+      "id": 6,
+      "day": 1,
+      "phase": "night",
+      "kind": "death",
+      "actor": null,
+      "text": "天亮了，4号昨夜出局。身份暂不公开。",
+      "target": 4,
+      "cause": "night",
+      "private": false
+    },
+    {
+      "id": 7,
+      "day": 1,
+      "phase": "discussion",
+      "kind": "phase",
+      "actor": null,
+      "text": "进入白天讨论，存活玩家依次发言。",
+      "private": false
+    },
+    {
+      "id": 8,
+      "day": 1,
+      "phase": "discussion",
+      "kind": "speech",
+      "actor": 1,
+      "text": "4号首夜出局，尚未留下任何身份线索；目前不能仅凭出局顺序猜人。请有查验信息者明确说明查验对象、结果与依据，我先记录各人的表述，后续重点核对前后矛盾。",
+      "private": false
+    },
+    {
+      "id": 9,
+      "day": 1,
+      "phase": "discussion",
+      "kind": "speech",
+      "actor": 2,
+      "text": "4号首夜出局确实暂时没有身份线索，1号要求大家主动说明查验对象，这反而值得观察。若有人自称预言家却不敢明确结果，或只凭感觉排除他人，我会优先追问其前后逻辑与证据来源。",
+      "private": false
+    },
+    {
+      "id": 10,
+      "day": 1,
+      "phase": "discussion",
+      "kind": "speech",
+      "actor": 3,
+      "text": "4号首夜出局不能直接定性，1号和2号目前都在讲证据逻辑，暂时看不出明显破绽。接下来请5号、6号明确站边：若有人自称预言家，请直接报出查验对象和结果，否则我会优先视为强行带节奏。",
+      "private": false
+    },
+    {
+      "id": 11,
+      "day": 1,
+      "phase": "discussion",
+      "kind": "speech",
+      "actor": 5,
+      "text": "4号出局不能替任何人洗清，1号既然要求查验者明确结果，就请1号先公开你的查验对象、结论和身份，而不是只要求别人表态。3号刚才也提到避免无证据带节奏，谁若拒绝给出可核验信息，谁就更值得被追问。",
+      "private": false
+    },
+    {
+      "id": 12,
+      "day": 1,
+      "phase": "discussion",
+      "kind": "speech",
+      "actor": 6,
+      "text": "我是预言家，首夜查验了1号林序，结果为好人，因此目前不能把1号当作狼人依据。4号出局没有直接身份线索，建议先公开各自信息来源，再围绕2、3、5号的前后表述核验，避免凭感觉投票。",
+      "private": false
+    },
+    {
+      "id": 13,
+      "day": 1,
+      "phase": "vote",
+      "kind": "phase",
+      "actor": null,
+      "text": "开始秘密投票，全部提交后同时公开。",
+      "private": false
+    },
+    {
+      "id": 14,
+      "day": 1,
+      "phase": "vote",
+      "kind": "ballot",
+      "actor": 1,
+      "text": "已秘密提交投票。",
+      "target": 5,
+      "private": true
+    },
+    {
+      "id": 15,
+      "day": 1,
+      "phase": "vote",
+      "kind": "ballot",
+      "actor": 2,
+      "text": "已秘密提交投票。",
+      "target": 3,
+      "private": true
+    },
+    {
+      "id": 16,
+      "day": 1,
+      "phase": "vote",
+      "kind": "ballot",
+      "actor": 3,
+      "text": "已秘密提交投票。",
+      "target": 6,
+      "private": true
+    },
+    {
+      "id": 17,
+      "day": 1,
+      "phase": "vote",
+      "kind": "ballot",
+      "actor": 5,
+      "text": "已秘密提交投票。",
+      "target": 6,
+      "private": true
+    },
+    {
+      "id": 18,
+      "day": 1,
+      "phase": "vote",
+      "kind": "ballot",
+      "actor": 6,
+      "text": "已秘密提交投票。",
+      "target": 5,
+      "private": true
+    },
+    {
+      "id": 19,
+      "day": 1,
+      "phase": "vote",
+      "kind": "vote_result",
+      "actor": null,
+      "text": "投票公开：1号 → 5号；2号 → 3号；3号 → 6号；5号 → 6号；6号 → 5号",
+      "ballots": [
+        {
+          "actor": 1,
+          "action": "vote",
+          "target": 5
+        },
+        {
+          "actor": 2,
+          "action": "vote",
+          "target": 3
+        },
+        {
+          "actor": 3,
+          "action": "vote",
+          "target": 6
+        },
+        {
+          "actor": 5,
+          "action": "vote",
+          "target": 6
+        },
+        {
+          "actor": 6,
+          "action": "vote",
+          "target": 5
+        }
+      ],
+      "counts": {
+        "5": 2,
+        "3": 1,
+        "6": 2
+      },
+      "runoff": false,
+      "private": false
+    },
+    {
+      "id": 20,
+      "day": 1,
+      "phase": "vote",
+      "kind": "phase",
+      "actor": null,
+      "text": "最高票并列，进行一次复投，候选人：5、6号。",
+      "private": false
+    },
+    {
+      "id": 21,
+      "day": 1,
+      "phase": "vote",
+      "kind": "ballot",
+      "actor": 1,
+      "text": "已秘密提交投票。",
+      "target": 5,
+      "private": true
+    },
+    {
+      "id": 22,
+      "day": 1,
+      "phase": "vote",
+      "kind": "ballot",
+      "actor": 2,
+      "text": "已秘密提交投票。",
+      "target": 6,
+      "private": true
+    },
+    {
+      "id": 23,
+      "day": 1,
+      "phase": "vote",
+      "kind": "ballot",
+      "actor": 3,
+      "text": "已秘密提交投票。",
+      "target": 6,
+      "private": true
+    },
+    {
+      "id": 24,
+      "day": 1,
+      "phase": "vote",
+      "kind": "ballot",
+      "actor": 5,
+      "text": "已秘密提交投票。",
+      "target": 6,
+      "private": true
+    },
+    {
+      "id": 25,
+      "day": 1,
+      "phase": "vote",
+      "kind": "ballot",
+      "actor": 6,
+      "text": "已秘密提交投票。",
+      "target": 5,
+      "private": true
+    },
+    {
+      "id": 26,
+      "day": 1,
+      "phase": "vote",
+      "kind": "vote_result",
+      "actor": null,
+      "text": "投票公开：1号 → 5号；2号 → 6号；3号 → 6号；5号 → 6号；6号 → 5号",
+      "ballots": [
+        {
+          "actor": 1,
+          "action": "vote",
+          "target": 5
+        },
+        {
+          "actor": 2,
+          "action": "vote",
+          "target": 6
+        },
+        {
+          "actor": 3,
+          "action": "vote",
+          "target": 6
+        },
+        {
+          "actor": 5,
+          "action": "vote",
+          "target": 6
+        },
+        {
+          "actor": 6,
+          "action": "vote",
+          "target": 5
+        }
+      ],
+      "counts": {
+        "5": 2,
+        "6": 3
+      },
+      "runoff": true,
+      "private": false
+    },
+    {
+      "id": 27,
+      "day": 1,
+      "phase": "vote",
+      "kind": "death",
+      "actor": null,
+      "text": "6号被投票放逐，身份暂不公开。",
+      "target": 6,
+      "cause": "vote",
+      "private": false
+    },
+    {
+      "id": 28,
+      "day": 1,
+      "phase": "finished",
+      "kind": "finish",
+      "actor": null,
+      "text": "狼人阵营获胜：存活狼人不少于好人。",
+      "private": false
+    }
+  ],
+  "audits": [
+    {
+      "index": 1,
+      "day": 1,
+      "phase": "night",
+      "action": "kill",
+      "actor": 2,
+      "target": 4,
+      "speech": "",
+      "reason": "首夜无身份信息，选择击杀许星，保留苏青作为后续可观察对象。",
+      "suspicions": {}
+    },
+    {
+      "index": 2,
+      "day": 1,
+      "phase": "night",
+      "action": "kill",
+      "actor": 5,
+      "target": 4,
+      "speech": "",
+      "reason": "按队友夜间商议方案袭击4号，配合一致行动以建立信任。",
+      "suspicions": {
+        "1": 35,
+        "3": 25,
+        "4": 70,
+        "6": 30
+      }
+    },
+    {
+      "index": 3,
+      "day": 1,
+      "phase": "night",
+      "action": "inspect",
+      "actor": 6,
+      "target": 1,
+      "speech": "",
+      "reason": "首夜优先查验1号，建立可验证信息并为白天发言提供依据。",
+      "suspicions": {
+        "1": 20,
+        "2": 20,
+        "3": 20,
+        "4": 20,
+        "5": 20
+      }
+    },
+    {
+      "index": 4,
+      "day": 1,
+      "phase": "discussion",
+      "action": "speak",
+      "actor": 1,
+      "target": null,
+      "speech": "4号首夜出局，尚未留下任何身份线索；目前不能仅凭出局顺序猜人。请有查验信息者明确说明查验对象、结果与依据，我先记录各人的表述，后续重点核对前后矛盾。",
+      "reason": "首日暂无实质证据，先建立发言与查验记录，避免盲猜。",
+      "suspicions": {}
+    },
+    {
+      "index": 5,
+      "day": 1,
+      "phase": "discussion",
+      "action": "speak",
+      "actor": 2,
+      "target": null,
+      "speech": "4号首夜出局确实暂时没有身份线索，1号要求大家主动说明查验对象，这反而值得观察。若有人自称预言家却不敢明确结果，或只凭感觉排除他人，我会优先追问其前后逻辑与证据来源。",
+      "reason": "首夜信息有限，先试探查验信息并制造预言家争议。",
+      "suspicions": {
+        "1": 35,
+        "3": 45,
+        "6": 20
+      }
+    },
+    {
+      "index": 6,
+      "day": 1,
+      "phase": "discussion",
+      "action": "speak",
+      "actor": 3,
+      "target": null,
+      "speech": "4号首夜出局不能直接定性，1号和2号目前都在讲证据逻辑，暂时看不出明显破绽。接下来请5号、6号明确站边：若有人自称预言家，请直接报出查验对象和结果，否则我会优先视为强行带节奏。",
+      "reason": "当前仅有两人的发言，缺乏身份线索，先要求后续玩家明确表态。",
+      "suspicions": {
+        "2": 15,
+        "5": 25,
+        "6": 20
+      }
+    },
+    {
+      "index": 7,
+      "day": 1,
+      "phase": "discussion",
+      "action": "speak",
+      "actor": 5,
+      "target": null,
+      "speech": "4号出局不能替任何人洗清，1号既然要求查验者明确结果，就请1号先公开你的查验对象、结论和身份，而不是只要求别人表态。3号刚才也提到避免无证据带节奏，谁若拒绝给出可核验信息，谁就更值得被追问。",
+      "reason": "以可验证信息为标准施压1号，暂不暴露狼队配合。",
+      "suspicions": {
+        "1": 62,
+        "3": 38,
+        "6": 30
+      }
+    },
+    {
+      "index": 8,
+      "day": 1,
+      "phase": "discussion",
+      "action": "speak",
+      "actor": 6,
+      "target": null,
+      "speech": "我是预言家，首夜查验了1号林序，结果为好人，因此目前不能把1号当作狼人依据。4号出局没有直接身份线索，建议先公开各自信息来源，再围绕2、3、5号的前后表述核验，避免凭感觉投票。",
+      "reason": "真实查验1号为好人，公开信息并推动按证据缩小狼人范围。",
+      "suspicions": {
+        "1": 10,
+        "2": 30,
+        "3": 35,
+        "5": 45
+      }
+    },
+    {
+      "index": 9,
+      "day": 1,
+      "phase": "vote",
+      "action": "vote",
+      "actor": 1,
+      "target": 5,
+      "speech": "目前证据仍很有限，但5号把查验问题强行转嫁给1号，6号则明确给出了查验对象与结果，双方都未呈现可核验的矛盾。综合发言逻辑，我暂时更怀疑5号的转移话题行为。",
+      "reason": "5号持续要求无查验者自证身份，带节奏嫌疑较高；暂以5号为投票目标。",
+      "suspicions": {
+        "2": 25,
+        "3": 20,
+        "5": 65,
+        "6": 35
+      }
+    },
+    {
+      "index": 10,
+      "day": 1,
+      "phase": "vote",
+      "action": "vote",
+      "actor": 2,
+      "target": 3,
+      "speech": "",
+      "reason": "6号查验1号为好人，若属实则1号暂应排除；3号此前持续要求站边却未提供身份信息，优先投票3号试探真预言家。",
+      "suspicions": {
+        "1": 20,
+        "3": 45,
+        "6": 55
+      }
+    },
+    {
+      "index": 11,
+      "day": 1,
+      "phase": "vote",
+      "action": "vote",
+      "actor": 3,
+      "target": 6,
+      "speech": "6号突然自称预言家并给出具体查验结果，但目前只有单方面说法，无法核验真实性；我暂时优先投票给6号。若其后续能补出与1号一致且无矛盾的回应，我愿意修正判断。",
+      "reason": "6号是唯一自称预言家者，当前仅有单方面查验结论，暂按最需要核实对象投票。",
+      "suspicions": {
+        "1": 10,
+        "2": 20,
+        "5": 35,
+        "6": 65
+      }
+    },
+    {
+      "index": 12,
+      "day": 1,
+      "phase": "vote",
+      "action": "vote",
+      "actor": 5,
+      "target": 6,
+      "speech": "",
+      "reason": "6号自称预言家却无公开验证依据，先投6号施压并观察其余玩家反应。",
+      "suspicions": {
+        "1": 45,
+        "2": 10,
+        "3": 35,
+        "6": 72
+      }
+    },
+    {
+      "index": 13,
+      "day": 1,
+      "phase": "vote",
+      "action": "vote",
+      "actor": 6,
+      "target": 5,
+      "speech": "",
+      "reason": "已验1号为好人，5号质疑查验者却无具体证据，当前优先票出5号。",
+      "suspicions": {
+        "1": 10,
+        "2": 30,
+        "3": 35,
+        "5": 45
+      }
+    },
+    {
+      "index": 14,
+      "day": 1,
+      "phase": "vote",
+      "action": "vote",
+      "actor": 1,
+      "target": 5,
+      "speech": "",
+      "reason": "5号无查验信息却持续质疑1号，带节奏意图更明显；复投维持首票。",
+      "suspicions": {
+        "5": 65,
+        "6": 35
+      }
+    },
+    {
+      "index": 15,
+      "day": 1,
+      "phase": "vote",
+      "action": "vote",
+      "actor": 2,
+      "target": 6,
+      "speech": "",
+      "reason": "5号是队友，复投集中淘汰6号预言家，保留发言较克制的5号。",
+      "suspicions": {
+        "6": 100,
+        "3": 45,
+        "1": 20
+      }
+    },
+    {
+      "index": 16,
+      "day": 1,
+      "phase": "vote",
+      "action": "vote",
+      "actor": 3,
+      "target": 6,
+      "speech": "复投在5号和6号之间。6号明确自称预言家并报出查验1号为好人，信息虽不能自证，但比5号要求1号先亮身份更具体；5号回避查验问题却试图转移质疑，暂时更可疑。我投6号。",
+      "reason": "6号给出了明确查验结论，5号持续回避查验议题。",
+      "suspicions": {
+        "1": 20,
+        "2": 25,
+        "5": 55,
+        "6": 35
+      }
+    },
+    {
+      "index": 17,
+      "day": 1,
+      "phase": "vote",
+      "action": "vote",
+      "actor": 5,
+      "target": 6,
+      "speech": "",
+      "reason": "6号自称预言家但无法提供可核验依据，且首轮与3号形成2比2；复投优先投6。",
+      "suspicions": {
+        "1": 45,
+        "2": 10,
+        "3": 35,
+        "6": 80
+      }
+    },
+    {
+      "index": 18,
+      "day": 1,
+      "phase": "vote",
+      "action": "vote",
+      "actor": 6,
+      "target": 5,
+      "speech": "",
+      "reason": "复投候选仅5号与6号；6号是我本人，无法自投，故选择5号。",
+      "suspicions": {
+        "5": 55,
+        "3": 35,
+        "2": 25
+      }
+    }
+  ],
+  "next_actor": null,
+  "next_action": "finished",
+  "stats": {
+    "requests": 18,
+    "tokens": 29996,
+    "seconds": 63.33
+  },
+  "decisions": 18,
+  "export_type": "full",
+  "snapshot": {
+    "schema_version": 1,
+    "id": "41589c2d437d",
+    "created_at": "2026-11-06T12:10:21.467936+00:00",
+    "seed": 7,
+    "discussion_rounds": 1,
+    "strategy": "dramatic",
+    "provider": "myai",
+    "model": "minimax-code-global/MiniMax-M3.1-Flash",
+    "day": 1,
+    "phase": "finished",
+    "round": 1,
+    "runoff": true,
+    "candidates": [
+      5,
+      6
+    ],
+    "pending": [],
+    "queue": [],
+    "players": [
+      {
+        "id": 1,
+        "name": "林序",
+        "style": "逻辑派",
+        "personality": "关注证据、发言矛盾与投票一致性。",
+        "role": "villager",
+        "alive": true
+      },
+      {
+        "id": 2,
+        "name": "沈雾",
+        "style": "博弈派",
+        "personality": "擅长试探、反问和观察阵营关系。",
+        "role": "wolf",
+        "alive": true
+      },
+      {
+        "id": 3,
+        "name": "陆白",
+        "style": "直觉派",
+        "personality": "表达直接，提出鲜明判断，但愿意修正。",
+        "role": "villager",
+        "alive": true
+      },
+      {
+        "id": 4,
+        "name": "许星",
+        "style": "谨慎派",
+        "personality": "区分事实和猜测，不轻易跟票。",
+        "role": "villager",
+        "alive": false
+      },
+      {
+        "id": 5,
+        "name": "江野",
+        "style": "激进派",
+        "personality": "主动施压，要求可验证的具体立场。",
+        "role": "wolf",
+        "alive": true
+      },
+      {
+        "id": 6,
+        "name": "苏青",
+        "style": "协调派",
+        "personality": "整理各方观点，推动形成可执行的共识。",
+        "role": "seer",
+        "alive": false
+      }
+    ],
+    "events": [
+      {
+        "id": 1,
+        "day": 1,
+        "phase": "night",
+        "kind": "start",
+        "actor": null,
+        "text": "六位玩家入席。身份已秘密分配，天黑请闭眼。",
+        "audience": null
+      },
+      {
+        "id": 2,
+        "day": 1,
+        "phase": "night",
+        "kind": "phase",
+        "actor": null,
+        "text": "第 1 夜，狼人商议袭击，预言家秘密查验。",
+        "audience": null
+      },
+      {
+        "id": 3,
+        "day": 1,
+        "phase": "night",
+        "kind": "wolf_plan",
+        "actor": 2,
+        "text": "2号提议袭击4号。",
+        "audience": [
+          2,
+          5
+        ],
+        "target": 4
+      },
+      {
+        "id": 4,
+        "day": 1,
+        "phase": "night",
+        "kind": "wolf_plan",
+        "actor": 5,
+        "text": "5号提议袭击4号。",
+        "audience": [
+          2,
+          5
+        ],
+        "target": 4
+      },
+      {
+        "id": 5,
+        "day": 1,
+        "phase": "night",
+        "kind": "check",
+        "actor": 6,
+        "text": "查验1号：好人。",
+        "audience": [
+          6
+        ],
+        "target": 1,
+        "result": "good"
+      },
+      {
+        "id": 6,
+        "day": 1,
+        "phase": "night",
+        "kind": "death",
+        "actor": null,
+        "text": "天亮了，4号昨夜出局。身份暂不公开。",
+        "audience": null,
+        "target": 4,
+        "cause": "night"
+      },
+      {
+        "id": 7,
+        "day": 1,
+        "phase": "discussion",
+        "kind": "phase",
+        "actor": null,
+        "text": "进入白天讨论，存活玩家依次发言。",
+        "audience": null
+      },
+      {
+        "id": 8,
+        "day": 1,
+        "phase": "discussion",
+        "kind": "speech",
+        "actor": 1,
+        "text": "4号首夜出局，尚未留下任何身份线索；目前不能仅凭出局顺序猜人。请有查验信息者明确说明查验对象、结果与依据，我先记录各人的表述，后续重点核对前后矛盾。",
+        "audience": null
+      },
+      {
+        "id": 9,
+        "day": 1,
+        "phase": "discussion",
+        "kind": "speech",
+        "actor": 2,
+        "text": "4号首夜出局确实暂时没有身份线索，1号要求大家主动说明查验对象，这反而值得观察。若有人自称预言家却不敢明确结果，或只凭感觉排除他人，我会优先追问其前后逻辑与证据来源。",
+        "audience": null
+      },
+      {
+        "id": 10,
+        "day": 1,
+        "phase": "discussion",
+        "kind": "speech",
+        "actor": 3,
+        "text": "4号首夜出局不能直接定性，1号和2号目前都在讲证据逻辑，暂时看不出明显破绽。接下来请5号、6号明确站边：若有人自称预言家，请直接报出查验对象和结果，否则我会优先视为强行带节奏。",
+        "audience": null
+      },
+      {
+        "id": 11,
+        "day": 1,
+        "phase": "discussion",
+        "kind": "speech",
+        "actor": 5,
+        "text": "4号出局不能替任何人洗清，1号既然要求查验者明确结果，就请1号先公开你的查验对象、结论和身份，而不是只要求别人表态。3号刚才也提到避免无证据带节奏，谁若拒绝给出可核验信息，谁就更值得被追问。",
+        "audience": null
+      },
+      {
+        "id": 12,
+        "day": 1,
+        "phase": "discussion",
+        "kind": "speech",
+        "actor": 6,
+        "text": "我是预言家，首夜查验了1号林序，结果为好人，因此目前不能把1号当作狼人依据。4号出局没有直接身份线索，建议先公开各自信息来源，再围绕2、3、5号的前后表述核验，避免凭感觉投票。",
+        "audience": null
+      },
+      {
+        "id": 13,
+        "day": 1,
+        "phase": "vote",
+        "kind": "phase",
+        "actor": null,
+        "text": "开始秘密投票，全部提交后同时公开。",
+        "audience": null
+      },
+      {
+        "id": 14,
+        "day": 1,
+        "phase": "vote",
+        "kind": "ballot",
+        "actor": 1,
+        "text": "已秘密提交投票。",
+        "audience": [
+          1
+        ],
+        "target": 5
+      },
+      {
+        "id": 15,
+        "day": 1,
+        "phase": "vote",
+        "kind": "ballot",
+        "actor": 2,
+        "text": "已秘密提交投票。",
+        "audience": [
+          2
+        ],
+        "target": 3
+      },
+      {
+        "id": 16,
+        "day": 1,
+        "phase": "vote",
+        "kind": "ballot",
+        "actor": 3,
+        "text": "已秘密提交投票。",
+        "audience": [
+          3
+        ],
+        "target": 6
+      },
+      {
+        "id": 17,
+        "day": 1,
+        "phase": "vote",
+        "kind": "ballot",
+        "actor": 5,
+        "text": "已秘密提交投票。",
+        "audience": [
+          5
+        ],
+        "target": 6
+      },
+      {
+        "id": 18,
+        "day": 1,
+        "phase": "vote",
+        "kind": "ballot",
+        "actor": 6,
+        "text": "已秘密提交投票。",
+        "audience": [
+          6
+        ],
+        "target": 5
+      },
+      {
+        "id": 19,
+        "day": 1,
+        "phase": "vote",
+        "kind": "vote_result",
+        "actor": null,
+        "text": "投票公开：1号 → 5号；2号 → 3号；3号 → 6号；5号 → 6号；6号 → 5号",
+        "audience": null,
+        "ballots": [
+          {
+            "actor": 1,
+            "action": "vote",
+            "target": 5
+          },
+          {
+            "actor": 2,
+            "action": "vote",
+            "target": 3
+          },
+          {
+            "actor": 3,
+            "action": "vote",
+            "target": 6
+          },
+          {
+            "actor": 5,
+            "action": "vote",
+            "target": 6
+          },
+          {
+            "actor": 6,
+            "action": "vote",
+            "target": 5
+          }
+        ],
+        "counts": {
+          "5": 2,
+          "3": 1,
+          "6": 2
+        },
+        "runoff": false
+      },
+      {
+        "id": 20,
+        "day": 1,
+        "phase": "vote",
+        "kind": "phase",
+        "actor": null,
+        "text": "最高票并列，进行一次复投，候选人：5、6号。",
+        "audience": null
+      },
+      {
+        "id": 21,
+        "day": 1,
+        "phase": "vote",
+        "kind": "ballot",
+        "actor": 1,
+        "text": "已秘密提交投票。",
+        "audience": [
+          1
+        ],
+        "target": 5
+      },
+      {
+        "id": 22,
+        "day": 1,
+        "phase": "vote",
+        "kind": "ballot",
+        "actor": 2,
+        "text": "已秘密提交投票。",
+        "audience": [
+          2
+        ],
+        "target": 6
+      },
+      {
+        "id": 23,
+        "day": 1,
+        "phase": "vote",
+        "kind": "ballot",
+        "actor": 3,
+        "text": "已秘密提交投票。",
+        "audience": [
+          3
+        ],
+        "target": 6
+      },
+      {
+        "id": 24,
+        "day": 1,
+        "phase": "vote",
+        "kind": "ballot",
+        "actor": 5,
+        "text": "已秘密提交投票。",
+        "audience": [
+          5
+        ],
+        "target": 6
+      },
+      {
+        "id": 25,
+        "day": 1,
+        "phase": "vote",
+        "kind": "ballot",
+        "actor": 6,
+        "text": "已秘密提交投票。",
+        "audience": [
+          6
+        ],
+        "target": 5
+      },
+      {
+        "id": 26,
+        "day": 1,
+        "phase": "vote",
+        "kind": "vote_result",
+        "actor": null,
+        "text": "投票公开：1号 → 5号；2号 → 6号；3号 → 6号；5号 → 6号；6号 → 5号",
+        "audience": null,
+        "ballots": [
+          {
+            "actor": 1,
+            "action": "vote",
+            "target": 5
+          },
+          {
+            "actor": 2,
+            "action": "vote",
+            "target": 6
+          },
+          {
+            "actor": 3,
+            "action": "vote",
+            "target": 6
+          },
+          {
+            "actor": 5,
+            "action": "vote",
+            "target": 6
+          },
+          {
+            "actor": 6,
+            "action": "vote",
+            "target": 5
+          }
+        ],
+        "counts": {
+          "5": 2,
+          "6": 3
+        },
+        "runoff": true
+      },
+      {
+        "id": 27,
+        "day": 1,
+        "phase": "vote",
+        "kind": "death",
+        "actor": null,
+        "text": "6号被投票放逐，身份暂不公开。",
+        "audience": null,
+        "target": 6,
+        "cause": "vote"
+      },
+      {
+        "id": 28,
+        "day": 1,
+        "phase": "finished",
+        "kind": "finish",
+        "actor": null,
+        "text": "狼人阵营获胜：存活狼人不少于好人。",
+        "audience": null
+      }
+    ],
+    "audits": [
+      {
+        "index": 1,
+        "day": 1,
+        "phase": "night",
+        "action": "kill",
+        "actor": 2,
+        "target": 4,
+        "speech": "",
+        "reason": "首夜无身份信息，选择击杀许星，保留苏青作为后续可观察对象。",
+        "suspicions": {},
+        "observation": {
+          "self": {
+            "id": 2,
+            "name": "沈雾",
+            "style": "博弈派",
+            "personality": "擅长试探、反问和观察阵营关系。",
+            "role": "wolf",
+            "alive": true
+          },
+          "alive": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "players": [
+            {
+              "id": 1,
+              "name": "林序",
+              "style": "逻辑派",
+              "alive": true
+            },
+            {
+              "id": 2,
+              "name": "沈雾",
+              "style": "博弈派",
+              "alive": true
+            },
+            {
+              "id": 3,
+              "name": "陆白",
+              "style": "直觉派",
+              "alive": true
+            },
+            {
+              "id": 4,
+              "name": "许星",
+              "style": "谨慎派",
+              "alive": true
+            },
+            {
+              "id": 5,
+              "name": "江野",
+              "style": "激进派",
+              "alive": true
+            },
+            {
+              "id": 6,
+              "name": "苏青",
+              "style": "协调派",
+              "alive": true
+            }
+          ],
+          "private": {
+            "checks": [],
+            "teammates": [
+              5
+            ],
+            "wolf_proposals": [],
+            "own_decisions": []
+          },
+          "history": [
+            {
+              "id": 1,
+              "day": 1,
+              "phase": "night",
+              "kind": "start",
+              "actor": null,
+              "text": "六位玩家入席。身份已秘密分配，天黑请闭眼。"
+            },
+            {
+              "id": 2,
+              "day": 1,
+              "phase": "night",
+              "kind": "phase",
+              "actor": null,
+              "text": "第 1 夜，狼人商议袭击，预言家秘密查验。"
+            }
+          ],
+          "action": "kill",
+          "legal_targets": [
+            1,
+            3,
+            4,
+            6
+          ],
+          "day": 1,
+          "round": 1,
+          "runoff": false,
+          "seed": 7,
+          "strategy": "dramatic"
+        }
+      },
+      {
+        "index": 2,
+        "day": 1,
+        "phase": "night",
+        "action": "kill",
+        "actor": 5,
+        "target": 4,
+        "speech": "",
+        "reason": "按队友夜间商议方案袭击4号，配合一致行动以建立信任。",
+        "suspicions": {
+          "1": 35,
+          "3": 25,
+          "4": 70,
+          "6": 30
+        },
+        "observation": {
+          "self": {
+            "id": 5,
+            "name": "江野",
+            "style": "激进派",
+            "personality": "主动施压，要求可验证的具体立场。",
+            "role": "wolf",
+            "alive": true
+          },
+          "alive": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "players": [
+            {
+              "id": 1,
+              "name": "林序",
+              "style": "逻辑派",
+              "alive": true
+            },
+            {
+              "id": 2,
+              "name": "沈雾",
+              "style": "博弈派",
+              "alive": true
+            },
+            {
+              "id": 3,
+              "name": "陆白",
+              "style": "直觉派",
+              "alive": true
+            },
+            {
+              "id": 4,
+              "name": "许星",
+              "style": "谨慎派",
+              "alive": true
+            },
+            {
+              "id": 5,
+              "name": "江野",
+              "style": "激进派",
+              "alive": true
+            },
+            {
+              "id": 6,
+              "name": "苏青",
+              "style": "协调派",
+              "alive": true
+            }
+          ],
+          "private": {
+            "checks": [],
+            "teammates": [
+              2
+            ],
+            "wolf_proposals": [
+              {
+                "actor": 2,
+                "action": "kill",
+                "target": 4
+              }
+            ],
+            "own_decisions": []
+          },
+          "history": [
+            {
+              "id": 1,
+              "day": 1,
+              "phase": "night",
+              "kind": "start",
+              "actor": null,
+              "text": "六位玩家入席。身份已秘密分配，天黑请闭眼。"
+            },
+            {
+              "id": 2,
+              "day": 1,
+              "phase": "night",
+              "kind": "phase",
+              "actor": null,
+              "text": "第 1 夜，狼人商议袭击，预言家秘密查验。"
+            }
+          ],
+          "action": "kill",
+          "legal_targets": [
+            1,
+            3,
+            4,
+            6
+          ],
+          "day": 1,
+          "round": 1,
+          "runoff": false,
+          "seed": 7,
+          "strategy": "dramatic"
+        }
+      },
+      {
+        "index": 3,
+        "day": 1,
+        "phase": "night",
+        "action": "inspect",
+        "actor": 6,
+        "target": 1,
+        "speech": "",
+        "reason": "首夜优先查验1号，建立可验证信息并为白天发言提供依据。",
+        "suspicions": {
+          "1": 20,
+          "2": 20,
+          "3": 20,
+          "4": 20,
+          "5": 20
+        },
+        "observation": {
+          "self": {
+            "id": 6,
+            "name": "苏青",
+            "style": "协调派",
+            "personality": "整理各方观点，推动形成可执行的共识。",
+            "role": "seer",
+            "alive": true
+          },
+          "alive": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "players": [
+            {
+              "id": 1,
+              "name": "林序",
+              "style": "逻辑派",
+              "alive": true
+            },
+            {
+              "id": 2,
+              "name": "沈雾",
+              "style": "博弈派",
+              "alive": true
+            },
+            {
+              "id": 3,
+              "name": "陆白",
+              "style": "直觉派",
+              "alive": true
+            },
+            {
+              "id": 4,
+              "name": "许星",
+              "style": "谨慎派",
+              "alive": true
+            },
+            {
+              "id": 5,
+              "name": "江野",
+              "style": "激进派",
+              "alive": true
+            },
+            {
+              "id": 6,
+              "name": "苏青",
+              "style": "协调派",
+              "alive": true
+            }
+          ],
+          "private": {
+            "checks": [],
+            "own_decisions": []
+          },
+          "history": [
+            {
+              "id": 1,
+              "day": 1,
+              "phase": "night",
+              "kind": "start",
+              "actor": null,
+              "text": "六位玩家入席。身份已秘密分配，天黑请闭眼。"
+            },
+            {
+              "id": 2,
+              "day": 1,
+              "phase": "night",
+              "kind": "phase",
+              "actor": null,
+              "text": "第 1 夜，狼人商议袭击，预言家秘密查验。"
+            }
+          ],
+          "action": "inspect",
+          "legal_targets": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "day": 1,
+          "round": 1,
+          "runoff": false,
+          "seed": 7,
+          "strategy": "dramatic"
+        }
+      },
+      {
+        "index": 4,
+        "day": 1,
+        "phase": "discussion",
+        "action": "speak",
+        "actor": 1,
+        "target": null,
+        "speech": "4号首夜出局，尚未留下任何身份线索；目前不能仅凭出局顺序猜人。请有查验信息者明确说明查验对象、结果与依据，我先记录各人的表述，后续重点核对前后矛盾。",
+        "reason": "首日暂无实质证据，先建立发言与查验记录，避免盲猜。",
+        "suspicions": {},
+        "observation": {
+          "self": {
+            "id": 1,
+            "name": "林序",
+            "style": "逻辑派",
+            "personality": "关注证据、发言矛盾与投票一致性。",
+            "role": "villager",
+            "alive": true
+          },
+          "alive": [
+            1,
+            2,
+            3,
+            5,
+            6
+          ],
+          "players": [
+            {
+              "id": 1,
+              "name": "林序",
+              "style": "逻辑派",
+              "alive": true
+            },
+            {
+              "id": 2,
+              "name": "沈雾",
+              "style": "博弈派",
+              "alive": true
+            },
+            {
+              "id": 3,
+              "name": "陆白",
+              "style": "直觉派",
+              "alive": true
+            },
+            {
+              "id": 4,
+              "name": "许星",
+              "style": "谨慎派",
+              "alive": false
+            },
+            {
+              "id": 5,
+              "name": "江野",
+              "style": "激进派",
+              "alive": true
+            },
+            {
+              "id": 6,
+              "name": "苏青",
+              "style": "协调派",
+              "alive": true
+            }
+          ],
+          "private": {
+            "checks": [],
+            "own_decisions": []
+          },
+          "history": [
+            {
+              "id": 1,
+              "day": 1,
+              "phase": "night",
+              "kind": "start",
+              "actor": null,
+              "text": "六位玩家入席。身份已秘密分配，天黑请闭眼。"
+            },
+            {
+              "id": 2,
+              "day": 1,
+              "phase": "night",
+              "kind": "phase",
+              "actor": null,
+              "text": "第 1 夜，狼人商议袭击，预言家秘密查验。"
+            },
+            {
+              "id": 6,
+              "day": 1,
+              "phase": "night",
+              "kind": "death",
+              "actor": null,
+              "text": "天亮了，4号昨夜出局。身份暂不公开。",
+              "target": 4,
+              "cause": "night"
+            },
+            {
+              "id": 7,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "phase",
+              "actor": null,
+              "text": "进入白天讨论，存活玩家依次发言。"
+            }
+          ],
+          "action": "speak",
+          "legal_targets": [],
+          "day": 1,
+          "round": 1,
+          "runoff": false,
+          "seed": 7,
+          "strategy": "dramatic"
+        }
+      },
+      {
+        "index": 5,
+        "day": 1,
+        "phase": "discussion",
+        "action": "speak",
+        "actor": 2,
+        "target": null,
+        "speech": "4号首夜出局确实暂时没有身份线索，1号要求大家主动说明查验对象，这反而值得观察。若有人自称预言家却不敢明确结果，或只凭感觉排除他人，我会优先追问其前后逻辑与证据来源。",
+        "reason": "首夜信息有限，先试探查验信息并制造预言家争议。",
+        "suspicions": {
+          "1": 35,
+          "3": 45,
+          "6": 20
+        },
+        "observation": {
+          "self": {
+            "id": 2,
+            "name": "沈雾",
+            "style": "博弈派",
+            "personality": "擅长试探、反问和观察阵营关系。",
+            "role": "wolf",
+            "alive": true
+          },
+          "alive": [
+            1,
+            2,
+            3,
+            5,
+            6
+          ],
+          "players": [
+            {
+              "id": 1,
+              "name": "林序",
+              "style": "逻辑派",
+              "alive": true
+            },
+            {
+              "id": 2,
+              "name": "沈雾",
+              "style": "博弈派",
+              "alive": true
+            },
+            {
+              "id": 3,
+              "name": "陆白",
+              "style": "直觉派",
+              "alive": true
+            },
+            {
+              "id": 4,
+              "name": "许星",
+              "style": "谨慎派",
+              "alive": false
+            },
+            {
+              "id": 5,
+              "name": "江野",
+              "style": "激进派",
+              "alive": true
+            },
+            {
+              "id": 6,
+              "name": "苏青",
+              "style": "协调派",
+              "alive": true
+            }
+          ],
+          "private": {
+            "checks": [],
+            "teammates": [
+              5
+            ],
+            "wolf_proposals": [],
+            "own_decisions": [
+              {
+                "day": 1,
+                "action": "kill",
+                "target": 4,
+                "reason": "首夜无身份信息，选择击杀许星，保留苏青作为后续可观察对象。",
+                "suspicions": {}
+              }
+            ]
+          },
+          "history": [
+            {
+              "id": 1,
+              "day": 1,
+              "phase": "night",
+              "kind": "start",
+              "actor": null,
+              "text": "六位玩家入席。身份已秘密分配，天黑请闭眼。"
+            },
+            {
+              "id": 2,
+              "day": 1,
+              "phase": "night",
+              "kind": "phase",
+              "actor": null,
+              "text": "第 1 夜，狼人商议袭击，预言家秘密查验。"
+            },
+            {
+              "id": 6,
+              "day": 1,
+              "phase": "night",
+              "kind": "death",
+              "actor": null,
+              "text": "天亮了，4号昨夜出局。身份暂不公开。",
+              "target": 4,
+              "cause": "night"
+            },
+            {
+              "id": 7,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "phase",
+              "actor": null,
+              "text": "进入白天讨论，存活玩家依次发言。"
+            },
+            {
+              "id": 8,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 1,
+              "text": "4号首夜出局，尚未留下任何身份线索；目前不能仅凭出局顺序猜人。请有查验信息者明确说明查验对象、结果与依据，我先记录各人的表述，后续重点核对前后矛盾。"
+            }
+          ],
+          "action": "speak",
+          "legal_targets": [],
+          "day": 1,
+          "round": 1,
+          "runoff": false,
+          "seed": 7,
+          "strategy": "dramatic"
+        }
+      },
+      {
+        "index": 6,
+        "day": 1,
+        "phase": "discussion",
+        "action": "speak",
+        "actor": 3,
+        "target": null,
+        "speech": "4号首夜出局不能直接定性，1号和2号目前都在讲证据逻辑，暂时看不出明显破绽。接下来请5号、6号明确站边：若有人自称预言家，请直接报出查验对象和结果，否则我会优先视为强行带节奏。",
+        "reason": "当前仅有两人的发言，缺乏身份线索，先要求后续玩家明确表态。",
+        "suspicions": {
+          "2": 15,
+          "5": 25,
+          "6": 20
+        },
+        "observation": {
+          "self": {
+            "id": 3,
+            "name": "陆白",
+            "style": "直觉派",
+            "personality": "表达直接，提出鲜明判断，但愿意修正。",
+            "role": "villager",
+            "alive": true
+          },
+          "alive": [
+            1,
+            2,
+            3,
+            5,
+            6
+          ],
+          "players": [
+            {
+              "id": 1,
+              "name": "林序",
+              "style": "逻辑派",
+              "alive": true
+            },
+            {
+              "id": 2,
+              "name": "沈雾",
+              "style": "博弈派",
+              "alive": true
+            },
+            {
+              "id": 3,
+              "name": "陆白",
+              "style": "直觉派",
+              "alive": true
+            },
+            {
+              "id": 4,
+              "name": "许星",
+              "style": "谨慎派",
+              "alive": false
+            },
+            {
+              "id": 5,
+              "name": "江野",
+              "style": "激进派",
+              "alive": true
+            },
+            {
+              "id": 6,
+              "name": "苏青",
+              "style": "协调派",
+              "alive": true
+            }
+          ],
+          "private": {
+            "checks": [],
+            "own_decisions": []
+          },
+          "history": [
+            {
+              "id": 1,
+              "day": 1,
+              "phase": "night",
+              "kind": "start",
+              "actor": null,
+              "text": "六位玩家入席。身份已秘密分配，天黑请闭眼。"
+            },
+            {
+              "id": 2,
+              "day": 1,
+              "phase": "night",
+              "kind": "phase",
+              "actor": null,
+              "text": "第 1 夜，狼人商议袭击，预言家秘密查验。"
+            },
+            {
+              "id": 6,
+              "day": 1,
+              "phase": "night",
+              "kind": "death",
+              "actor": null,
+              "text": "天亮了，4号昨夜出局。身份暂不公开。",
+              "target": 4,
+              "cause": "night"
+            },
+            {
+              "id": 7,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "phase",
+              "actor": null,
+              "text": "进入白天讨论，存活玩家依次发言。"
+            },
+            {
+              "id": 8,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 1,
+              "text": "4号首夜出局，尚未留下任何身份线索；目前不能仅凭出局顺序猜人。请有查验信息者明确说明查验对象、结果与依据，我先记录各人的表述，后续重点核对前后矛盾。"
+            },
+            {
+              "id": 9,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 2,
+              "text": "4号首夜出局确实暂时没有身份线索，1号要求大家主动说明查验对象，这反而值得观察。若有人自称预言家却不敢明确结果，或只凭感觉排除他人，我会优先追问其前后逻辑与证据来源。"
+            }
+          ],
+          "action": "speak",
+          "legal_targets": [],
+          "day": 1,
+          "round": 1,
+          "runoff": false,
+          "seed": 7,
+          "strategy": "dramatic"
+        }
+      },
+      {
+        "index": 7,
+        "day": 1,
+        "phase": "discussion",
+        "action": "speak",
+        "actor": 5,
+        "target": null,
+        "speech": "4号出局不能替任何人洗清，1号既然要求查验者明确结果，就请1号先公开你的查验对象、结论和身份，而不是只要求别人表态。3号刚才也提到避免无证据带节奏，谁若拒绝给出可核验信息，谁就更值得被追问。",
+        "reason": "以可验证信息为标准施压1号，暂不暴露狼队配合。",
+        "suspicions": {
+          "1": 62,
+          "3": 38,
+          "6": 30
+        },
+        "observation": {
+          "self": {
+            "id": 5,
+            "name": "江野",
+            "style": "激进派",
+            "personality": "主动施压，要求可验证的具体立场。",
+            "role": "wolf",
+            "alive": true
+          },
+          "alive": [
+            1,
+            2,
+            3,
+            5,
+            6
+          ],
+          "players": [
+            {
+              "id": 1,
+              "name": "林序",
+              "style": "逻辑派",
+              "alive": true
+            },
+            {
+              "id": 2,
+              "name": "沈雾",
+              "style": "博弈派",
+              "alive": true
+            },
+            {
+              "id": 3,
+              "name": "陆白",
+              "style": "直觉派",
+              "alive": true
+            },
+            {
+              "id": 4,
+              "name": "许星",
+              "style": "谨慎派",
+              "alive": false
+            },
+            {
+              "id": 5,
+              "name": "江野",
+              "style": "激进派",
+              "alive": true
+            },
+            {
+              "id": 6,
+              "name": "苏青",
+              "style": "协调派",
+              "alive": true
+            }
+          ],
+          "private": {
+            "checks": [],
+            "teammates": [
+              2
+            ],
+            "wolf_proposals": [],
+            "own_decisions": [
+              {
+                "day": 1,
+                "action": "kill",
+                "target": 4,
+                "reason": "按队友夜间商议方案袭击4号，配合一致行动以建立信任。",
+                "suspicions": {
+                  "1": 35,
+                  "3": 25,
+                  "4": 70,
+                  "6": 30
+                }
+              }
+            ]
+          },
+          "history": [
+            {
+              "id": 1,
+              "day": 1,
+              "phase": "night",
+              "kind": "start",
+              "actor": null,
+              "text": "六位玩家入席。身份已秘密分配，天黑请闭眼。"
+            },
+            {
+              "id": 2,
+              "day": 1,
+              "phase": "night",
+              "kind": "phase",
+              "actor": null,
+              "text": "第 1 夜，狼人商议袭击，预言家秘密查验。"
+            },
+            {
+              "id": 6,
+              "day": 1,
+              "phase": "night",
+              "kind": "death",
+              "actor": null,
+              "text": "天亮了，4号昨夜出局。身份暂不公开。",
+              "target": 4,
+              "cause": "night"
+            },
+            {
+              "id": 7,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "phase",
+              "actor": null,
+              "text": "进入白天讨论，存活玩家依次发言。"
+            },
+            {
+              "id": 8,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 1,
+              "text": "4号首夜出局，尚未留下任何身份线索；目前不能仅凭出局顺序猜人。请有查验信息者明确说明查验对象、结果与依据，我先记录各人的表述，后续重点核对前后矛盾。"
+            },
+            {
+              "id": 9,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 2,
+              "text": "4号首夜出局确实暂时没有身份线索，1号要求大家主动说明查验对象，这反而值得观察。若有人自称预言家却不敢明确结果，或只凭感觉排除他人，我会优先追问其前后逻辑与证据来源。"
+            },
+            {
+              "id": 10,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 3,
+              "text": "4号首夜出局不能直接定性，1号和2号目前都在讲证据逻辑，暂时看不出明显破绽。接下来请5号、6号明确站边：若有人自称预言家，请直接报出查验对象和结果，否则我会优先视为强行带节奏。"
+            }
+          ],
+          "action": "speak",
+          "legal_targets": [],
+          "day": 1,
+          "round": 1,
+          "runoff": false,
+          "seed": 7,
+          "strategy": "dramatic"
+        }
+      },
+      {
+        "index": 8,
+        "day": 1,
+        "phase": "discussion",
+        "action": "speak",
+        "actor": 6,
+        "target": null,
+        "speech": "我是预言家，首夜查验了1号林序，结果为好人，因此目前不能把1号当作狼人依据。4号出局没有直接身份线索，建议先公开各自信息来源，再围绕2、3、5号的前后表述核验，避免凭感觉投票。",
+        "reason": "真实查验1号为好人，公开信息并推动按证据缩小狼人范围。",
+        "suspicions": {
+          "1": 10,
+          "2": 30,
+          "3": 35,
+          "5": 45
+        },
+        "observation": {
+          "self": {
+            "id": 6,
+            "name": "苏青",
+            "style": "协调派",
+            "personality": "整理各方观点，推动形成可执行的共识。",
+            "role": "seer",
+            "alive": true
+          },
+          "alive": [
+            1,
+            2,
+            3,
+            5,
+            6
+          ],
+          "players": [
+            {
+              "id": 1,
+              "name": "林序",
+              "style": "逻辑派",
+              "alive": true
+            },
+            {
+              "id": 2,
+              "name": "沈雾",
+              "style": "博弈派",
+              "alive": true
+            },
+            {
+              "id": 3,
+              "name": "陆白",
+              "style": "直觉派",
+              "alive": true
+            },
+            {
+              "id": 4,
+              "name": "许星",
+              "style": "谨慎派",
+              "alive": false
+            },
+            {
+              "id": 5,
+              "name": "江野",
+              "style": "激进派",
+              "alive": true
+            },
+            {
+              "id": 6,
+              "name": "苏青",
+              "style": "协调派",
+              "alive": true
+            }
+          ],
+          "private": {
+            "checks": [
+              {
+                "day": 1,
+                "seer": 6,
+                "target": 1,
+                "role": "good"
+              }
+            ],
+            "own_decisions": [
+              {
+                "day": 1,
+                "action": "inspect",
+                "target": 1,
+                "reason": "首夜优先查验1号，建立可验证信息并为白天发言提供依据。",
+                "suspicions": {
+                  "1": 20,
+                  "2": 20,
+                  "3": 20,
+                  "4": 20,
+                  "5": 20
+                }
+              }
+            ]
+          },
+          "history": [
+            {
+              "id": 1,
+              "day": 1,
+              "phase": "night",
+              "kind": "start",
+              "actor": null,
+              "text": "六位玩家入席。身份已秘密分配，天黑请闭眼。"
+            },
+            {
+              "id": 2,
+              "day": 1,
+              "phase": "night",
+              "kind": "phase",
+              "actor": null,
+              "text": "第 1 夜，狼人商议袭击，预言家秘密查验。"
+            },
+            {
+              "id": 6,
+              "day": 1,
+              "phase": "night",
+              "kind": "death",
+              "actor": null,
+              "text": "天亮了，4号昨夜出局。身份暂不公开。",
+              "target": 4,
+              "cause": "night"
+            },
+            {
+              "id": 7,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "phase",
+              "actor": null,
+              "text": "进入白天讨论，存活玩家依次发言。"
+            },
+            {
+              "id": 8,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 1,
+              "text": "4号首夜出局，尚未留下任何身份线索；目前不能仅凭出局顺序猜人。请有查验信息者明确说明查验对象、结果与依据，我先记录各人的表述，后续重点核对前后矛盾。"
+            },
+            {
+              "id": 9,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 2,
+              "text": "4号首夜出局确实暂时没有身份线索，1号要求大家主动说明查验对象，这反而值得观察。若有人自称预言家却不敢明确结果，或只凭感觉排除他人，我会优先追问其前后逻辑与证据来源。"
+            },
+            {
+              "id": 10,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 3,
+              "text": "4号首夜出局不能直接定性，1号和2号目前都在讲证据逻辑，暂时看不出明显破绽。接下来请5号、6号明确站边：若有人自称预言家，请直接报出查验对象和结果，否则我会优先视为强行带节奏。"
+            },
+            {
+              "id": 11,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 5,
+              "text": "4号出局不能替任何人洗清，1号既然要求查验者明确结果，就请1号先公开你的查验对象、结论和身份，而不是只要求别人表态。3号刚才也提到避免无证据带节奏，谁若拒绝给出可核验信息，谁就更值得被追问。"
+            }
+          ],
+          "action": "speak",
+          "legal_targets": [],
+          "day": 1,
+          "round": 1,
+          "runoff": false,
+          "seed": 7,
+          "strategy": "dramatic"
+        }
+      },
+      {
+        "index": 9,
+        "day": 1,
+        "phase": "vote",
+        "action": "vote",
+        "actor": 1,
+        "target": 5,
+        "speech": "目前证据仍很有限，但5号把查验问题强行转嫁给1号，6号则明确给出了查验对象与结果，双方都未呈现可核验的矛盾。综合发言逻辑，我暂时更怀疑5号的转移话题行为。",
+        "reason": "5号持续要求无查验者自证身份，带节奏嫌疑较高；暂以5号为投票目标。",
+        "suspicions": {
+          "2": 25,
+          "3": 20,
+          "5": 65,
+          "6": 35
+        },
+        "observation": {
+          "self": {
+            "id": 1,
+            "name": "林序",
+            "style": "逻辑派",
+            "personality": "关注证据、发言矛盾与投票一致性。",
+            "role": "villager",
+            "alive": true
+          },
+          "alive": [
+            1,
+            2,
+            3,
+            5,
+            6
+          ],
+          "players": [
+            {
+              "id": 1,
+              "name": "林序",
+              "style": "逻辑派",
+              "alive": true
+            },
+            {
+              "id": 2,
+              "name": "沈雾",
+              "style": "博弈派",
+              "alive": true
+            },
+            {
+              "id": 3,
+              "name": "陆白",
+              "style": "直觉派",
+              "alive": true
+            },
+            {
+              "id": 4,
+              "name": "许星",
+              "style": "谨慎派",
+              "alive": false
+            },
+            {
+              "id": 5,
+              "name": "江野",
+              "style": "激进派",
+              "alive": true
+            },
+            {
+              "id": 6,
+              "name": "苏青",
+              "style": "协调派",
+              "alive": true
+            }
+          ],
+          "private": {
+            "checks": [],
+            "own_decisions": [
+              {
+                "day": 1,
+                "action": "speak",
+                "target": null,
+                "reason": "首日暂无实质证据，先建立发言与查验记录，避免盲猜。",
+                "suspicions": {}
+              }
+            ]
+          },
+          "history": [
+            {
+              "id": 1,
+              "day": 1,
+              "phase": "night",
+              "kind": "start",
+              "actor": null,
+              "text": "六位玩家入席。身份已秘密分配，天黑请闭眼。"
+            },
+            {
+              "id": 2,
+              "day": 1,
+              "phase": "night",
+              "kind": "phase",
+              "actor": null,
+              "text": "第 1 夜，狼人商议袭击，预言家秘密查验。"
+            },
+            {
+              "id": 6,
+              "day": 1,
+              "phase": "night",
+              "kind": "death",
+              "actor": null,
+              "text": "天亮了，4号昨夜出局。身份暂不公开。",
+              "target": 4,
+              "cause": "night"
+            },
+            {
+              "id": 7,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "phase",
+              "actor": null,
+              "text": "进入白天讨论，存活玩家依次发言。"
+            },
+            {
+              "id": 8,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 1,
+              "text": "4号首夜出局，尚未留下任何身份线索；目前不能仅凭出局顺序猜人。请有查验信息者明确说明查验对象、结果与依据，我先记录各人的表述，后续重点核对前后矛盾。"
+            },
+            {
+              "id": 9,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 2,
+              "text": "4号首夜出局确实暂时没有身份线索，1号要求大家主动说明查验对象，这反而值得观察。若有人自称预言家却不敢明确结果，或只凭感觉排除他人，我会优先追问其前后逻辑与证据来源。"
+            },
+            {
+              "id": 10,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 3,
+              "text": "4号首夜出局不能直接定性，1号和2号目前都在讲证据逻辑，暂时看不出明显破绽。接下来请5号、6号明确站边：若有人自称预言家，请直接报出查验对象和结果，否则我会优先视为强行带节奏。"
+            },
+            {
+              "id": 11,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 5,
+              "text": "4号出局不能替任何人洗清，1号既然要求查验者明确结果，就请1号先公开你的查验对象、结论和身份，而不是只要求别人表态。3号刚才也提到避免无证据带节奏，谁若拒绝给出可核验信息，谁就更值得被追问。"
+            },
+            {
+              "id": 12,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 6,
+              "text": "我是预言家，首夜查验了1号林序，结果为好人，因此目前不能把1号当作狼人依据。4号出局没有直接身份线索，建议先公开各自信息来源，再围绕2、3、5号的前后表述核验，避免凭感觉投票。"
+            },
+            {
+              "id": 13,
+              "day": 1,
+              "phase": "vote",
+              "kind": "phase",
+              "actor": null,
+              "text": "开始秘密投票，全部提交后同时公开。"
+            }
+          ],
+          "action": "vote",
+          "legal_targets": [
+            2,
+            3,
+            5,
+            6
+          ],
+          "day": 1,
+          "round": 1,
+          "runoff": false,
+          "seed": 7,
+          "strategy": "dramatic"
+        }
+      },
+      {
+        "index": 10,
+        "day": 1,
+        "phase": "vote",
+        "action": "vote",
+        "actor": 2,
+        "target": 3,
+        "speech": "",
+        "reason": "6号查验1号为好人，若属实则1号暂应排除；3号此前持续要求站边却未提供身份信息，优先投票3号试探真预言家。",
+        "suspicions": {
+          "1": 20,
+          "3": 45,
+          "6": 55
+        },
+        "observation": {
+          "self": {
+            "id": 2,
+            "name": "沈雾",
+            "style": "博弈派",
+            "personality": "擅长试探、反问和观察阵营关系。",
+            "role": "wolf",
+            "alive": true
+          },
+          "alive": [
+            1,
+            2,
+            3,
+            5,
+            6
+          ],
+          "players": [
+            {
+              "id": 1,
+              "name": "林序",
+              "style": "逻辑派",
+              "alive": true
+            },
+            {
+              "id": 2,
+              "name": "沈雾",
+              "style": "博弈派",
+              "alive": true
+            },
+            {
+              "id": 3,
+              "name": "陆白",
+              "style": "直觉派",
+              "alive": true
+            },
+            {
+              "id": 4,
+              "name": "许星",
+              "style": "谨慎派",
+              "alive": false
+            },
+            {
+              "id": 5,
+              "name": "江野",
+              "style": "激进派",
+              "alive": true
+            },
+            {
+              "id": 6,
+              "name": "苏青",
+              "style": "协调派",
+              "alive": true
+            }
+          ],
+          "private": {
+            "checks": [],
+            "teammates": [
+              5
+            ],
+            "wolf_proposals": [],
+            "own_decisions": [
+              {
+                "day": 1,
+                "action": "kill",
+                "target": 4,
+                "reason": "首夜无身份信息，选择击杀许星，保留苏青作为后续可观察对象。",
+                "suspicions": {}
+              },
+              {
+                "day": 1,
+                "action": "speak",
+                "target": null,
+                "reason": "首夜信息有限，先试探查验信息并制造预言家争议。",
+                "suspicions": {
+                  "1": 35,
+                  "3": 45,
+                  "6": 20
+                }
+              }
+            ]
+          },
+          "history": [
+            {
+              "id": 1,
+              "day": 1,
+              "phase": "night",
+              "kind": "start",
+              "actor": null,
+              "text": "六位玩家入席。身份已秘密分配，天黑请闭眼。"
+            },
+            {
+              "id": 2,
+              "day": 1,
+              "phase": "night",
+              "kind": "phase",
+              "actor": null,
+              "text": "第 1 夜，狼人商议袭击，预言家秘密查验。"
+            },
+            {
+              "id": 6,
+              "day": 1,
+              "phase": "night",
+              "kind": "death",
+              "actor": null,
+              "text": "天亮了，4号昨夜出局。身份暂不公开。",
+              "target": 4,
+              "cause": "night"
+            },
+            {
+              "id": 7,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "phase",
+              "actor": null,
+              "text": "进入白天讨论，存活玩家依次发言。"
+            },
+            {
+              "id": 8,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 1,
+              "text": "4号首夜出局，尚未留下任何身份线索；目前不能仅凭出局顺序猜人。请有查验信息者明确说明查验对象、结果与依据，我先记录各人的表述，后续重点核对前后矛盾。"
+            },
+            {
+              "id": 9,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 2,
+              "text": "4号首夜出局确实暂时没有身份线索，1号要求大家主动说明查验对象，这反而值得观察。若有人自称预言家却不敢明确结果，或只凭感觉排除他人，我会优先追问其前后逻辑与证据来源。"
+            },
+            {
+              "id": 10,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 3,
+              "text": "4号首夜出局不能直接定性，1号和2号目前都在讲证据逻辑，暂时看不出明显破绽。接下来请5号、6号明确站边：若有人自称预言家，请直接报出查验对象和结果，否则我会优先视为强行带节奏。"
+            },
+            {
+              "id": 11,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 5,
+              "text": "4号出局不能替任何人洗清，1号既然要求查验者明确结果，就请1号先公开你的查验对象、结论和身份，而不是只要求别人表态。3号刚才也提到避免无证据带节奏，谁若拒绝给出可核验信息，谁就更值得被追问。"
+            },
+            {
+              "id": 12,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 6,
+              "text": "我是预言家，首夜查验了1号林序，结果为好人，因此目前不能把1号当作狼人依据。4号出局没有直接身份线索，建议先公开各自信息来源，再围绕2、3、5号的前后表述核验，避免凭感觉投票。"
+            },
+            {
+              "id": 13,
+              "day": 1,
+              "phase": "vote",
+              "kind": "phase",
+              "actor": null,
+              "text": "开始秘密投票，全部提交后同时公开。"
+            }
+          ],
+          "action": "vote",
+          "legal_targets": [
+            1,
+            3,
+            5,
+            6
+          ],
+          "day": 1,
+          "round": 1,
+          "runoff": false,
+          "seed": 7,
+          "strategy": "dramatic"
+        }
+      },
+      {
+        "index": 11,
+        "day": 1,
+        "phase": "vote",
+        "action": "vote",
+        "actor": 3,
+        "target": 6,
+        "speech": "6号突然自称预言家并给出具体查验结果，但目前只有单方面说法，无法核验真实性；我暂时优先投票给6号。若其后续能补出与1号一致且无矛盾的回应，我愿意修正判断。",
+        "reason": "6号是唯一自称预言家者，当前仅有单方面查验结论，暂按最需要核实对象投票。",
+        "suspicions": {
+          "1": 10,
+          "2": 20,
+          "5": 35,
+          "6": 65
+        },
+        "observation": {
+          "self": {
+            "id": 3,
+            "name": "陆白",
+            "style": "直觉派",
+            "personality": "表达直接，提出鲜明判断，但愿意修正。",
+            "role": "villager",
+            "alive": true
+          },
+          "alive": [
+            1,
+            2,
+            3,
+            5,
+            6
+          ],
+          "players": [
+            {
+              "id": 1,
+              "name": "林序",
+              "style": "逻辑派",
+              "alive": true
+            },
+            {
+              "id": 2,
+              "name": "沈雾",
+              "style": "博弈派",
+              "alive": true
+            },
+            {
+              "id": 3,
+              "name": "陆白",
+              "style": "直觉派",
+              "alive": true
+            },
+            {
+              "id": 4,
+              "name": "许星",
+              "style": "谨慎派",
+              "alive": false
+            },
+            {
+              "id": 5,
+              "name": "江野",
+              "style": "激进派",
+              "alive": true
+            },
+            {
+              "id": 6,
+              "name": "苏青",
+              "style": "协调派",
+              "alive": true
+            }
+          ],
+          "private": {
+            "checks": [],
+            "own_decisions": [
+              {
+                "day": 1,
+                "action": "speak",
+                "target": null,
+                "reason": "当前仅有两人的发言，缺乏身份线索，先要求后续玩家明确表态。",
+                "suspicions": {
+                  "2": 15,
+                  "5": 25,
+                  "6": 20
+                }
+              }
+            ]
+          },
+          "history": [
+            {
+              "id": 1,
+              "day": 1,
+              "phase": "night",
+              "kind": "start",
+              "actor": null,
+              "text": "六位玩家入席。身份已秘密分配，天黑请闭眼。"
+            },
+            {
+              "id": 2,
+              "day": 1,
+              "phase": "night",
+              "kind": "phase",
+              "actor": null,
+              "text": "第 1 夜，狼人商议袭击，预言家秘密查验。"
+            },
+            {
+              "id": 6,
+              "day": 1,
+              "phase": "night",
+              "kind": "death",
+              "actor": null,
+              "text": "天亮了，4号昨夜出局。身份暂不公开。",
+              "target": 4,
+              "cause": "night"
+            },
+            {
+              "id": 7,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "phase",
+              "actor": null,
+              "text": "进入白天讨论，存活玩家依次发言。"
+            },
+            {
+              "id": 8,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 1,
+              "text": "4号首夜出局，尚未留下任何身份线索；目前不能仅凭出局顺序猜人。请有查验信息者明确说明查验对象、结果与依据，我先记录各人的表述，后续重点核对前后矛盾。"
+            },
+            {
+              "id": 9,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 2,
+              "text": "4号首夜出局确实暂时没有身份线索，1号要求大家主动说明查验对象，这反而值得观察。若有人自称预言家却不敢明确结果，或只凭感觉排除他人，我会优先追问其前后逻辑与证据来源。"
+            },
+            {
+              "id": 10,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 3,
+              "text": "4号首夜出局不能直接定性，1号和2号目前都在讲证据逻辑，暂时看不出明显破绽。接下来请5号、6号明确站边：若有人自称预言家，请直接报出查验对象和结果，否则我会优先视为强行带节奏。"
+            },
+            {
+              "id": 11,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 5,
+              "text": "4号出局不能替任何人洗清，1号既然要求查验者明确结果，就请1号先公开你的查验对象、结论和身份，而不是只要求别人表态。3号刚才也提到避免无证据带节奏，谁若拒绝给出可核验信息，谁就更值得被追问。"
+            },
+            {
+              "id": 12,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 6,
+              "text": "我是预言家，首夜查验了1号林序，结果为好人，因此目前不能把1号当作狼人依据。4号出局没有直接身份线索，建议先公开各自信息来源，再围绕2、3、5号的前后表述核验，避免凭感觉投票。"
+            },
+            {
+              "id": 13,
+              "day": 1,
+              "phase": "vote",
+              "kind": "phase",
+              "actor": null,
+              "text": "开始秘密投票，全部提交后同时公开。"
+            }
+          ],
+          "action": "vote",
+          "legal_targets": [
+            1,
+            2,
+            5,
+            6
+          ],
+          "day": 1,
+          "round": 1,
+          "runoff": false,
+          "seed": 7,
+          "strategy": "dramatic"
+        }
+      },
+      {
+        "index": 12,
+        "day": 1,
+        "phase": "vote",
+        "action": "vote",
+        "actor": 5,
+        "target": 6,
+        "speech": "",
+        "reason": "6号自称预言家却无公开验证依据，先投6号施压并观察其余玩家反应。",
+        "suspicions": {
+          "1": 45,
+          "2": 10,
+          "3": 35,
+          "6": 72
+        },
+        "observation": {
+          "self": {
+            "id": 5,
+            "name": "江野",
+            "style": "激进派",
+            "personality": "主动施压，要求可验证的具体立场。",
+            "role": "wolf",
+            "alive": true
+          },
+          "alive": [
+            1,
+            2,
+            3,
+            5,
+            6
+          ],
+          "players": [
+            {
+              "id": 1,
+              "name": "林序",
+              "style": "逻辑派",
+              "alive": true
+            },
+            {
+              "id": 2,
+              "name": "沈雾",
+              "style": "博弈派",
+              "alive": true
+            },
+            {
+              "id": 3,
+              "name": "陆白",
+              "style": "直觉派",
+              "alive": true
+            },
+            {
+              "id": 4,
+              "name": "许星",
+              "style": "谨慎派",
+              "alive": false
+            },
+            {
+              "id": 5,
+              "name": "江野",
+              "style": "激进派",
+              "alive": true
+            },
+            {
+              "id": 6,
+              "name": "苏青",
+              "style": "协调派",
+              "alive": true
+            }
+          ],
+          "private": {
+            "checks": [],
+            "teammates": [
+              2
+            ],
+            "wolf_proposals": [],
+            "own_decisions": [
+              {
+                "day": 1,
+                "action": "kill",
+                "target": 4,
+                "reason": "按队友夜间商议方案袭击4号，配合一致行动以建立信任。",
+                "suspicions": {
+                  "1": 35,
+                  "3": 25,
+                  "4": 70,
+                  "6": 30
+                }
+              },
+              {
+                "day": 1,
+                "action": "speak",
+                "target": null,
+                "reason": "以可验证信息为标准施压1号，暂不暴露狼队配合。",
+                "suspicions": {
+                  "1": 62,
+                  "3": 38,
+                  "6": 30
+                }
+              }
+            ]
+          },
+          "history": [
+            {
+              "id": 1,
+              "day": 1,
+              "phase": "night",
+              "kind": "start",
+              "actor": null,
+              "text": "六位玩家入席。身份已秘密分配，天黑请闭眼。"
+            },
+            {
+              "id": 2,
+              "day": 1,
+              "phase": "night",
+              "kind": "phase",
+              "actor": null,
+              "text": "第 1 夜，狼人商议袭击，预言家秘密查验。"
+            },
+            {
+              "id": 6,
+              "day": 1,
+              "phase": "night",
+              "kind": "death",
+              "actor": null,
+              "text": "天亮了，4号昨夜出局。身份暂不公开。",
+              "target": 4,
+              "cause": "night"
+            },
+            {
+              "id": 7,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "phase",
+              "actor": null,
+              "text": "进入白天讨论，存活玩家依次发言。"
+            },
+            {
+              "id": 8,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 1,
+              "text": "4号首夜出局，尚未留下任何身份线索；目前不能仅凭出局顺序猜人。请有查验信息者明确说明查验对象、结果与依据，我先记录各人的表述，后续重点核对前后矛盾。"
+            },
+            {
+              "id": 9,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 2,
+              "text": "4号首夜出局确实暂时没有身份线索，1号要求大家主动说明查验对象，这反而值得观察。若有人自称预言家却不敢明确结果，或只凭感觉排除他人，我会优先追问其前后逻辑与证据来源。"
+            },
+            {
+              "id": 10,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 3,
+              "text": "4号首夜出局不能直接定性，1号和2号目前都在讲证据逻辑，暂时看不出明显破绽。接下来请5号、6号明确站边：若有人自称预言家，请直接报出查验对象和结果，否则我会优先视为强行带节奏。"
+            },
+            {
+              "id": 11,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 5,
+              "text": "4号出局不能替任何人洗清，1号既然要求查验者明确结果，就请1号先公开你的查验对象、结论和身份，而不是只要求别人表态。3号刚才也提到避免无证据带节奏，谁若拒绝给出可核验信息，谁就更值得被追问。"
+            },
+            {
+              "id": 12,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 6,
+              "text": "我是预言家，首夜查验了1号林序，结果为好人，因此目前不能把1号当作狼人依据。4号出局没有直接身份线索，建议先公开各自信息来源，再围绕2、3、5号的前后表述核验，避免凭感觉投票。"
+            },
+            {
+              "id": 13,
+              "day": 1,
+              "phase": "vote",
+              "kind": "phase",
+              "actor": null,
+              "text": "开始秘密投票，全部提交后同时公开。"
+            }
+          ],
+          "action": "vote",
+          "legal_targets": [
+            1,
+            2,
+            3,
+            6
+          ],
+          "day": 1,
+          "round": 1,
+          "runoff": false,
+          "seed": 7,
+          "strategy": "dramatic"
+        }
+      },
+      {
+        "index": 13,
+        "day": 1,
+        "phase": "vote",
+        "action": "vote",
+        "actor": 6,
+        "target": 5,
+        "speech": "",
+        "reason": "已验1号为好人，5号质疑查验者却无具体证据，当前优先票出5号。",
+        "suspicions": {
+          "1": 10,
+          "2": 30,
+          "3": 35,
+          "5": 45
+        },
+        "observation": {
+          "self": {
+            "id": 6,
+            "name": "苏青",
+            "style": "协调派",
+            "personality": "整理各方观点，推动形成可执行的共识。",
+            "role": "seer",
+            "alive": true
+          },
+          "alive": [
+            1,
+            2,
+            3,
+            5,
+            6
+          ],
+          "players": [
+            {
+              "id": 1,
+              "name": "林序",
+              "style": "逻辑派",
+              "alive": true
+            },
+            {
+              "id": 2,
+              "name": "沈雾",
+              "style": "博弈派",
+              "alive": true
+            },
+            {
+              "id": 3,
+              "name": "陆白",
+              "style": "直觉派",
+              "alive": true
+            },
+            {
+              "id": 4,
+              "name": "许星",
+              "style": "谨慎派",
+              "alive": false
+            },
+            {
+              "id": 5,
+              "name": "江野",
+              "style": "激进派",
+              "alive": true
+            },
+            {
+              "id": 6,
+              "name": "苏青",
+              "style": "协调派",
+              "alive": true
+            }
+          ],
+          "private": {
+            "checks": [
+              {
+                "day": 1,
+                "seer": 6,
+                "target": 1,
+                "role": "good"
+              }
+            ],
+            "own_decisions": [
+              {
+                "day": 1,
+                "action": "inspect",
+                "target": 1,
+                "reason": "首夜优先查验1号，建立可验证信息并为白天发言提供依据。",
+                "suspicions": {
+                  "1": 20,
+                  "2": 20,
+                  "3": 20,
+                  "4": 20,
+                  "5": 20
+                }
+              },
+              {
+                "day": 1,
+                "action": "speak",
+                "target": null,
+                "reason": "真实查验1号为好人，公开信息并推动按证据缩小狼人范围。",
+                "suspicions": {
+                  "1": 10,
+                  "2": 30,
+                  "3": 35,
+                  "5": 45
+                }
+              }
+            ]
+          },
+          "history": [
+            {
+              "id": 1,
+              "day": 1,
+              "phase": "night",
+              "kind": "start",
+              "actor": null,
+              "text": "六位玩家入席。身份已秘密分配，天黑请闭眼。"
+            },
+            {
+              "id": 2,
+              "day": 1,
+              "phase": "night",
+              "kind": "phase",
+              "actor": null,
+              "text": "第 1 夜，狼人商议袭击，预言家秘密查验。"
+            },
+            {
+              "id": 6,
+              "day": 1,
+              "phase": "night",
+              "kind": "death",
+              "actor": null,
+              "text": "天亮了，4号昨夜出局。身份暂不公开。",
+              "target": 4,
+              "cause": "night"
+            },
+            {
+              "id": 7,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "phase",
+              "actor": null,
+              "text": "进入白天讨论，存活玩家依次发言。"
+            },
+            {
+              "id": 8,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 1,
+              "text": "4号首夜出局，尚未留下任何身份线索；目前不能仅凭出局顺序猜人。请有查验信息者明确说明查验对象、结果与依据，我先记录各人的表述，后续重点核对前后矛盾。"
+            },
+            {
+              "id": 9,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 2,
+              "text": "4号首夜出局确实暂时没有身份线索，1号要求大家主动说明查验对象，这反而值得观察。若有人自称预言家却不敢明确结果，或只凭感觉排除他人，我会优先追问其前后逻辑与证据来源。"
+            },
+            {
+              "id": 10,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 3,
+              "text": "4号首夜出局不能直接定性，1号和2号目前都在讲证据逻辑，暂时看不出明显破绽。接下来请5号、6号明确站边：若有人自称预言家，请直接报出查验对象和结果，否则我会优先视为强行带节奏。"
+            },
+            {
+              "id": 11,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 5,
+              "text": "4号出局不能替任何人洗清，1号既然要求查验者明确结果，就请1号先公开你的查验对象、结论和身份，而不是只要求别人表态。3号刚才也提到避免无证据带节奏，谁若拒绝给出可核验信息，谁就更值得被追问。"
+            },
+            {
+              "id": 12,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 6,
+              "text": "我是预言家，首夜查验了1号林序，结果为好人，因此目前不能把1号当作狼人依据。4号出局没有直接身份线索，建议先公开各自信息来源，再围绕2、3、5号的前后表述核验，避免凭感觉投票。"
+            },
+            {
+              "id": 13,
+              "day": 1,
+              "phase": "vote",
+              "kind": "phase",
+              "actor": null,
+              "text": "开始秘密投票，全部提交后同时公开。"
+            }
+          ],
+          "action": "vote",
+          "legal_targets": [
+            1,
+            2,
+            3,
+            5
+          ],
+          "day": 1,
+          "round": 1,
+          "runoff": false,
+          "seed": 7,
+          "strategy": "dramatic"
+        }
+      },
+      {
+        "index": 14,
+        "day": 1,
+        "phase": "vote",
+        "action": "vote",
+        "actor": 1,
+        "target": 5,
+        "speech": "",
+        "reason": "5号无查验信息却持续质疑1号，带节奏意图更明显；复投维持首票。",
+        "suspicions": {
+          "5": 65,
+          "6": 35
+        },
+        "observation": {
+          "self": {
+            "id": 1,
+            "name": "林序",
+            "style": "逻辑派",
+            "personality": "关注证据、发言矛盾与投票一致性。",
+            "role": "villager",
+            "alive": true
+          },
+          "alive": [
+            1,
+            2,
+            3,
+            5,
+            6
+          ],
+          "players": [
+            {
+              "id": 1,
+              "name": "林序",
+              "style": "逻辑派",
+              "alive": true
+            },
+            {
+              "id": 2,
+              "name": "沈雾",
+              "style": "博弈派",
+              "alive": true
+            },
+            {
+              "id": 3,
+              "name": "陆白",
+              "style": "直觉派",
+              "alive": true
+            },
+            {
+              "id": 4,
+              "name": "许星",
+              "style": "谨慎派",
+              "alive": false
+            },
+            {
+              "id": 5,
+              "name": "江野",
+              "style": "激进派",
+              "alive": true
+            },
+            {
+              "id": 6,
+              "name": "苏青",
+              "style": "协调派",
+              "alive": true
+            }
+          ],
+          "private": {
+            "checks": [],
+            "own_decisions": [
+              {
+                "day": 1,
+                "action": "speak",
+                "target": null,
+                "reason": "首日暂无实质证据，先建立发言与查验记录，避免盲猜。",
+                "suspicions": {}
+              },
+              {
+                "day": 1,
+                "action": "vote",
+                "target": 5,
+                "reason": "5号持续要求无查验者自证身份，带节奏嫌疑较高；暂以5号为投票目标。",
+                "suspicions": {
+                  "2": 25,
+                  "3": 20,
+                  "5": 65,
+                  "6": 35
+                }
+              }
+            ]
+          },
+          "history": [
+            {
+              "id": 1,
+              "day": 1,
+              "phase": "night",
+              "kind": "start",
+              "actor": null,
+              "text": "六位玩家入席。身份已秘密分配，天黑请闭眼。"
+            },
+            {
+              "id": 2,
+              "day": 1,
+              "phase": "night",
+              "kind": "phase",
+              "actor": null,
+              "text": "第 1 夜，狼人商议袭击，预言家秘密查验。"
+            },
+            {
+              "id": 6,
+              "day": 1,
+              "phase": "night",
+              "kind": "death",
+              "actor": null,
+              "text": "天亮了，4号昨夜出局。身份暂不公开。",
+              "target": 4,
+              "cause": "night"
+            },
+            {
+              "id": 7,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "phase",
+              "actor": null,
+              "text": "进入白天讨论，存活玩家依次发言。"
+            },
+            {
+              "id": 8,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 1,
+              "text": "4号首夜出局，尚未留下任何身份线索；目前不能仅凭出局顺序猜人。请有查验信息者明确说明查验对象、结果与依据，我先记录各人的表述，后续重点核对前后矛盾。"
+            },
+            {
+              "id": 9,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 2,
+              "text": "4号首夜出局确实暂时没有身份线索，1号要求大家主动说明查验对象，这反而值得观察。若有人自称预言家却不敢明确结果，或只凭感觉排除他人，我会优先追问其前后逻辑与证据来源。"
+            },
+            {
+              "id": 10,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 3,
+              "text": "4号首夜出局不能直接定性，1号和2号目前都在讲证据逻辑，暂时看不出明显破绽。接下来请5号、6号明确站边：若有人自称预言家，请直接报出查验对象和结果，否则我会优先视为强行带节奏。"
+            },
+            {
+              "id": 11,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 5,
+              "text": "4号出局不能替任何人洗清，1号既然要求查验者明确结果，就请1号先公开你的查验对象、结论和身份，而不是只要求别人表态。3号刚才也提到避免无证据带节奏，谁若拒绝给出可核验信息，谁就更值得被追问。"
+            },
+            {
+              "id": 12,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 6,
+              "text": "我是预言家，首夜查验了1号林序，结果为好人，因此目前不能把1号当作狼人依据。4号出局没有直接身份线索，建议先公开各自信息来源，再围绕2、3、5号的前后表述核验，避免凭感觉投票。"
+            },
+            {
+              "id": 13,
+              "day": 1,
+              "phase": "vote",
+              "kind": "phase",
+              "actor": null,
+              "text": "开始秘密投票，全部提交后同时公开。"
+            },
+            {
+              "id": 19,
+              "day": 1,
+              "phase": "vote",
+              "kind": "vote_result",
+              "actor": null,
+              "text": "投票公开：1号 → 5号；2号 → 3号；3号 → 6号；5号 → 6号；6号 → 5号",
+              "ballots": [
+                {
+                  "actor": 1,
+                  "action": "vote",
+                  "target": 5
+                },
+                {
+                  "actor": 2,
+                  "action": "vote",
+                  "target": 3
+                },
+                {
+                  "actor": 3,
+                  "action": "vote",
+                  "target": 6
+                },
+                {
+                  "actor": 5,
+                  "action": "vote",
+                  "target": 6
+                },
+                {
+                  "actor": 6,
+                  "action": "vote",
+                  "target": 5
+                }
+              ],
+              "counts": {
+                "5": 2,
+                "3": 1,
+                "6": 2
+              },
+              "runoff": false
+            },
+            {
+              "id": 20,
+              "day": 1,
+              "phase": "vote",
+              "kind": "phase",
+              "actor": null,
+              "text": "最高票并列，进行一次复投，候选人：5、6号。"
+            }
+          ],
+          "action": "vote",
+          "legal_targets": [
+            5,
+            6
+          ],
+          "day": 1,
+          "round": 1,
+          "runoff": true,
+          "seed": 7,
+          "strategy": "dramatic"
+        }
+      },
+      {
+        "index": 15,
+        "day": 1,
+        "phase": "vote",
+        "action": "vote",
+        "actor": 2,
+        "target": 6,
+        "speech": "",
+        "reason": "5号是队友，复投集中淘汰6号预言家，保留发言较克制的5号。",
+        "suspicions": {
+          "6": 100,
+          "3": 45,
+          "1": 20
+        },
+        "observation": {
+          "self": {
+            "id": 2,
+            "name": "沈雾",
+            "style": "博弈派",
+            "personality": "擅长试探、反问和观察阵营关系。",
+            "role": "wolf",
+            "alive": true
+          },
+          "alive": [
+            1,
+            2,
+            3,
+            5,
+            6
+          ],
+          "players": [
+            {
+              "id": 1,
+              "name": "林序",
+              "style": "逻辑派",
+              "alive": true
+            },
+            {
+              "id": 2,
+              "name": "沈雾",
+              "style": "博弈派",
+              "alive": true
+            },
+            {
+              "id": 3,
+              "name": "陆白",
+              "style": "直觉派",
+              "alive": true
+            },
+            {
+              "id": 4,
+              "name": "许星",
+              "style": "谨慎派",
+              "alive": false
+            },
+            {
+              "id": 5,
+              "name": "江野",
+              "style": "激进派",
+              "alive": true
+            },
+            {
+              "id": 6,
+              "name": "苏青",
+              "style": "协调派",
+              "alive": true
+            }
+          ],
+          "private": {
+            "checks": [],
+            "teammates": [
+              5
+            ],
+            "wolf_proposals": [],
+            "own_decisions": [
+              {
+                "day": 1,
+                "action": "kill",
+                "target": 4,
+                "reason": "首夜无身份信息，选择击杀许星，保留苏青作为后续可观察对象。",
+                "suspicions": {}
+              },
+              {
+                "day": 1,
+                "action": "speak",
+                "target": null,
+                "reason": "首夜信息有限，先试探查验信息并制造预言家争议。",
+                "suspicions": {
+                  "1": 35,
+                  "3": 45,
+                  "6": 20
+                }
+              },
+              {
+                "day": 1,
+                "action": "vote",
+                "target": 3,
+                "reason": "6号查验1号为好人，若属实则1号暂应排除；3号此前持续要求站边却未提供身份信息，优先投票3号试探真预言家。",
+                "suspicions": {
+                  "1": 20,
+                  "3": 45,
+                  "6": 55
+                }
+              }
+            ]
+          },
+          "history": [
+            {
+              "id": 1,
+              "day": 1,
+              "phase": "night",
+              "kind": "start",
+              "actor": null,
+              "text": "六位玩家入席。身份已秘密分配，天黑请闭眼。"
+            },
+            {
+              "id": 2,
+              "day": 1,
+              "phase": "night",
+              "kind": "phase",
+              "actor": null,
+              "text": "第 1 夜，狼人商议袭击，预言家秘密查验。"
+            },
+            {
+              "id": 6,
+              "day": 1,
+              "phase": "night",
+              "kind": "death",
+              "actor": null,
+              "text": "天亮了，4号昨夜出局。身份暂不公开。",
+              "target": 4,
+              "cause": "night"
+            },
+            {
+              "id": 7,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "phase",
+              "actor": null,
+              "text": "进入白天讨论，存活玩家依次发言。"
+            },
+            {
+              "id": 8,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 1,
+              "text": "4号首夜出局，尚未留下任何身份线索；目前不能仅凭出局顺序猜人。请有查验信息者明确说明查验对象、结果与依据，我先记录各人的表述，后续重点核对前后矛盾。"
+            },
+            {
+              "id": 9,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 2,
+              "text": "4号首夜出局确实暂时没有身份线索，1号要求大家主动说明查验对象，这反而值得观察。若有人自称预言家却不敢明确结果，或只凭感觉排除他人，我会优先追问其前后逻辑与证据来源。"
+            },
+            {
+              "id": 10,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 3,
+              "text": "4号首夜出局不能直接定性，1号和2号目前都在讲证据逻辑，暂时看不出明显破绽。接下来请5号、6号明确站边：若有人自称预言家，请直接报出查验对象和结果，否则我会优先视为强行带节奏。"
+            },
+            {
+              "id": 11,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 5,
+              "text": "4号出局不能替任何人洗清，1号既然要求查验者明确结果，就请1号先公开你的查验对象、结论和身份，而不是只要求别人表态。3号刚才也提到避免无证据带节奏，谁若拒绝给出可核验信息，谁就更值得被追问。"
+            },
+            {
+              "id": 12,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 6,
+              "text": "我是预言家，首夜查验了1号林序，结果为好人，因此目前不能把1号当作狼人依据。4号出局没有直接身份线索，建议先公开各自信息来源，再围绕2、3、5号的前后表述核验，避免凭感觉投票。"
+            },
+            {
+              "id": 13,
+              "day": 1,
+              "phase": "vote",
+              "kind": "phase",
+              "actor": null,
+              "text": "开始秘密投票，全部提交后同时公开。"
+            },
+            {
+              "id": 19,
+              "day": 1,
+              "phase": "vote",
+              "kind": "vote_result",
+              "actor": null,
+              "text": "投票公开：1号 → 5号；2号 → 3号；3号 → 6号；5号 → 6号；6号 → 5号",
+              "ballots": [
+                {
+                  "actor": 1,
+                  "action": "vote",
+                  "target": 5
+                },
+                {
+                  "actor": 2,
+                  "action": "vote",
+                  "target": 3
+                },
+                {
+                  "actor": 3,
+                  "action": "vote",
+                  "target": 6
+                },
+                {
+                  "actor": 5,
+                  "action": "vote",
+                  "target": 6
+                },
+                {
+                  "actor": 6,
+                  "action": "vote",
+                  "target": 5
+                }
+              ],
+              "counts": {
+                "5": 2,
+                "3": 1,
+                "6": 2
+              },
+              "runoff": false
+            },
+            {
+              "id": 20,
+              "day": 1,
+              "phase": "vote",
+              "kind": "phase",
+              "actor": null,
+              "text": "最高票并列，进行一次复投，候选人：5、6号。"
+            }
+          ],
+          "action": "vote",
+          "legal_targets": [
+            5,
+            6
+          ],
+          "day": 1,
+          "round": 1,
+          "runoff": true,
+          "seed": 7,
+          "strategy": "dramatic"
+        }
+      },
+      {
+        "index": 16,
+        "day": 1,
+        "phase": "vote",
+        "action": "vote",
+        "actor": 3,
+        "target": 6,
+        "speech": "复投在5号和6号之间。6号明确自称预言家并报出查验1号为好人，信息虽不能自证，但比5号要求1号先亮身份更具体；5号回避查验问题却试图转移质疑，暂时更可疑。我投6号。",
+        "reason": "6号给出了明确查验结论，5号持续回避查验议题。",
+        "suspicions": {
+          "1": 20,
+          "2": 25,
+          "5": 55,
+          "6": 35
+        },
+        "observation": {
+          "self": {
+            "id": 3,
+            "name": "陆白",
+            "style": "直觉派",
+            "personality": "表达直接，提出鲜明判断，但愿意修正。",
+            "role": "villager",
+            "alive": true
+          },
+          "alive": [
+            1,
+            2,
+            3,
+            5,
+            6
+          ],
+          "players": [
+            {
+              "id": 1,
+              "name": "林序",
+              "style": "逻辑派",
+              "alive": true
+            },
+            {
+              "id": 2,
+              "name": "沈雾",
+              "style": "博弈派",
+              "alive": true
+            },
+            {
+              "id": 3,
+              "name": "陆白",
+              "style": "直觉派",
+              "alive": true
+            },
+            {
+              "id": 4,
+              "name": "许星",
+              "style": "谨慎派",
+              "alive": false
+            },
+            {
+              "id": 5,
+              "name": "江野",
+              "style": "激进派",
+              "alive": true
+            },
+            {
+              "id": 6,
+              "name": "苏青",
+              "style": "协调派",
+              "alive": true
+            }
+          ],
+          "private": {
+            "checks": [],
+            "own_decisions": [
+              {
+                "day": 1,
+                "action": "speak",
+                "target": null,
+                "reason": "当前仅有两人的发言，缺乏身份线索，先要求后续玩家明确表态。",
+                "suspicions": {
+                  "2": 15,
+                  "5": 25,
+                  "6": 20
+                }
+              },
+              {
+                "day": 1,
+                "action": "vote",
+                "target": 6,
+                "reason": "6号是唯一自称预言家者，当前仅有单方面查验结论，暂按最需要核实对象投票。",
+                "suspicions": {
+                  "1": 10,
+                  "2": 20,
+                  "5": 35,
+                  "6": 65
+                }
+              }
+            ]
+          },
+          "history": [
+            {
+              "id": 1,
+              "day": 1,
+              "phase": "night",
+              "kind": "start",
+              "actor": null,
+              "text": "六位玩家入席。身份已秘密分配，天黑请闭眼。"
+            },
+            {
+              "id": 2,
+              "day": 1,
+              "phase": "night",
+              "kind": "phase",
+              "actor": null,
+              "text": "第 1 夜，狼人商议袭击，预言家秘密查验。"
+            },
+            {
+              "id": 6,
+              "day": 1,
+              "phase": "night",
+              "kind": "death",
+              "actor": null,
+              "text": "天亮了，4号昨夜出局。身份暂不公开。",
+              "target": 4,
+              "cause": "night"
+            },
+            {
+              "id": 7,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "phase",
+              "actor": null,
+              "text": "进入白天讨论，存活玩家依次发言。"
+            },
+            {
+              "id": 8,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 1,
+              "text": "4号首夜出局，尚未留下任何身份线索；目前不能仅凭出局顺序猜人。请有查验信息者明确说明查验对象、结果与依据，我先记录各人的表述，后续重点核对前后矛盾。"
+            },
+            {
+              "id": 9,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 2,
+              "text": "4号首夜出局确实暂时没有身份线索，1号要求大家主动说明查验对象，这反而值得观察。若有人自称预言家却不敢明确结果，或只凭感觉排除他人，我会优先追问其前后逻辑与证据来源。"
+            },
+            {
+              "id": 10,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 3,
+              "text": "4号首夜出局不能直接定性，1号和2号目前都在讲证据逻辑，暂时看不出明显破绽。接下来请5号、6号明确站边：若有人自称预言家，请直接报出查验对象和结果，否则我会优先视为强行带节奏。"
+            },
+            {
+              "id": 11,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 5,
+              "text": "4号出局不能替任何人洗清，1号既然要求查验者明确结果，就请1号先公开你的查验对象、结论和身份，而不是只要求别人表态。3号刚才也提到避免无证据带节奏，谁若拒绝给出可核验信息，谁就更值得被追问。"
+            },
+            {
+              "id": 12,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 6,
+              "text": "我是预言家，首夜查验了1号林序，结果为好人，因此目前不能把1号当作狼人依据。4号出局没有直接身份线索，建议先公开各自信息来源，再围绕2、3、5号的前后表述核验，避免凭感觉投票。"
+            },
+            {
+              "id": 13,
+              "day": 1,
+              "phase": "vote",
+              "kind": "phase",
+              "actor": null,
+              "text": "开始秘密投票，全部提交后同时公开。"
+            },
+            {
+              "id": 19,
+              "day": 1,
+              "phase": "vote",
+              "kind": "vote_result",
+              "actor": null,
+              "text": "投票公开：1号 → 5号；2号 → 3号；3号 → 6号；5号 → 6号；6号 → 5号",
+              "ballots": [
+                {
+                  "actor": 1,
+                  "action": "vote",
+                  "target": 5
+                },
+                {
+                  "actor": 2,
+                  "action": "vote",
+                  "target": 3
+                },
+                {
+                  "actor": 3,
+                  "action": "vote",
+                  "target": 6
+                },
+                {
+                  "actor": 5,
+                  "action": "vote",
+                  "target": 6
+                },
+                {
+                  "actor": 6,
+                  "action": "vote",
+                  "target": 5
+                }
+              ],
+              "counts": {
+                "5": 2,
+                "3": 1,
+                "6": 2
+              },
+              "runoff": false
+            },
+            {
+              "id": 20,
+              "day": 1,
+              "phase": "vote",
+              "kind": "phase",
+              "actor": null,
+              "text": "最高票并列，进行一次复投，候选人：5、6号。"
+            }
+          ],
+          "action": "vote",
+          "legal_targets": [
+            5,
+            6
+          ],
+          "day": 1,
+          "round": 1,
+          "runoff": true,
+          "seed": 7,
+          "strategy": "dramatic"
+        }
+      },
+      {
+        "index": 17,
+        "day": 1,
+        "phase": "vote",
+        "action": "vote",
+        "actor": 5,
+        "target": 6,
+        "speech": "",
+        "reason": "6号自称预言家但无法提供可核验依据，且首轮与3号形成2比2；复投优先投6。",
+        "suspicions": {
+          "1": 45,
+          "2": 10,
+          "3": 35,
+          "6": 80
+        },
+        "observation": {
+          "self": {
+            "id": 5,
+            "name": "江野",
+            "style": "激进派",
+            "personality": "主动施压，要求可验证的具体立场。",
+            "role": "wolf",
+            "alive": true
+          },
+          "alive": [
+            1,
+            2,
+            3,
+            5,
+            6
+          ],
+          "players": [
+            {
+              "id": 1,
+              "name": "林序",
+              "style": "逻辑派",
+              "alive": true
+            },
+            {
+              "id": 2,
+              "name": "沈雾",
+              "style": "博弈派",
+              "alive": true
+            },
+            {
+              "id": 3,
+              "name": "陆白",
+              "style": "直觉派",
+              "alive": true
+            },
+            {
+              "id": 4,
+              "name": "许星",
+              "style": "谨慎派",
+              "alive": false
+            },
+            {
+              "id": 5,
+              "name": "江野",
+              "style": "激进派",
+              "alive": true
+            },
+            {
+              "id": 6,
+              "name": "苏青",
+              "style": "协调派",
+              "alive": true
+            }
+          ],
+          "private": {
+            "checks": [],
+            "teammates": [
+              2
+            ],
+            "wolf_proposals": [],
+            "own_decisions": [
+              {
+                "day": 1,
+                "action": "kill",
+                "target": 4,
+                "reason": "按队友夜间商议方案袭击4号，配合一致行动以建立信任。",
+                "suspicions": {
+                  "1": 35,
+                  "3": 25,
+                  "4": 70,
+                  "6": 30
+                }
+              },
+              {
+                "day": 1,
+                "action": "speak",
+                "target": null,
+                "reason": "以可验证信息为标准施压1号，暂不暴露狼队配合。",
+                "suspicions": {
+                  "1": 62,
+                  "3": 38,
+                  "6": 30
+                }
+              },
+              {
+                "day": 1,
+                "action": "vote",
+                "target": 6,
+                "reason": "6号自称预言家却无公开验证依据，先投6号施压并观察其余玩家反应。",
+                "suspicions": {
+                  "1": 45,
+                  "2": 10,
+                  "3": 35,
+                  "6": 72
+                }
+              }
+            ]
+          },
+          "history": [
+            {
+              "id": 1,
+              "day": 1,
+              "phase": "night",
+              "kind": "start",
+              "actor": null,
+              "text": "六位玩家入席。身份已秘密分配，天黑请闭眼。"
+            },
+            {
+              "id": 2,
+              "day": 1,
+              "phase": "night",
+              "kind": "phase",
+              "actor": null,
+              "text": "第 1 夜，狼人商议袭击，预言家秘密查验。"
+            },
+            {
+              "id": 6,
+              "day": 1,
+              "phase": "night",
+              "kind": "death",
+              "actor": null,
+              "text": "天亮了，4号昨夜出局。身份暂不公开。",
+              "target": 4,
+              "cause": "night"
+            },
+            {
+              "id": 7,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "phase",
+              "actor": null,
+              "text": "进入白天讨论，存活玩家依次发言。"
+            },
+            {
+              "id": 8,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 1,
+              "text": "4号首夜出局，尚未留下任何身份线索；目前不能仅凭出局顺序猜人。请有查验信息者明确说明查验对象、结果与依据，我先记录各人的表述，后续重点核对前后矛盾。"
+            },
+            {
+              "id": 9,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 2,
+              "text": "4号首夜出局确实暂时没有身份线索，1号要求大家主动说明查验对象，这反而值得观察。若有人自称预言家却不敢明确结果，或只凭感觉排除他人，我会优先追问其前后逻辑与证据来源。"
+            },
+            {
+              "id": 10,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 3,
+              "text": "4号首夜出局不能直接定性，1号和2号目前都在讲证据逻辑，暂时看不出明显破绽。接下来请5号、6号明确站边：若有人自称预言家，请直接报出查验对象和结果，否则我会优先视为强行带节奏。"
+            },
+            {
+              "id": 11,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 5,
+              "text": "4号出局不能替任何人洗清，1号既然要求查验者明确结果，就请1号先公开你的查验对象、结论和身份，而不是只要求别人表态。3号刚才也提到避免无证据带节奏，谁若拒绝给出可核验信息，谁就更值得被追问。"
+            },
+            {
+              "id": 12,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 6,
+              "text": "我是预言家，首夜查验了1号林序，结果为好人，因此目前不能把1号当作狼人依据。4号出局没有直接身份线索，建议先公开各自信息来源，再围绕2、3、5号的前后表述核验，避免凭感觉投票。"
+            },
+            {
+              "id": 13,
+              "day": 1,
+              "phase": "vote",
+              "kind": "phase",
+              "actor": null,
+              "text": "开始秘密投票，全部提交后同时公开。"
+            },
+            {
+              "id": 19,
+              "day": 1,
+              "phase": "vote",
+              "kind": "vote_result",
+              "actor": null,
+              "text": "投票公开：1号 → 5号；2号 → 3号；3号 → 6号；5号 → 6号；6号 → 5号",
+              "ballots": [
+                {
+                  "actor": 1,
+                  "action": "vote",
+                  "target": 5
+                },
+                {
+                  "actor": 2,
+                  "action": "vote",
+                  "target": 3
+                },
+                {
+                  "actor": 3,
+                  "action": "vote",
+                  "target": 6
+                },
+                {
+                  "actor": 5,
+                  "action": "vote",
+                  "target": 6
+                },
+                {
+                  "actor": 6,
+                  "action": "vote",
+                  "target": 5
+                }
+              ],
+              "counts": {
+                "5": 2,
+                "3": 1,
+                "6": 2
+              },
+              "runoff": false
+            },
+            {
+              "id": 20,
+              "day": 1,
+              "phase": "vote",
+              "kind": "phase",
+              "actor": null,
+              "text": "最高票并列，进行一次复投，候选人：5、6号。"
+            }
+          ],
+          "action": "vote",
+          "legal_targets": [
+            6
+          ],
+          "day": 1,
+          "round": 1,
+          "runoff": true,
+          "seed": 7,
+          "strategy": "dramatic"
+        }
+      },
+      {
+        "index": 18,
+        "day": 1,
+        "phase": "vote",
+        "action": "vote",
+        "actor": 6,
+        "target": 5,
+        "speech": "",
+        "reason": "复投候选仅5号与6号；6号是我本人，无法自投，故选择5号。",
+        "suspicions": {
+          "5": 55,
+          "3": 35,
+          "2": 25
+        },
+        "observation": {
+          "self": {
+            "id": 6,
+            "name": "苏青",
+            "style": "协调派",
+            "personality": "整理各方观点，推动形成可执行的共识。",
+            "role": "seer",
+            "alive": true
+          },
+          "alive": [
+            1,
+            2,
+            3,
+            5,
+            6
+          ],
+          "players": [
+            {
+              "id": 1,
+              "name": "林序",
+              "style": "逻辑派",
+              "alive": true
+            },
+            {
+              "id": 2,
+              "name": "沈雾",
+              "style": "博弈派",
+              "alive": true
+            },
+            {
+              "id": 3,
+              "name": "陆白",
+              "style": "直觉派",
+              "alive": true
+            },
+            {
+              "id": 4,
+              "name": "许星",
+              "style": "谨慎派",
+              "alive": false
+            },
+            {
+              "id": 5,
+              "name": "江野",
+              "style": "激进派",
+              "alive": true
+            },
+            {
+              "id": 6,
+              "name": "苏青",
+              "style": "协调派",
+              "alive": true
+            }
+          ],
+          "private": {
+            "checks": [
+              {
+                "day": 1,
+                "seer": 6,
+                "target": 1,
+                "role": "good"
+              }
+            ],
+            "own_decisions": [
+              {
+                "day": 1,
+                "action": "inspect",
+                "target": 1,
+                "reason": "首夜优先查验1号，建立可验证信息并为白天发言提供依据。",
+                "suspicions": {
+                  "1": 20,
+                  "2": 20,
+                  "3": 20,
+                  "4": 20,
+                  "5": 20
+                }
+              },
+              {
+                "day": 1,
+                "action": "speak",
+                "target": null,
+                "reason": "真实查验1号为好人，公开信息并推动按证据缩小狼人范围。",
+                "suspicions": {
+                  "1": 10,
+                  "2": 30,
+                  "3": 35,
+                  "5": 45
+                }
+              },
+              {
+                "day": 1,
+                "action": "vote",
+                "target": 5,
+                "reason": "已验1号为好人，5号质疑查验者却无具体证据，当前优先票出5号。",
+                "suspicions": {
+                  "1": 10,
+                  "2": 30,
+                  "3": 35,
+                  "5": 45
+                }
+              }
+            ]
+          },
+          "history": [
+            {
+              "id": 1,
+              "day": 1,
+              "phase": "night",
+              "kind": "start",
+              "actor": null,
+              "text": "六位玩家入席。身份已秘密分配，天黑请闭眼。"
+            },
+            {
+              "id": 2,
+              "day": 1,
+              "phase": "night",
+              "kind": "phase",
+              "actor": null,
+              "text": "第 1 夜，狼人商议袭击，预言家秘密查验。"
+            },
+            {
+              "id": 6,
+              "day": 1,
+              "phase": "night",
+              "kind": "death",
+              "actor": null,
+              "text": "天亮了，4号昨夜出局。身份暂不公开。",
+              "target": 4,
+              "cause": "night"
+            },
+            {
+              "id": 7,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "phase",
+              "actor": null,
+              "text": "进入白天讨论，存活玩家依次发言。"
+            },
+            {
+              "id": 8,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 1,
+              "text": "4号首夜出局，尚未留下任何身份线索；目前不能仅凭出局顺序猜人。请有查验信息者明确说明查验对象、结果与依据，我先记录各人的表述，后续重点核对前后矛盾。"
+            },
+            {
+              "id": 9,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 2,
+              "text": "4号首夜出局确实暂时没有身份线索，1号要求大家主动说明查验对象，这反而值得观察。若有人自称预言家却不敢明确结果，或只凭感觉排除他人，我会优先追问其前后逻辑与证据来源。"
+            },
+            {
+              "id": 10,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 3,
+              "text": "4号首夜出局不能直接定性，1号和2号目前都在讲证据逻辑，暂时看不出明显破绽。接下来请5号、6号明确站边：若有人自称预言家，请直接报出查验对象和结果，否则我会优先视为强行带节奏。"
+            },
+            {
+              "id": 11,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 5,
+              "text": "4号出局不能替任何人洗清，1号既然要求查验者明确结果，就请1号先公开你的查验对象、结论和身份，而不是只要求别人表态。3号刚才也提到避免无证据带节奏，谁若拒绝给出可核验信息，谁就更值得被追问。"
+            },
+            {
+              "id": 12,
+              "day": 1,
+              "phase": "discussion",
+              "kind": "speech",
+              "actor": 6,
+              "text": "我是预言家，首夜查验了1号林序，结果为好人，因此目前不能把1号当作狼人依据。4号出局没有直接身份线索，建议先公开各自信息来源，再围绕2、3、5号的前后表述核验，避免凭感觉投票。"
+            },
+            {
+              "id": 13,
+              "day": 1,
+              "phase": "vote",
+              "kind": "phase",
+              "actor": null,
+              "text": "开始秘密投票，全部提交后同时公开。"
+            },
+            {
+              "id": 19,
+              "day": 1,
+              "phase": "vote",
+              "kind": "vote_result",
+              "actor": null,
+              "text": "投票公开：1号 → 5号；2号 → 3号；3号 → 6号；5号 → 6号；6号 → 5号",
+              "ballots": [
+                {
+                  "actor": 1,
+                  "action": "vote",
+                  "target": 5
+                },
+                {
+                  "actor": 2,
+                  "action": "vote",
+                  "target": 3
+                },
+                {
+                  "actor": 3,
+                  "action": "vote",
+                  "target": 6
+                },
+                {
+                  "actor": 5,
+                  "action": "vote",
+                  "target": 6
+                },
+                {
+                  "actor": 6,
+                  "action": "vote",
+                  "target": 5
+                }
+              ],
+              "counts": {
+                "5": 2,
+                "3": 1,
+                "6": 2
+              },
+              "runoff": false
+            },
+            {
+              "id": 20,
+              "day": 1,
+              "phase": "vote",
+              "kind": "phase",
+              "actor": null,
+              "text": "最高票并列，进行一次复投，候选人：5、6号。"
+            }
+          ],
+          "action": "vote",
+          "legal_targets": [
+            5
+          ],
+          "day": 1,
+          "round": 1,
+          "runoff": true,
+          "seed": 7,
+          "strategy": "dramatic"
+        }
+      }
+    ],
+    "checks": [
+      {
+        "day": 1,
+        "seer": 6,
+        "target": 1,
+        "role": "good"
+      }
+    ],
+    "winner": "wolf"
+  }
+}

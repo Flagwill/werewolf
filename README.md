@@ -1,0 +1,170 @@
+# 雾隐 · AI 狼人杀 v2.1
+
+六个信息隔离的 AI 玩家，一个确定性游戏主持程序。新增 MAX 深度推理、双轮追问回应、轮换发言、平票PK、私有记忆和终局复盘。支持真实 MiniMax 模型对局、离线演示、本地网页、逐步推进、自动/暂停、私有视角、投票与决策摘要、档案回放和 JSON 导出。
+
+[架构说明](docs/architecture.md) · [开发记录](docs/development-log.md) · [验证记录](docs/validation.md) · [版本记录](CHANGELOG.md) · [样例说明](examples/README.md)
+
+![真实 MAX 对局回放界面](docs/images/game-room.png)
+
+## 快速启动
+
+运行时仅依赖 Python 标准库。推荐使用独立 Conda 环境 **ai-werewolf**（Python 3.12）。首次克隆并启动：
+
+```bash
+git clone https://github.com/Flagwill/werewolf.git
+cd werewolf
+conda env create -f environment.yml
+conda activate ai-werewolf
+python -m werewolf serve --port 8765
+```
+
+打开 **http://127.0.0.1:8765**。也可以执行 `./run.sh`，脚本优先使用项目 Conda 环境。更换端口：`./run.sh --port 8766`。
+
+已有源码和同名环境时可跳过克隆与创建环境两行。
+
+## 体验顺序
+
+1. 点击「开始新对局」，选择 **真实模型 · Myai** 或 **离线演示**，默认推荐「沉浸模式」与两轮讨论，可设置种子和策略。
+2. 点击「下一步」逐个观察行动，或点击「自动对局」。暂停会等待正在生成的当前行动完成。
+3. 默认「公开视角」隐藏身份；点击玩家卡片切换到该玩家视角。「主持人 · 全知」可看到隐藏身份与私有行动，但 AI 玩家输入始终遵守信息隔离。
+4. 「投票记录」显示同时结算的投票；「决策观察」显示当前视角有权查看的简短决策依据和玩家自报怀疑度（不是完整思考过程，也不是客观概率）。
+5. 「对局档案」加载保存记录，可拖动决策进度回放，不消耗 API 额度。回放会重建当时的状态，公开视角不会提前揭晓终局身份。
+6. 对局结束后，下方「AI 复盘室」可以选择 Myai MAX、兼容 API 或离线规则演示，启动六名玩家自省和独立教练点评。首次生成通常需要7次模型请求；结果逐步保存、后续查看使用缓存，失败后继续未完成阶段。教练结论可点击事件编号核对，支持单独导出。
+7. 「导出记录」导出当前视角：公开/玩家导出已过滤；主持人导出包含身份、私有行动、实际输入与输出，可用于审查、回放或 CLI 续局。
+
+实时对局每完成一个行动即保存至 `data/`；内置样本位于 `examples/`。刷新网页会恢复当前对局。服务重启后可在「对局档案」点击「继续」，或从回放栏点击「继续对局」恢复最后成功的行动；回放时刻不会覆盖真实进度。也可使用下面的 CLI 命令。
+
+## 模型与配置
+
+### 本机 Myai（已验证）
+
+选择 `myai` 时，后端只读 `~/.config/magpie/providers.json` 中的 Myai 供应商，使用其 `chat` 地址和现有密钥，不修改 Magpie 配置，也不涉及账号注册或号池部署。
+
+- 模型：`minimax-code-global/MiniMax-M3.1-Flash`
+- 协议：OpenAI 兼容 `/chat/completions`
+- 当前参数：temperature 0.9、max_tokens 32768、reasoning_effort **max**、超时 300 秒。所有新 MiniMax 请求（包括夜间、发言、投票）固定 MAX，不会自动降为 low。
+- 每次行动独立发起请求，仅传该玩家当时合法可见的信息；不使用共享聊天会话。
+- API 错误、空回答、非法目标/输出会显示错误并暂停，状态不推进，允许手动重试；不自动切换离线程序。
+
+为 MAX 提供更大的输出预算，避免推理耗尽预算后没有最终回答。思考内容不展示、不保存为公开发言；记录安全的参数、耗时和 token 用量，网页显示等待秒数。MAX 可能增加等待和消耗，发言质量仍应结合实际记录判断。参见 [MiniMax 官方调用说明](https://platform.minimax.io/docs/guides/text-generation)。
+
+可用环境变量：`WEREWOLF_MAGPIE_CONFIG` 指定配置文件路径；`WEREWOLF_MODEL` 指定模型。密钥只从已有本机配置或环境变量读入内存，不写入源码、网页和对局文件。
+
+### 自定义 API / Ollama
+
+选择 `openai`，通过以下环境变量配置：
+
+| 变量 | 默认值 | 用途 |
+|---|---|---|
+| `WEREWOLF_BASE_URL` | `http://localhost:11434/v1` | OpenAI 兼容地址，包含 `/v1`，不含 `/chat/completions` |
+| `WEREWOLF_MODEL` | `qwen3:8b` | 服务已有的模型名 |
+| `WEREWOLF_API_KEY` | `ollama` | 从现有安全环境注入，勿写进代码或命令参数 |
+
+兼容接口通过模拟响应测试；本机已实际验证 Myai。未部署/验证 Ollama，需自行准备能稳定输出 JSON 的模型。
+
+### 离线演示
+
+`demo` 是基于公开历史、身份和私有查验的确定性启发式 Agent。它可完成真实规则对局，用于无网演示和测试；**不是大模型输出，不应作为 AI 模型实验结论**。
+
+## 命令行
+
+```bash
+# 无网络的完整对局
+python -m werewolf play --provider demo --seed 42 --output data/demo.json
+
+# 真实模型，鼓励身份博弈
+python -m werewolf play --provider myai --seed 42 --rounds 2 --strategy dramatic --output data/live.json
+
+# 经典规则（一轮讨论），MiniMax 仍使用 MAX
+python -m werewolf play --provider myai --ruleset classic --rounds 1 --seed 42 --output data/classic.json
+
+# 从最后成功行动继续，模型和供应商须与原记录一致
+python -m werewolf play --provider myai --resume data/live.json --output data/live.json
+```
+
+种子只固定身份分配与离线策略；真实模型带采样，即使同一种子也不能保证相同发言或胜负。完整记录包含实际产生的行为，可确定性回放。
+
+## 智能体赛后复盘
+
+打开一场已结束对局（或将历史回放拖到终局），在「AI 复盘室」点击「开始 AI 复盘」。这会新发起模型请求，不是预先写好的终局摘要。
+
+- 六名玩家分别收到自己的真实身份、实际行动、行动时可见输入以及可见事件；不会把其他玩家的私有记录混入其自我回顾。没有行动就出局的玩家须坦承记录不足。
+- 独立教练收到完整角色、事件、行动摘要和六份玩家反思，分析关键转折、游戏内欺骗、合作和改进。提示词要求区分当时证据、赛后解释与未验证的替代策略。
+- 每个关键判断必须引用输入中存在且有权查看的事件编号；编号校验能防止虚构引用，但不能保证模型的因果解释正确，仍应结合原始发言核对。
+- 真实 Myai 复盘沿用 `max`，复盘专用网络超时600秒（对局行动仍为300秒）；离线模式明确标注「规则演示 · 非模型」。对局与复盘的调用用量分别统计。
+- 复盘保存至 `data/reviews/{game_id}.json`，不修改原对局。每完成一名玩家/教练就保存；刷新或重启后恢复已保存结果，失败后手动重试只生成未完成阶段。已完成结果复用缓存，不重复收费。
+- 模型复盘会将该局游戏记录发送至所选模型供应商：玩家阶段发送本人可见输入和行动，教练阶段发送完整游戏事实与玩家反思。仅在用户点击开始时调用；查看档案不会自动发送。
+- 回放尚未结束时隐藏复盘区，后台也拒绝对未完成对局生成复盘；在游戏决策中不会使用赛后结论。
+
+命令行也支持复盘（输出路径存在时继续或使用已保存结果）：
+
+```bash
+python -m werewolf review --archive examples/demo-seed42.json --provider demo --output data/reviews/demo-review.json
+# 真实模型：将 --provider 改为 myai，并选择要分析的完整对局档案
+```
+
+新增复盘功能通过40项自动化测试与浏览器验收。经用户授权，真实Myai MAX已完成六名玩家自省；独立教练连续三次调用超时（300/300/600秒），真实整套验收目前为6/7。已保存断点，可在网页点击「继续未完成的复盘」仅重试教练，不能将离线教练演示当作真实模型输出。
+
+## 简化规则
+
+- 六人：2 狼人、1 预言家、3 村民。两阵营胜利；无女巫、守卫等额外角色。
+- 夜晚：狼人依次提名非狼，后者看到队友提案；多数票选袭击目标，同票取座位较小者。预言家查验其他存活玩家的阵营。夜晚同时结算，当晚被杀的预言家仍完成查验。
+- 沉浸模式（默认）：按种子和日期轮换首位，第一轮陈述、第二轮反向发言回应；可公开声明身份、给出投票倾向、点名追问。声明只是玩家说法，狼人可撒谎。每个玩家保存仅自己可见的简短记忆。
+- 白天讨论后秘密投票，最后一票提交后统一公开，不能自投。沉浸模式最高票并列时，候选人先各辩护一次，再限定候选人复投；仍并列无人出局。经典模式按座位发言，平票直接复投。
+- 终局复盘只在游戏结束后揭晓全部身份，展示实际追问、PK和自称预言家的片段；不提前向 AI 泄露真相。
+- 狼人全灭，好人胜；存活狼人不少于好人，狼人胜；8 天上限后平局。出局不亮身份，终局统一揭晓。
+
+## 代码结构
+
+```text
+werewolf/
+  engine.py      主持程序、规则、状态机与可见性裁剪
+  agents.py      角色提示词、六种性格、输出校验与离线基线
+  provider.py    Myai / OpenAI 兼容 API，安全错误信息与调用统计
+  review.py      六名玩家自省、教练点评、事件引用校验和复盘缓存
+  storage.py     原子保存、视角导出和确定性重放
+  server.py      本地 HTTP API、后台运行与暂停
+  __main__.py    网页和 CLI 入口
+web/             无构建依赖的中文网页
+tests/           规则、信息隔离、模型适配及 HTTP 集成测试
+scripts/         可重复运行的 Chromium 浏览器验收
+examples/        可直接回放的对局样本
+artifacts/       测试生成的界面截图（不纳入源码）
+```
+
+架构与接口见 [docs/architecture.md](docs/architecture.md)，验收条件见 [SPEC.md](SPEC.md)。仓库维护从 [AGENTS.md](AGENTS.md) 开始；开发历史、验证状态分别记录在 `docs/development-log.md` 与 `docs/validation.md`。这些是运行维护文档，不是课程报告。
+
+## 测试
+
+在 `ai-werewolf` 环境内：
+
+```bash
+python -m unittest discover -s tests -v
+python -m compileall -q werewolf tests scripts
+node --check web/app.js
+```
+
+浏览器测试需要可选开发依赖，本机已装在项目环境中：
+
+```bash
+python -m pip install -r requirements-dev.txt
+python scripts/browser_smoke.py
+```
+
+测试覆盖 60 组混合策略种子与额外 40 组沉浸模式双轮对局、PK辩护、私有记忆隔离、新旧回放兼容和重启后续局。浏览器脚本同时验证经典/沉浸整局、刷新恢复、档案续局、复盘和窄屏。
+
+脚本默认使用 `/opt/google/chrome/chrome`；可设 `WEREWOLF_BROWSER` 指向已有 Chromium。没有浏览器时可运行 `python -m playwright install chromium` 使用 Playwright 浏览器。浏览器测试只调用离线基线，不消耗真实模型额度，并写入 `artifacts/` 截图。
+
+![六名玩家真实 MAX 复盘，教练超时状态如实保留](docs/images/player-review.png)
+
+## 内置证据
+
+- `examples/reviews/255b768f0468.json`：对应MAX种子42对局的真实赛后复盘，六份玩家反思已完成并通过引用校验；教练三次超时、待重试。共9次请求（6次成功、3次超时），服务已返回的token用量为142,383；超时请求没有返回token用量。该状态与界面、导出一致。
+
+- `examples/minimax-max-immersive-seed42.json`：v2 沉浸模式、双轮讨论、MAX 思考；29 次真实调用，167,027 tokens，模型总耗时约 470 秒，第二天好人获胜。首日查杀5号，夜间预言家遇袭，村民次日用票型识破2号；每步参数和用量见档案 `snapshot.audits[].generation`。
+- `examples/minimax-seed7.json`：**v1 旧版 low 强度样本**，保留作兼容回放；真实 Myai / MiniMax M3.1 Flash，种子 7，激烈交锋策略；18 次 API 调用、29,996 tokens；首日平票复投后预言家出局，狼人胜。真实生成记录，非预写台词。
+- `examples/demo-seed42.json`：离线启发式基线，21 次决策，好人胜。仅供流程演示与回放测试。
+
+模型行为可能不合理；例如已验证的真实样本中，村民投出了真正的预言家。这是本次实际观察，不代表模型整体胜率或普遍规律。对局样本中私有理由是模型按提示输出的简短行动依据，不是对内部推理的还原。
+
+本项目服务仅绑定 `127.0.0.1`，定位为单机课程演示；无账号系统，不适合作为多人公网服务直接部署。当前不包含人类参与玩法、模型批量对战评测、报告或 PPT。

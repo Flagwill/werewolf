@@ -1,0 +1,168 @@
+"""Real browser acceptance test; runs only offline agents, never spends API quota.
+
+python scripts/browser_smoke.py
+Set WEREWOLF_BROWSER if Chromium is not on the default path.
+"""
+
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import threading
+from http.server import ThreadingHTTPServer
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from playwright.sync_api import sync_playwright, expect
+from werewolf.server import Application, handler_for
+from werewolf.storage import ArchiveStore, ROOT
+
+
+def main():
+    artifacts = ROOT / "artifacts"
+    artifacts.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory() as directory:
+        server = ThreadingHTTPServer(("127.0.0.1", 0), handler_for(Application(ArchiveStore(Path(directory), ROOT / "examples"))))
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            with sync_playwright() as p:
+                executable = os.environ.get("WEREWOLF_BROWSER", "/opt/google/chrome/chrome")
+                browser = p.chromium.launch(headless=True, executable_path=executable if Path(executable).exists() else None)
+                context = browser.new_context(viewport={"width":1440,"height":1100}, device_scale_factor=1)
+                page = context.new_page()
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
+                page.goto(f'http://127.0.0.1:{server.server_port}', wait_until="networkidle")
+                expect(page.locator('.player')).to_have_count(6)
+                page.screenshot(path=str(artifacts/"01-room.png"), full_page=True, animations="disabled")
+                page.locator('#rules-nav').click()
+                expect(page.locator('#rules-dialog')).to_be_visible()
+                page.keyboard.press('Escape')
+                page.locator('#new-button').click()
+                page.locator('#provider-select').select_option('demo')
+                page.locator('#ruleset-select').select_option('classic')
+                page.locator('[name=rounds]').select_option('1')
+                with page.expect_response(lambda response: response.url.endswith('/api/games') and response.request.method == 'POST') as created:
+                    page.locator('#create-button').click()
+                game_id = created.value.json()['id']
+                expect(page.locator('#source-badge')).to_contain_text('非大模型')
+                page.locator('#step-button').click()
+                expect(page.locator('#decision-count')).to_have_text('1 次决策', timeout=10000)
+                expect(page.locator('#step-button')).to_be_enabled(timeout=10000)
+                expect(page.locator('.player.wolf')).to_have_count(0)
+                page.locator('#perspective').select_option('god')
+                expect(page.locator('.player.wolf')).to_have_count(2)
+                page.locator('#perspective').select_option('public')
+                expect(page.locator('.player.wolf')).to_have_count(0)
+                page.locator('#run-button').click()
+                expect(page.locator('#run-button')).to_contain_text('暂停')
+                page.locator('#run-button').click()
+                expect(page.locator('#run-button')).to_have_text('▶ 自动对局', timeout=10000)
+                expect(page.locator('#run-button')).to_be_enabled(timeout=10000)
+                page.locator('#run-button').click()
+                expect(page.locator('#game-status')).to_have_text('对局结束', timeout=45000)
+                expect(page.locator('#control-title')).to_have_text('好人阵营获胜')
+                page.locator('[data-tab="votes"]').click()
+                expect(page.locator('.vote-card')).to_have_count(2)
+                assert page.locator('.bar-fill').first.evaluate('(e)=>e.getBoundingClientRect().width') > 0
+                page.locator('#perspective').select_option('god')
+                page.locator('[data-tab="audits"]').click()
+                expect(page.locator('.audit-card')).to_have_count(21)
+                with page.expect_download() as downloaded:
+                    page.locator('#export-button').click()
+                full = json.loads(Path(downloaded.value.path()).read_text())
+                assert full['snapshot']['winner'] == 'good'
+                assert len(full['snapshot']['audits']) == 21
+                page.locator('#archive-nav').click()
+                page.locator(f'[data-archive="{game_id}"]').click()
+                expect(page.locator('#replay-bar')).to_be_visible()
+                expect(page.locator('#replay-progress')).to_have_text('0 / 21')
+                page.locator('#perspective').select_option('public')
+                expect(page.locator('.player.wolf')).to_have_count(0)
+                page.locator('#replay-next').click()
+                expect(page.locator('#replay-progress')).to_have_text('1 / 21')
+                page.locator('#replay-back').click()
+                expect(page.locator('#replay-progress')).to_have_text('0 / 21')
+                page.locator('#replay-slider').evaluate('(e)=>{e.value=13;e.dispatchEvent(new Event("change",{bubbles:true}));}')
+                expect(page.locator('#replay-progress')).to_have_text('13 / 21')
+                page.locator('#perspective').select_option('god')
+                page.locator('[data-tab="events"]').click()
+                page.locator('#toast').wait_for(state='hidden', timeout=6000)
+                page.screenshot(path=str(artifacts/"02-game-desktop.png"),full_page=True, animations="disabled")
+                page.locator('#perspective').select_option('public')
+                with page.expect_download() as downloaded:
+                    page.locator('#export-button').click()
+                public = json.loads(Path(downloaded.value.path()).read_text())
+                assert 'snapshot' not in public and not public['audits']
+                assert all('role' not in player for player in public['players'])
+                page.set_viewport_size({"width":390,"height":844})
+                page.locator('#toast').wait_for(state='hidden', timeout=6000)
+                page.screenshot(path=str(artifacts/"03-game-mobile.png"),full_page=True, animations="disabled")
+                assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth'), 'Mobile horizontal overflow'
+                page.locator('#new-button').click()
+                expect(page.locator('#setup-dialog')).to_be_visible()
+                page.keyboard.press('Escape')
+                # Exercise the v2 defaults, refresh persistence and archive continuation.
+                page.set_viewport_size({"width":1440,"height":1100})
+                page.locator('#new-button').click()
+                page.locator('#provider-select').select_option('demo')
+                page.locator('#ruleset-select').select_option('immersive')
+                page.locator('[name=rounds]').select_option('2')
+                with page.expect_response(lambda response: response.url.endswith('/api/games') and response.request.method == 'POST') as created:
+                    page.locator('#create-button').click()
+                immersive_id = created.value.json()['id']
+                page.locator('#step-button').click()
+                expect(page.locator('#decision-count')).to_have_text('1 次决策',timeout=10000)
+                expect(page.locator('#step-button')).to_be_enabled(timeout=10000)
+                page.reload(wait_until='networkidle')
+                expect(page.locator('#decision-count')).to_have_text('1 次决策')
+                page.locator('#archive-nav').click()
+                page.locator(f'[data-archive="{immersive_id}"]').click()
+                expect(page.locator('#replay-progress')).to_have_text('0 / 1')
+                page.locator('#continue-button').click()
+                expect(page.locator('#decision-count')).to_have_text('1 次决策')
+                expect(page.locator('#replay-bar')).to_be_hidden()
+                page.locator('#run-button').click()
+                expect(page.locator('#game-status')).to_have_text('对局结束',timeout=45000)
+                expect(page.locator('#review-panel')).to_be_visible()
+                expect(page.locator('.review-identity')).to_have_count(6)
+                assert page.locator('.direct-question').count()>0
+                # Agent-review UI is tested with the explicit offline baseline;
+                # this test never sends any archive to an external model.
+                expect(page.locator('#ai-review-panel')).to_be_visible()
+                page.locator('#review-provider').select_option('demo')
+                page.locator('#ai-review-start').click()
+                expect(page.locator('#ai-review-start')).to_have_text('✓ 复盘已保存',timeout=10000)
+                expect(page.locator('.player-reflection')).to_have_count(6)
+                expect(page.locator('.coach-review')).to_have_count(1)
+                expect(page.locator('#ai-review-source')).to_contain_text('非模型')
+                page.locator('[data-review-event]').first.click()
+                expect(page.locator('.evidence-highlight')).to_have_count(1)
+                with page.expect_download() as downloaded:
+                    page.locator('#ai-review-export').click()
+                review = json.loads(Path(downloaded.value.path()).read_text())
+                assert review['completed_steps']==7 and review['stats']['requests']==0
+                assert review['provider']=='demo'
+                page.reload(wait_until='networkidle')
+                expect(page.locator('#ai-review-start')).to_have_text('✓ 复盘已保存',timeout=10000)
+                expect(page.locator('.player-reflection')).to_have_count(6)
+                page.locator('#ai-review-panel').screenshot(path=str(artifacts/'11-agent-review-desktop.png'),animations='disabled')
+                page.locator('#toast').wait_for(state='hidden',timeout=6000)
+                page.screenshot(path=str(artifacts/'06-immersive-desktop.png'),full_page=True,animations='disabled')
+                page.set_viewport_size({"width":390,"height":844})
+                page.screenshot(path=str(artifacts/'07-immersive-mobile.png'),full_page=True,animations='disabled')
+                page.locator('#ai-review-panel').screenshot(path=str(artifacts/'12-agent-review-mobile.png'),animations='disabled')
+                assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
+                assert not errors, '\n'.join(errors)
+                browser.close()
+                print('PASS: classic + immersive games, agent review (explicit offline mode), seven stages, cached reload, evidence links, review export, replay and 390px layout; no browser errors or external model requests.')
+        finally:
+            server.shutdown()
+            server.server_close()
+
+
+if __name__ == '__main__':
+    main()
