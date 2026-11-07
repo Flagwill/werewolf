@@ -8,6 +8,7 @@
 | `minimax-seed7.json` | v1真实MiniMax，low | 18次调用，狼人胜 |
 | `minimax-max-immersive-seed42.json` | v2真实MiniMax，MAX、双轮沉浸 | 29次调用，好人胜 |
 | `reviews/255b768f0468.json` | MAX种子42对局的真实玩家复盘 | 六份玩家成功，教练三次超时，6/7待续跑 |
+| `learning/` | 真实MAX跨局学习的固定统计与核验摘要 | 18局、430次有效行动、24份个人自省；完整原始对局保留在本机输出目录 |
 
 `snapshot.audits[].observation` 保留行动时合法可见的输入；`generation` 只记录安全参数、模型名、用量与耗时，不包含密钥或完整内部思考过程。
 

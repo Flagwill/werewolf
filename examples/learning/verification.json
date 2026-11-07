@@ -1,0 +1,21 @@
+{
+  "verified": true,
+  "games": 18,
+  "actions": 430,
+  "reflections": 24,
+  "provider": "myai",
+  "stats": {
+    "requests": 455,
+    "tokens": 2979644,
+    "seconds": 12220.16
+  },
+  "checks": [
+    "18局精确回放",
+    "实际输入与个人角色记忆一致",
+    "评测记忆冻结",
+    "仅训练局进入记忆",
+    "24份自省引用合法",
+    "所有MiniMax行动和自省请求MAX",
+    "前后评测角色安排一致"
+  ]
+}

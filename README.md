@@ -1,8 +1,10 @@
-# 雾隐 · AI 狼人杀 v2.1
+# 雾隐 · AI 狼人杀 v2.2
 
 六个信息隔离的 AI 玩家，一个确定性游戏主持程序。新增 MAX 深度推理、双轮追问回应、轮换发言、平票PK、私有记忆和终局复盘。支持真实 MiniMax 模型对局、离线演示、本地网页、逐步推进、自动/暂停、私有视角、投票与决策摘要、档案回放和 JSON 导出。
 
 [架构说明](docs/architecture.md) · [开发记录](docs/development-log.md) · [验证记录](docs/validation.md) · [版本记录](CHANGELOG.md) · [样例说明](examples/README.md)
+
+新增「[固定玩家学习实验](docs/learning.md)」：网页导航进入 **学习实验室**（`/lab`），支持六名玩家的跨局独立记忆、三种学习方法、随机平衡身份、训练前后冻结评测、失败续跑和逐局回放。
 
 ![真实 MAX 对局回放界面](docs/images/game-room.png)
 
@@ -105,6 +107,44 @@ python -m werewolf review --archive examples/demo-seed42.json --provider demo --
 
 新增复盘功能通过40项自动化测试与浏览器验收。经用户授权，真实Myai MAX已完成六名玩家自省；独立教练连续三次调用超时（300/300/600秒），真实整套验收目前为6/7。已保存断点，可在网页点击「继续未完成的复盘」仅重试教练，不能将离线教练演示当作真实模型输出。
 
+## 固定六个智能体：跨局学习
+
+玩家姓名和性格固定，每局身份重新分配。每人独立保存自己的经历与策略，使用三种方法（每种两人，实验种子决定分组）：
+
+- **经历检索**：保存本人实际行动、可见证据与胜负，按当前角色检索最近经历。
+- **反思规则**：每局结束调用本人自省智能体，提炼带事件引用的教训和下次策略。
+- **经历＋反思**：同时注入旧局片段和自省规则。
+
+这是通过持久记忆进行的语言反馈学习，**没有修改模型权重**。旧局的座位、查验或队友不代表新局身份；每次只将本人的同角色经验注入自己的观察信息。反思是待检验的策略假设，不保证正确。
+
+默认先评测6局、训练6局、再评测6局。前后使用相同身份安排，训练种子独立；每6局每人恰好2次狼人、1次预言家、3次村民。评测完全冻结记忆，评测结果不回流训练。界面展示各人/各方法的阵营胜率、角色分层样本、好人投狼率和怀疑度Brier误差，并提供原始结果下载。
+
+```bash
+# 离线验证18局完整流程，不作为真实学习结论
+python -m werewolf experiment --provider demo --train 6 --evaluate 6 --output data/experiments/demo-learning
+
+# 真实 Myai MAX：训练前6局 + 训练6局（含个人自省） + 训练后6局
+python -m werewolf experiment --provider myai --train 6 --evaluate 6 --seed 20261106 --output data/experiments/myai-learning
+
+# 失败/中断后从最后成功的行动或个人自省继续，不重复已完成调用
+python -m werewolf experiment --output data/experiments/myai-learning --resume
+
+# 只查看统计，不发起模型请求
+python -m werewolf experiment --output data/experiments/myai-learning --status
+```
+
+也可在网页 `/lab` 创建、暂停、继续实验，查看六名玩家的个人记忆。暂停等待当前请求完成；CLI 使用 Ctrl+C。一次只能有一个进程执行同一实验。训练顺序执行，冻结评测默认最多并行两局（`--eval-workers 1` 可改为顺序）。CLI和网页创建的实验都保存在 `data/experiments/` 下；子目录包含 `experiment.json` 日程、`players/` 个人记忆、`contexts/` 每局冻结输入、`games/` 完整对局、`reflections/` 自省断点、`frozen.json` 训练终点和 `summary.json` 统计。对局可在档案回放；必须从实验入口续跑，以保留记忆。
+
+六局评测和每方法两名不同性格玩家只适合探索：样本小、性格有混杂、对手也同时学习，不能归因为某种方法必然更强。系统不会预设提升，也不用所有玩家的胜率均值衡量“整体进步”。详细设计与真实运行状态见[实验说明](docs/learning.md)和[验证记录](docs/validation.md)。
+
+本机已完成上述18局真实MAX试验和24份训练自省。混合组阵营胜率33.3%→50.0%，反思组50.0%→50.0%，经历组50.0%→33.3%；三组Brier误差均增大，没有显示稳定整体提升。仓库保留[固定实验摘要](examples/learning/README.md)，完整证据在本机输出与交付包中，可在学习实验室查看。对已完成实验可执行以下**离线证据核验**，不会调用模型：
+
+```bash
+python scripts/verify_learning.py data/experiments/myai-max-learning-20261106
+```
+
+![真实MAX学习实验，18局完成后的实际结果](docs/images/learning-lab.png)
+
 ## 简化规则
 
 - 六人：2 狼人、1 预言家、3 村民。两阵营胜利；无女巫、守卫等额外角色。
@@ -122,6 +162,7 @@ werewolf/
   agents.py      角色提示词、六种性格、输出校验与离线基线
   provider.py    Myai / OpenAI 兼容 API，安全错误信息与调用统计
   review.py      六名玩家自省、教练点评、事件引用校验和复盘缓存
+  learning.py    六人独立长期记忆、三种学习方法、训练与冻结评测流水线
   storage.py     原子保存、视角导出和确定性重放
   server.py      本地 HTTP API、后台运行与暂停
   __main__.py    网页和 CLI 入口
@@ -142,6 +183,7 @@ artifacts/       测试生成的界面截图（不纳入源码）
 python -m unittest discover -s tests -v
 python -m compileall -q werewolf tests scripts
 node --check web/app.js
+node --check web/lab.js
 ```
 
 浏览器测试需要可选开发依赖，本机已装在项目环境中：
@@ -167,4 +209,4 @@ python scripts/browser_smoke.py
 
 模型行为可能不合理；例如已验证的真实样本中，村民投出了真正的预言家。这是本次实际观察，不代表模型整体胜率或普遍规律。对局样本中私有理由是模型按提示输出的简短行动依据，不是对内部推理的还原。
 
-本项目服务仅绑定 `127.0.0.1`，定位为单机课程演示；无账号系统，不适合作为多人公网服务直接部署。当前不包含人类参与玩法、模型批量对战评测、报告或 PPT。
+本项目服务仅绑定 `127.0.0.1`，定位为单机课程演示；无账号系统，不适合作为多人公网服务直接部署。当前不包含人类参与玩法、模型权重微调、报告或 PPT。

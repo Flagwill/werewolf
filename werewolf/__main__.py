@@ -28,11 +28,29 @@ def main():
     review.add_argument("--archive",type=Path,required=True)
     review.add_argument("--provider",choices=["myai","openai","demo"],default="myai")
     review.add_argument("--output",type=Path,required=True)
+    experiment = sub.add_parser("experiment", help="固定六名玩家，跨局学习与冻结评测")
+    experiment.add_argument("--provider", choices=["demo", "myai", "openai"], default="demo")
+    experiment.add_argument("--train", type=int, default=6)
+    experiment.add_argument("--evaluate", type=int, default=6)
+    experiment.add_argument("--seed", type=int, default=20261106)
+    experiment.add_argument("--eval-workers", type=int, choices=[1, 2], default=2, help="冻结评测最多同时两局；训练始终顺序执行")
+    experiment.add_argument("--output", type=Path, required=True, help="新实验目录；须尚不存在")
+    experiment.add_argument("--resume", action="store_true", help="恢复output目录的原实验；忽略新实验参数")
+    experiment.add_argument("--status", action="store_true", help="只查看已有实验统计，不调用模型")
     args = parser.parse_args()
     if args.command == "serve":
         serve(args.port)
         return
     try:
+        if args.command == "experiment":
+            from .learning import Experiment
+            if args.status:
+                print(json.dumps(Experiment(args.output).summary(), ensure_ascii=False, indent=2))
+                return
+            job = Experiment(args.output) if args.resume else Experiment.create(args.output, args.provider, args.train, args.evaluate, args.seed, args.eval_workers)
+            result = job.run()
+            print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
+            return
         if args.command == "review":
             archive = json.loads(args.archive.read_text(encoding="utf-8"))
             saved = json.loads(args.output.read_text(encoding="utf-8")) if args.output.exists() else None
@@ -53,6 +71,8 @@ def main():
         agent = make_agent(args.provider)
         if args.resume:
             archive = json.loads(args.resume.read_text(encoding="utf-8"))
+            if "learning" in archive.get("snapshot", {}):
+                raise ValueError("学习实验对局请使用 experiment --resume 恢复，保留原始个人记忆。")
             if archive["provider"] != agent.mode or archive["model"] != agent.model:
                 raise ValueError("续局模型必须与原记录一致，请选择对应 provider/model。")
             game = Game.restore(agent, archive["snapshot"])

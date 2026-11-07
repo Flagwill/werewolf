@@ -323,6 +323,12 @@ async function init(){
   renderPlayers();
   try{const config=await api('/api/config');if(!config.myai_available){$('#provider-select').value='demo';$('#provider-select').dispatchEvent(new Event('change'));}}
   catch(error){toast('本地服务连接失败，请确认服务仍在运行。');}
+  const requestedArchive=new URLSearchParams(location.search).get('archive');
+  if(requestedArchive){
+    try{state.source='archives';state.game=await api(`/api/archives/${encodeURIComponent(requestedArchive)}?perspective=public&cursor=0`);render();}
+    catch(error){toast(error.message);}
+    return;
+  }
   try{
     const saved=JSON.parse(localStorage.getItem('werewolf-current')||'null');
     if(saved?.id){
@@ -334,4 +340,5 @@ async function init(){
     }
   }catch{try{localStorage.removeItem('werewolf-current');}catch{}}
 }
+$('#lab-nav').addEventListener('click',()=>{location.href='/lab';});
 init();

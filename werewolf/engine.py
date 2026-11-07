@@ -112,6 +112,9 @@ class Game:
                 "public_stances": [{"actor": e["actor"], "day": e["day"], "claim": e.get("claim"), "stance": e.get("stance"), "speech": e["text"]} for e in speeches],
                 "guidance": "回应对你提出的问题，说明是否改票及原因；身份声明是玩家的说法，不是查验事实。",
             })
+        context = getattr(self.agent, "learning_context", lambda actor, role: None)(actor, own["role"])
+        if context is not None:
+            private["long_term_memory"] = copy.deepcopy(context)
         return result
 
     def step(self) -> dict:

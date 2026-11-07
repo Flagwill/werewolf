@@ -15,7 +15,7 @@ def save_game(game: Game, path: Path) -> None:
     write_json(game.export("god"), path)
 
 
-def write_json(value: dict, path: Path) -> None:
+def write_json(value: dict | list, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
     fd = os.open(temporary, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
@@ -28,17 +28,25 @@ class RecordedAgent:
     def __init__(self, archive: dict):
         self.mode = archive["provider"]
         self.model = archive["model"]
-        self.decisions = iter(archive["snapshot"]["audits"])
+        self.records = archive["snapshot"]["audits"]
+        self.position = 0
+        self.decisions = iter(self.records)
         self.usage = archive.get("stats", {})
         self.parameters = archive.get("snapshot", {}).get("generation")
         self.current = {}
 
     def decide(self, observation: dict) -> dict:
         decision = next(self.decisions)
+        self.position += 1
         self.current = decision
         if decision["actor"] != observation["self"]["id"] or decision["action"] != observation["action"]:
             raise ValueError("回放记录与规则版本不兼容。")
         return decision
+
+    def learning_context(self, actor, role):
+        if self.position < len(self.records):
+            return self.records[self.position].get("observation", {}).get("private", {}).get("long_term_memory")
+        return None
 
     def stats(self) -> dict:
         return self.usage
@@ -56,6 +64,8 @@ def replay(archive: dict, cursor: int | None = None) -> Game:
     agent = RecordedAgent(archive)
     game = Game(agent, archive["seed"], archive["discussion_rounds"], archive["strategy"], archive["snapshot"].get("ruleset", "classic"))
     game.state.update(id=archive["id"], created_at=archive["created_at"])
+    if "learning" in archive["snapshot"]:
+        game.state["learning"] = archive["snapshot"]["learning"].copy()
     for _ in range(cursor):
         game.step()
     return game
@@ -67,7 +77,8 @@ class ArchiveStore:
         self.examples = examples or ROOT / "examples"
 
     def files(self) -> list[Path]:
-        return list(self.directory.glob("*.json")) + list(self.examples.glob("*.json"))
+        return (list(self.directory.glob("*.json")) + list(self.examples.glob("*.json"))
+                + list(self.directory.glob("experiments/*/games/*.json")))
 
     def list(self) -> list[dict]:
         results = {}

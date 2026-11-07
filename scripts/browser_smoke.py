@@ -156,9 +156,39 @@ def main():
                 page.screenshot(path=str(artifacts/'07-immersive-mobile.png'),full_page=True,animations='disabled')
                 page.locator('#ai-review-panel').screenshot(path=str(artifacts/'12-agent-review-mobile.png'),animations='disabled')
                 assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
+                # New experiment uses explicit demo only: train 6, evaluate 6+6.
+                page.set_viewport_size({"width":1440,"height":1100})
+                page.locator('#lab-nav').click()
+                expect(page).to_have_url(f'http://127.0.0.1:{server.server_port}/lab')
+                page.locator('#lab-provider').select_option('demo')
+                with page.expect_response(lambda response: response.url.endswith('/api/experiments') and response.request.method=='POST') as created:
+                    page.locator('#create-experiment').click()
+                experiment_id=created.value.json()['id']
+                expect(page.locator('#lab-status')).to_have_text('已完成',timeout=30000)
+                expect(page.locator('#lab-source')).to_have_text('离线验证 · 非模型')
+                expect(page.locator('#player-results tr')).to_have_count(6)
+                expect(page.locator('.method-card')).to_have_count(3)
+                expect(page.locator('.memory-card')).to_have_count(6)
+                expect(page.locator('.game-card')).to_have_count(18)
+                page.locator('.memory-card summary').first.click()
+                expect(page.locator('.memory-card details').first).to_have_attribute('open','')
+                with page.expect_download() as downloaded:
+                    page.locator('#download-summary').click()
+                experiment=json.loads(Path(downloaded.value.path()).read_text())
+                assert experiment['completed']=={'before':6,'train':6,'after':6}
+                assert experiment['stats']['requests']==0 and len(experiment['pairs'])==6
+                page.screenshot(path=str(artifacts/'15-learning-lab-desktop.png'),full_page=True,animations='disabled')
+                page.reload(wait_until='networkidle')
+                expect(page.locator('#lab-status')).to_have_text('已完成')
+                page.set_viewport_size({"width":390,"height":844})
+                page.screenshot(path=str(artifacts/'16-learning-lab-mobile.png'),full_page=True,animations='disabled')
+                assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth'), 'Lab mobile overflow'
+                page.locator('.game-card a').first.click()
+                expect(page.locator('#replay-bar')).to_be_visible()
+                expect(page.locator('.player.wolf')).to_have_count(0)
                 assert not errors, '\n'.join(errors)
                 browser.close()
-                print('PASS: classic + immersive games, agent review (explicit offline mode), seven stages, cached reload, evidence links, review export, replay and 390px layout; no browser errors or external model requests.')
+                print('PASS: classic + immersive games, agent review, 18-game learning experiment (explicit offline), memories, frozen evaluation, export, archive links, cached reload and 390px layout; no browser errors or external model requests.')
         finally:
             server.shutdown()
             server.server_close()

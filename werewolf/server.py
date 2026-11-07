@@ -14,6 +14,7 @@ from .agents import DemoAgent, LLMAgent
 from .engine import Game
 from .provider import ChatProvider, ModelError, ProviderConfig
 from .review import ReviewManager
+from .learning import Experiment, ExperimentManager
 from .storage import ArchiveStore, ROOT, replay
 
 
@@ -92,6 +93,7 @@ class Application:
         self.store = store or ArchiveStore()
         self.sessions: dict[str, Session] = {}
         self.reviews = ReviewManager(self.store)
+        self.experiments = ExperimentManager(self.store.directory / "experiments")
 
     def create(self, data: dict) -> Session:
         session = Session(Game(make_agent(data.get("provider", "demo")), data.get("seed", 42), data.get("discussion_rounds", 2), data.get("strategy", "standard"), data.get("ruleset", "immersive")), self.store)
@@ -106,6 +108,8 @@ class Application:
         archive = self.store.load(game_id)
         if archive["winner"]:
             raise ValueError("已结束的对局只能回放。")
+        if "learning" in archive["snapshot"]:
+            raise ValueError("学习实验的对局请在学习实验室继续，以保留冻结的个人记忆。")
         agent = make_agent(archive["provider"])
         if agent.model != archive["model"]:
             raise ValueError("当前配置模型与原对局不一致，请先恢复模型配置。")
@@ -158,6 +162,16 @@ def handler_for(application: Application):
                     self.send(200, {"myai_available": False, "model": None})
             elif parsed.path == "/api/archives":
                 self.send(200, application.store.list())
+            elif path == ["api", "experiments"]:
+                self.send(200, application.experiments.list())
+            elif len(path) in (3, 4) and path[:2] == ["api", "experiments"]:
+                experiment = application.experiments.get(path[2])
+                if len(path) == 4 and path[3] == "memories":
+                    self.send(200, experiment.profiles())
+                elif len(path) == 3:
+                    self.send(200, experiment.summary())
+                else:
+                    raise KeyError()
             elif len(path) in (4,5) and path[:2] == ["api","archives"] and path[3] == "review":
                 job = application.reviews.get(path[2])
                 if len(path) == 5:
@@ -185,7 +199,8 @@ def handler_for(application: Application):
                 else:
                     self.send(200, view)
             else:
-                static = {"/": "index.html", "/app.js": "app.js", "/style.css": "style.css", "/favicon.svg": "favicon.svg"}.get(parsed.path)
+                static = {"/": "index.html", "/app.js": "app.js", "/style.css": "style.css", "/favicon.svg": "favicon.svg",
+                          "/lab": "lab.html", "/lab.js": "lab.js", "/lab.css": "lab.css"}.get(parsed.path)
                 if not static:
                     self.send(404, {"error": "页面不存在。"})
                     return
@@ -210,6 +225,22 @@ def handler_for(application: Application):
                 if path == ["api", "games"]:
                     session = application.create(data)
                     self.send(201, session.view("public"))
+                elif path == ["api", "experiments"]:
+                    import uuid
+                    experiment = Experiment.create(application.experiments.directory / uuid.uuid4().hex[:12],
+                                                   data.get("provider", "demo"), data.get("train", 6),
+                                                   data.get("evaluate", 6), data.get("seed", 20261106))
+                    application.experiments.start(experiment)
+                    self.send(202, experiment.summary())
+                elif len(path) == 4 and path[:2] == ["api", "experiments"]:
+                    experiment = application.experiments.get(path[2])
+                    if path[3] == "resume":
+                        application.experiments.start(experiment)
+                    elif path[3] == "pause":
+                        application.experiments.pause(path[2])
+                    else:
+                        raise KeyError()
+                    self.send(202, experiment.summary())
                 elif len(path) == 4 and path[:2] == ["api", "archives"] and path[3] == "resume":
                     session = application.resume(path[2])
                     self.send(200, session.view("public"))

@@ -8,6 +8,12 @@
 
 ## 信息边界
 
+跨局实验由 `learning.Experiment` 编排，详见 [实验设计](learning.md)。`MemoryAgent` 按座位分发自己的同角色经验，由 `Game.observation()` 加入 `private.long_term_memory`，这样审计保存的就是模型实际获得的记忆。原有单局不受影响。`RecordedAgent` 回放读取原审计中的记忆，不访问后来变化的个人档案。
+
+个人档案独立原子写入；训练每局冻结输入，先完成真实对局，再逐人自省/写入记忆。以来源局ID幂等更新，避免中断造成重复学习。训练终点另存 `frozen.json`；前/后评测只读初始/训练终点快照。`.run.lock` 排除CLI与网页的重复写入，同局失败保留行动、使用量与自省断点。普通续局入口拒绝实验局，防止丢失记忆上下文。
+
+新增HTTP入口：`GET /api/experiments`、`GET /api/experiments/{id}`（统计）、`GET /api/experiments/{id}/memories`（本机实验观察）；`POST /api/experiments` 创建并运行，`POST /api/experiments/{id}/resume|pause` 控制。`/lab` 为实验界面。实验记忆不属于公开游戏导出；实验室是本机操作者的查看入口，不向游戏AI共享。
+
 `Game.state` 是唯一真实状态，只有主持程序持有。每个行动构造新的 `Game.observation(actor)`：
 
 - `self`：自身身份与性格。

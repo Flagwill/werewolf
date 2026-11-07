@@ -1,0 +1,1206 @@
+{
+  "id": "myai-max-learning-20261106",
+  "created_at": "2026-11-06T15:11:43.608605+00:00",
+  "provider": "myai",
+  "model": "minimax-code-global/MiniMax-M3.1-Flash",
+  "status": "completed",
+  "error": null,
+  "active": null,
+  "train_games": 6,
+  "eval_games": 6,
+  "generation": {
+    "temperature": 0.9,
+    "max_tokens": 32768,
+    "reasoning_effort": "max"
+  },
+  "completed": {
+    "before": 6,
+    "train": 6,
+    "after": 6
+  },
+  "players": [
+    {
+      "actor": 1,
+      "name": "林序",
+      "method": "reflection",
+      "learned_games": 6,
+      "episodes": 6,
+      "rules": 6,
+      "before": {
+        "appearances": 6,
+        "wins": 4,
+        "win_rate": 0.6666666666666666,
+        "roles": {
+          "wolf": {
+            "n": 2,
+            "wins": 2,
+            "win_rate": 1.0
+          },
+          "seer": {
+            "n": 1,
+            "wins": 0,
+            "win_rate": 0.0
+          },
+          "villager": {
+            "n": 3,
+            "wins": 2,
+            "win_rate": 0.6666666666666666
+          }
+        },
+        "good_vote_n": 2,
+        "good_vote_accuracy": 1.0,
+        "brier_n": 23,
+        "good_brier": 0.1691304347826087
+      },
+      "train": {
+        "appearances": 6,
+        "wins": 3,
+        "win_rate": 0.5,
+        "roles": {
+          "wolf": {
+            "n": 2,
+            "wins": 1,
+            "win_rate": 0.5
+          },
+          "seer": {
+            "n": 1,
+            "wins": 0,
+            "win_rate": 0.0
+          },
+          "villager": {
+            "n": 3,
+            "wins": 2,
+            "win_rate": 0.6666666666666666
+          }
+        },
+        "good_vote_n": 0,
+        "good_vote_accuracy": null,
+        "brier_n": 5,
+        "good_brier": 0.25
+      },
+      "after": {
+        "appearances": 6,
+        "wins": 2,
+        "win_rate": 0.3333333333333333,
+        "roles": {
+          "wolf": {
+            "n": 2,
+            "wins": 1,
+            "win_rate": 0.5
+          },
+          "seer": {
+            "n": 1,
+            "wins": 0,
+            "win_rate": 0.0
+          },
+          "villager": {
+            "n": 3,
+            "wins": 1,
+            "win_rate": 0.3333333333333333
+          }
+        },
+        "good_vote_n": 2,
+        "good_vote_accuracy": 0.5,
+        "brier_n": 27,
+        "good_brier": 0.3455777777777778
+      },
+      "delta": {
+        "win_rate": -0.3333333333333333,
+        "good_vote_accuracy": -0.5,
+        "good_brier": 0.17644734299516912
+      }
+    },
+    {
+      "actor": 2,
+      "name": "沈雾",
+      "method": "hybrid",
+      "learned_games": 6,
+      "episodes": 6,
+      "rules": 6,
+      "before": {
+        "appearances": 6,
+        "wins": 4,
+        "win_rate": 0.6666666666666666,
+        "roles": {
+          "wolf": {
+            "n": 2,
+            "wins": 2,
+            "win_rate": 1.0
+          },
+          "seer": {
+            "n": 1,
+            "wins": 1,
+            "win_rate": 1.0
+          },
+          "villager": {
+            "n": 3,
+            "wins": 1,
+            "win_rate": 0.3333333333333333
+          }
+        },
+        "good_vote_n": 4,
+        "good_vote_accuracy": 0.75,
+        "brier_n": 50,
+        "good_brier": 0.2321
+      },
+      "train": {
+        "appearances": 6,
+        "wins": 3,
+        "win_rate": 0.5,
+        "roles": {
+          "wolf": {
+            "n": 2,
+            "wins": 1,
+            "win_rate": 0.5
+          },
+          "seer": {
+            "n": 1,
+            "wins": 0,
+            "win_rate": 0.0
+          },
+          "villager": {
+            "n": 3,
+            "wins": 2,
+            "win_rate": 0.6666666666666666
+          }
+        },
+        "good_vote_n": 6,
+        "good_vote_accuracy": 1.0,
+        "brier_n": 65,
+        "good_brier": 0.19754
+      },
+      "after": {
+        "appearances": 6,
+        "wins": 4,
+        "win_rate": 0.6666666666666666,
+        "roles": {
+          "wolf": {
+            "n": 2,
+            "wins": 2,
+            "win_rate": 1.0
+          },
+          "seer": {
+            "n": 1,
+            "wins": 0,
+            "win_rate": 0.0
+          },
+          "villager": {
+            "n": 3,
+            "wins": 2,
+            "win_rate": 0.6666666666666666
+          }
+        },
+        "good_vote_n": 3,
+        "good_vote_accuracy": 0.6666666666666666,
+        "brier_n": 35,
+        "good_brier": 0.22428571428571428
+      },
+      "delta": {
+        "win_rate": 0.0,
+        "good_vote_accuracy": -0.08333333333333337,
+        "good_brier": -0.007814285714285718
+      }
+    },
+    {
+      "actor": 3,
+      "name": "陆白",
+      "method": "episodic",
+      "learned_games": 6,
+      "episodes": 6,
+      "rules": 0,
+      "before": {
+        "appearances": 6,
+        "wins": 4,
+        "win_rate": 0.6666666666666666,
+        "roles": {
+          "wolf": {
+            "n": 2,
+            "wins": 2,
+            "win_rate": 1.0
+          },
+          "seer": {
+            "n": 1,
+            "wins": 1,
+            "win_rate": 1.0
+          },
+          "villager": {
+            "n": 3,
+            "wins": 1,
+            "win_rate": 0.3333333333333333
+          }
+        },
+        "good_vote_n": 4,
+        "good_vote_accuracy": 0.75,
+        "brier_n": 45,
+        "good_brier": 0.19967555555555555
+      },
+      "train": {
+        "appearances": 6,
+        "wins": 3,
+        "win_rate": 0.5,
+        "roles": {
+          "wolf": {
+            "n": 2,
+            "wins": 1,
+            "win_rate": 0.5
+          },
+          "seer": {
+            "n": 1,
+            "wins": 0,
+            "win_rate": 0.0
+          },
+          "villager": {
+            "n": 3,
+            "wins": 2,
+            "win_rate": 0.6666666666666666
+          }
+        },
+        "good_vote_n": 6,
+        "good_vote_accuracy": 1.0,
+        "brier_n": 65,
+        "good_brier": 0.18752153846153846
+      },
+      "after": {
+        "appearances": 6,
+        "wins": 2,
+        "win_rate": 0.3333333333333333,
+        "roles": {
+          "wolf": {
+            "n": 2,
+            "wins": 1,
+            "win_rate": 0.5
+          },
+          "seer": {
+            "n": 1,
+            "wins": 1,
+            "win_rate": 1.0
+          },
+          "villager": {
+            "n": 3,
+            "wins": 0,
+            "win_rate": 0.0
+          }
+        },
+        "good_vote_n": 5,
+        "good_vote_accuracy": 0.6,
+        "brier_n": 62,
+        "good_brier": 0.2738677419354839
+      },
+      "delta": {
+        "win_rate": -0.3333333333333333,
+        "good_vote_accuracy": -0.15000000000000002,
+        "good_brier": 0.07419218637992836
+      }
+    },
+    {
+      "actor": 4,
+      "name": "许星",
+      "method": "reflection",
+      "learned_games": 6,
+      "episodes": 6,
+      "rules": 6,
+      "before": {
+        "appearances": 6,
+        "wins": 2,
+        "win_rate": 0.3333333333333333,
+        "roles": {
+          "wolf": {
+            "n": 2,
+            "wins": 1,
+            "win_rate": 0.5
+          },
+          "seer": {
+            "n": 1,
+            "wins": 0,
+            "win_rate": 0.0
+          },
+          "villager": {
+            "n": 3,
+            "wins": 1,
+            "win_rate": 0.3333333333333333
+          }
+        },
+        "good_vote_n": 6,
+        "good_vote_accuracy": 0.8333333333333334,
+        "brier_n": 62,
+        "good_brier": 0.23574354838709677
+      },
+      "train": {
+        "appearances": 6,
+        "wins": 5,
+        "win_rate": 0.8333333333333334,
+        "roles": {
+          "wolf": {
+            "n": 2,
+            "wins": 2,
+            "win_rate": 1.0
+          },
+          "seer": {
+            "n": 1,
+            "wins": 1,
+            "win_rate": 1.0
+          },
+          "villager": {
+            "n": 3,
+            "wins": 2,
+            "win_rate": 0.6666666666666666
+          }
+        },
+        "good_vote_n": 5,
+        "good_vote_accuracy": 0.8,
+        "brier_n": 55,
+        "good_brier": 0.22066
+      },
+      "after": {
+        "appearances": 6,
+        "wins": 4,
+        "win_rate": 0.6666666666666666,
+        "roles": {
+          "wolf": {
+            "n": 2,
+            "wins": 2,
+            "win_rate": 1.0
+          },
+          "seer": {
+            "n": 1,
+            "wins": 1,
+            "win_rate": 1.0
+          },
+          "villager": {
+            "n": 3,
+            "wins": 1,
+            "win_rate": 0.3333333333333333
+          }
+        },
+        "good_vote_n": 5,
+        "good_vote_accuracy": 0.8,
+        "brier_n": 57,
+        "good_brier": 0.25237894736842104
+      },
+      "delta": {
+        "win_rate": 0.3333333333333333,
+        "good_vote_accuracy": -0.033333333333333326,
+        "good_brier": 0.016635398981324268
+      }
+    },
+    {
+      "actor": 5,
+      "name": "江野",
+      "method": "episodic",
+      "learned_games": 6,
+      "episodes": 6,
+      "rules": 0,
+      "before": {
+        "appearances": 6,
+        "wins": 2,
+        "win_rate": 0.3333333333333333,
+        "roles": {
+          "wolf": {
+            "n": 2,
+            "wins": 1,
+            "win_rate": 0.5
+          },
+          "seer": {
+            "n": 1,
+            "wins": 0,
+            "win_rate": 0.0
+          },
+          "villager": {
+            "n": 3,
+            "wins": 1,
+            "win_rate": 0.3333333333333333
+          }
+        },
+        "good_vote_n": 5,
+        "good_vote_accuracy": 0.8,
+        "brier_n": 46,
+        "good_brier": 0.21651956521739132
+      },
+      "train": {
+        "appearances": 6,
+        "wins": 3,
+        "win_rate": 0.5,
+        "roles": {
+          "wolf": {
+            "n": 2,
+            "wins": 1,
+            "win_rate": 0.5
+          },
+          "seer": {
+            "n": 1,
+            "wins": 1,
+            "win_rate": 1.0
+          },
+          "villager": {
+            "n": 3,
+            "wins": 1,
+            "win_rate": 0.3333333333333333
+          }
+        },
+        "good_vote_n": 3,
+        "good_vote_accuracy": 0.6666666666666666,
+        "brier_n": 36,
+        "good_brier": 0.20715833333333333
+      },
+      "after": {
+        "appearances": 6,
+        "wins": 2,
+        "win_rate": 0.3333333333333333,
+        "roles": {
+          "wolf": {
+            "n": 2,
+            "wins": 1,
+            "win_rate": 0.5
+          },
+          "seer": {
+            "n": 1,
+            "wins": 0,
+            "win_rate": 0.0
+          },
+          "villager": {
+            "n": 3,
+            "wins": 1,
+            "win_rate": 0.3333333333333333
+          }
+        },
+        "good_vote_n": 4,
+        "good_vote_accuracy": 0.5,
+        "brier_n": 47,
+        "good_brier": 0.28662127659574466
+      },
+      "delta": {
+        "win_rate": 0.0,
+        "good_vote_accuracy": -0.30000000000000004,
+        "good_brier": 0.07010171137835333
+      }
+    },
+    {
+      "actor": 6,
+      "name": "苏青",
+      "method": "hybrid",
+      "learned_games": 6,
+      "episodes": 6,
+      "rules": 6,
+      "before": {
+        "appearances": 6,
+        "wins": 0,
+        "win_rate": 0.0,
+        "roles": {
+          "wolf": {
+            "n": 2,
+            "wins": 0,
+            "win_rate": 0.0
+          },
+          "seer": {
+            "n": 1,
+            "wins": 0,
+            "win_rate": 0.0
+          },
+          "villager": {
+            "n": 3,
+            "wins": 0,
+            "win_rate": 0.0
+          }
+        },
+        "good_vote_n": 6,
+        "good_vote_accuracy": 0.6666666666666666,
+        "brier_n": 62,
+        "good_brier": 0.20450645161290323
+      },
+      "train": {
+        "appearances": 6,
+        "wins": 1,
+        "win_rate": 0.16666666666666666,
+        "roles": {
+          "wolf": {
+            "n": 2,
+            "wins": 0,
+            "win_rate": 0.0
+          },
+          "seer": {
+            "n": 1,
+            "wins": 1,
+            "win_rate": 1.0
+          },
+          "villager": {
+            "n": 3,
+            "wins": 0,
+            "win_rate": 0.0
+          }
+        },
+        "good_vote_n": 4,
+        "good_vote_accuracy": 0.5,
+        "brier_n": 45,
+        "good_brier": 0.27958000000000005
+      },
+      "after": {
+        "appearances": 6,
+        "wins": 2,
+        "win_rate": 0.3333333333333333,
+        "roles": {
+          "wolf": {
+            "n": 2,
+            "wins": 1,
+            "win_rate": 0.5
+          },
+          "seer": {
+            "n": 1,
+            "wins": 0,
+            "win_rate": 0.0
+          },
+          "villager": {
+            "n": 3,
+            "wins": 1,
+            "win_rate": 0.3333333333333333
+          }
+        },
+        "good_vote_n": 5,
+        "good_vote_accuracy": 0.8,
+        "brier_n": 53,
+        "good_brier": 0.28325849056603775
+      },
+      "delta": {
+        "win_rate": 0.3333333333333333,
+        "good_vote_accuracy": 0.13333333333333341,
+        "good_brier": 0.07875203895313451
+      }
+    }
+  ],
+  "methods": {
+    "episodic": {
+      "before": {
+        "appearances": 12,
+        "wins": 6,
+        "win_rate": 0.5,
+        "roles": {
+          "wolf": {
+            "n": 4,
+            "wins": 3,
+            "win_rate": 0.75
+          },
+          "seer": {
+            "n": 2,
+            "wins": 1,
+            "win_rate": 0.5
+          },
+          "villager": {
+            "n": 6,
+            "wins": 2,
+            "win_rate": 0.3333333333333333
+          }
+        },
+        "good_vote_n": 9,
+        "good_vote_accuracy": 0.7777777777777778,
+        "brier_n": 91,
+        "good_brier": 0.2081901098901099
+      },
+      "train": {
+        "appearances": 12,
+        "wins": 6,
+        "win_rate": 0.5,
+        "roles": {
+          "wolf": {
+            "n": 4,
+            "wins": 2,
+            "win_rate": 0.5
+          },
+          "seer": {
+            "n": 2,
+            "wins": 1,
+            "win_rate": 0.5
+          },
+          "villager": {
+            "n": 6,
+            "wins": 3,
+            "win_rate": 0.5
+          }
+        },
+        "good_vote_n": 9,
+        "good_vote_accuracy": 0.8888888888888888,
+        "brier_n": 101,
+        "good_brier": 0.19452079207920792
+      },
+      "after": {
+        "appearances": 12,
+        "wins": 4,
+        "win_rate": 0.3333333333333333,
+        "roles": {
+          "wolf": {
+            "n": 4,
+            "wins": 2,
+            "win_rate": 0.5
+          },
+          "seer": {
+            "n": 2,
+            "wins": 1,
+            "win_rate": 0.5
+          },
+          "villager": {
+            "n": 6,
+            "wins": 1,
+            "win_rate": 0.16666666666666666
+          }
+        },
+        "good_vote_n": 9,
+        "good_vote_accuracy": 0.5555555555555556,
+        "brier_n": 109,
+        "good_brier": 0.2793669724770642
+      }
+    },
+    "reflection": {
+      "before": {
+        "appearances": 12,
+        "wins": 6,
+        "win_rate": 0.5,
+        "roles": {
+          "wolf": {
+            "n": 4,
+            "wins": 3,
+            "win_rate": 0.75
+          },
+          "seer": {
+            "n": 2,
+            "wins": 0,
+            "win_rate": 0.0
+          },
+          "villager": {
+            "n": 6,
+            "wins": 3,
+            "win_rate": 0.5
+          }
+        },
+        "good_vote_n": 8,
+        "good_vote_accuracy": 0.875,
+        "brier_n": 85,
+        "good_brier": 0.21771882352941177
+      },
+      "train": {
+        "appearances": 12,
+        "wins": 8,
+        "win_rate": 0.6666666666666666,
+        "roles": {
+          "wolf": {
+            "n": 4,
+            "wins": 3,
+            "win_rate": 0.75
+          },
+          "seer": {
+            "n": 2,
+            "wins": 1,
+            "win_rate": 0.5
+          },
+          "villager": {
+            "n": 6,
+            "wins": 4,
+            "win_rate": 0.6666666666666666
+          }
+        },
+        "good_vote_n": 5,
+        "good_vote_accuracy": 0.8,
+        "brier_n": 60,
+        "good_brier": 0.223105
+      },
+      "after": {
+        "appearances": 12,
+        "wins": 6,
+        "win_rate": 0.5,
+        "roles": {
+          "wolf": {
+            "n": 4,
+            "wins": 3,
+            "win_rate": 0.75
+          },
+          "seer": {
+            "n": 2,
+            "wins": 1,
+            "win_rate": 0.5
+          },
+          "villager": {
+            "n": 6,
+            "wins": 2,
+            "win_rate": 0.3333333333333333
+          }
+        },
+        "good_vote_n": 7,
+        "good_vote_accuracy": 0.7142857142857143,
+        "brier_n": 84,
+        "good_brier": 0.2823357142857143
+      }
+    },
+    "hybrid": {
+      "before": {
+        "appearances": 12,
+        "wins": 4,
+        "win_rate": 0.3333333333333333,
+        "roles": {
+          "wolf": {
+            "n": 4,
+            "wins": 2,
+            "win_rate": 0.5
+          },
+          "seer": {
+            "n": 2,
+            "wins": 1,
+            "win_rate": 0.5
+          },
+          "villager": {
+            "n": 6,
+            "wins": 1,
+            "win_rate": 0.16666666666666666
+          }
+        },
+        "good_vote_n": 10,
+        "good_vote_accuracy": 0.7,
+        "brier_n": 112,
+        "good_brier": 0.21682500000000002
+      },
+      "train": {
+        "appearances": 12,
+        "wins": 4,
+        "win_rate": 0.3333333333333333,
+        "roles": {
+          "wolf": {
+            "n": 4,
+            "wins": 1,
+            "win_rate": 0.25
+          },
+          "seer": {
+            "n": 2,
+            "wins": 1,
+            "win_rate": 0.5
+          },
+          "villager": {
+            "n": 6,
+            "wins": 2,
+            "win_rate": 0.3333333333333333
+          }
+        },
+        "good_vote_n": 10,
+        "good_vote_accuracy": 0.8,
+        "brier_n": 110,
+        "good_brier": 0.2311018181818182
+      },
+      "after": {
+        "appearances": 12,
+        "wins": 6,
+        "win_rate": 0.5,
+        "roles": {
+          "wolf": {
+            "n": 4,
+            "wins": 3,
+            "win_rate": 0.75
+          },
+          "seer": {
+            "n": 2,
+            "wins": 0,
+            "win_rate": 0.0
+          },
+          "villager": {
+            "n": 6,
+            "wins": 3,
+            "win_rate": 0.5
+          }
+        },
+        "good_vote_n": 8,
+        "good_vote_accuracy": 0.75,
+        "brier_n": 88,
+        "good_brier": 0.2598034090909091
+      }
+    }
+  },
+  "pairs": [
+    {
+      "index": 1,
+      "seed": 2976671325,
+      "players": [
+        {
+          "actor": 1,
+          "role": "wolf",
+          "before_won": true,
+          "after_won": true
+        },
+        {
+          "actor": 2,
+          "role": "wolf",
+          "before_won": true,
+          "after_won": true
+        },
+        {
+          "actor": 3,
+          "role": "villager",
+          "before_won": false,
+          "after_won": false
+        },
+        {
+          "actor": 4,
+          "role": "villager",
+          "before_won": false,
+          "after_won": false
+        },
+        {
+          "actor": 5,
+          "role": "villager",
+          "before_won": false,
+          "after_won": false
+        },
+        {
+          "actor": 6,
+          "role": "seer",
+          "before_won": false,
+          "after_won": false
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "seed": 247887343,
+      "players": [
+        {
+          "actor": 1,
+          "role": "seer",
+          "before_won": false,
+          "after_won": false
+        },
+        {
+          "actor": 2,
+          "role": "villager",
+          "before_won": false,
+          "after_won": false
+        },
+        {
+          "actor": 3,
+          "role": "villager",
+          "before_won": false,
+          "after_won": false
+        },
+        {
+          "actor": 4,
+          "role": "wolf",
+          "before_won": true,
+          "after_won": true
+        },
+        {
+          "actor": 5,
+          "role": "wolf",
+          "before_won": true,
+          "after_won": true
+        },
+        {
+          "actor": 6,
+          "role": "villager",
+          "before_won": false,
+          "after_won": false
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "seed": 354836279,
+      "players": [
+        {
+          "actor": 1,
+          "role": "villager",
+          "before_won": false,
+          "after_won": false
+        },
+        {
+          "actor": 2,
+          "role": "wolf",
+          "before_won": true,
+          "after_won": true
+        },
+        {
+          "actor": 3,
+          "role": "wolf",
+          "before_won": true,
+          "after_won": true
+        },
+        {
+          "actor": 4,
+          "role": "villager",
+          "before_won": false,
+          "after_won": false
+        },
+        {
+          "actor": 5,
+          "role": "seer",
+          "before_won": false,
+          "after_won": false
+        },
+        {
+          "actor": 6,
+          "role": "villager",
+          "before_won": false,
+          "after_won": false
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "seed": 2728121548,
+      "players": [
+        {
+          "actor": 1,
+          "role": "villager",
+          "before_won": true,
+          "after_won": false
+        },
+        {
+          "actor": 2,
+          "role": "seer",
+          "before_won": true,
+          "after_won": false
+        },
+        {
+          "actor": 3,
+          "role": "villager",
+          "before_won": true,
+          "after_won": false
+        },
+        {
+          "actor": 4,
+          "role": "wolf",
+          "before_won": false,
+          "after_won": true
+        },
+        {
+          "actor": 5,
+          "role": "villager",
+          "before_won": true,
+          "after_won": false
+        },
+        {
+          "actor": 6,
+          "role": "wolf",
+          "before_won": false,
+          "after_won": true
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "seed": 806964767,
+      "players": [
+        {
+          "actor": 1,
+          "role": "villager",
+          "before_won": true,
+          "after_won": true
+        },
+        {
+          "actor": 2,
+          "role": "villager",
+          "before_won": true,
+          "after_won": true
+        },
+        {
+          "actor": 3,
+          "role": "seer",
+          "before_won": true,
+          "after_won": true
+        },
+        {
+          "actor": 4,
+          "role": "villager",
+          "before_won": true,
+          "after_won": true
+        },
+        {
+          "actor": 5,
+          "role": "wolf",
+          "before_won": false,
+          "after_won": false
+        },
+        {
+          "actor": 6,
+          "role": "wolf",
+          "before_won": false,
+          "after_won": false
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "seed": 144541107,
+      "players": [
+        {
+          "actor": 1,
+          "role": "wolf",
+          "before_won": true,
+          "after_won": false
+        },
+        {
+          "actor": 2,
+          "role": "villager",
+          "before_won": false,
+          "after_won": true
+        },
+        {
+          "actor": 3,
+          "role": "wolf",
+          "before_won": true,
+          "after_won": false
+        },
+        {
+          "actor": 4,
+          "role": "seer",
+          "before_won": false,
+          "after_won": true
+        },
+        {
+          "actor": 5,
+          "role": "villager",
+          "before_won": false,
+          "after_won": true
+        },
+        {
+          "actor": 6,
+          "role": "villager",
+          "before_won": false,
+          "after_won": true
+        }
+      ]
+    }
+  ],
+  "stats": {
+    "requests": 455,
+    "tokens": 2979644,
+    "seconds": 12220.16
+  },
+  "limitations": [
+    "提示词与记忆学习，未修改模型权重。",
+    "前后相同身份安排，模型输出仍有采样随机性。",
+    "每种方法仅两名不同性格玩家，存在个体混杂；自博弈对手同时变化，不是固定对手因果评测。",
+    "六局评测样本小，不证明显著提升；所有玩家胜率均值不是集体学习指标。",
+    "离线模式不使用记忆改变启发式策略，只验证训练/评测流程；不能当作真实学习效果。",
+    "Brier仅为好人已输出怀疑度的描述性误差，各玩家/阶段预测数量可能不同。"
+  ],
+  "games": [
+    {
+      "stage": "before",
+      "index": 1,
+      "seed": 2976671325,
+      "status": "completed",
+      "game_id": "7c73652b9fc0"
+    },
+    {
+      "stage": "before",
+      "index": 2,
+      "seed": 247887343,
+      "status": "completed",
+      "game_id": "b1b9ecfc47eb"
+    },
+    {
+      "stage": "before",
+      "index": 3,
+      "seed": 354836279,
+      "status": "completed",
+      "game_id": "0ad2b374f748"
+    },
+    {
+      "stage": "before",
+      "index": 4,
+      "seed": 2728121548,
+      "status": "completed",
+      "game_id": "f34444385088"
+    },
+    {
+      "stage": "before",
+      "index": 5,
+      "seed": 806964767,
+      "status": "completed",
+      "game_id": "75a2db678425"
+    },
+    {
+      "stage": "before",
+      "index": 6,
+      "seed": 144541107,
+      "status": "completed",
+      "game_id": "b6c151467eeb"
+    },
+    {
+      "stage": "train",
+      "index": 1,
+      "seed": 2080945918,
+      "status": "completed",
+      "game_id": "fb7e60a0bf57"
+    },
+    {
+      "stage": "train",
+      "index": 2,
+      "seed": 1503219834,
+      "status": "completed",
+      "game_id": "574cdc409671"
+    },
+    {
+      "stage": "train",
+      "index": 3,
+      "seed": 2822523315,
+      "status": "completed",
+      "game_id": "bd495292e4d5"
+    },
+    {
+      "stage": "train",
+      "index": 4,
+      "seed": 3889087442,
+      "status": "completed",
+      "game_id": "38fe5fdbdfab"
+    },
+    {
+      "stage": "train",
+      "index": 5,
+      "seed": 2648305300,
+      "status": "completed",
+      "game_id": "7789253826bf"
+    },
+    {
+      "stage": "train",
+      "index": 6,
+      "seed": 3425086928,
+      "status": "completed",
+      "game_id": "47cf623aa57c"
+    },
+    {
+      "stage": "after",
+      "index": 1,
+      "seed": 2976671325,
+      "status": "completed",
+      "game_id": "1c60a9414432"
+    },
+    {
+      "stage": "after",
+      "index": 2,
+      "seed": 247887343,
+      "status": "completed",
+      "game_id": "80a3f930e503"
+    },
+    {
+      "stage": "after",
+      "index": 3,
+      "seed": 354836279,
+      "status": "completed",
+      "game_id": "6e7dd1d2a784"
+    },
+    {
+      "stage": "after",
+      "index": 4,
+      "seed": 2728121548,
+      "status": "completed",
+      "game_id": "00a4b25a93e0"
+    },
+    {
+      "stage": "after",
+      "index": 5,
+      "seed": 806964767,
+      "status": "completed",
+      "game_id": "9f028ca4b004"
+    },
+    {
+      "stage": "after",
+      "index": 6,
+      "seed": 144541107,
+      "status": "completed",
+      "game_id": "4ed3ae027c07"
+    }
+  ]
+}
