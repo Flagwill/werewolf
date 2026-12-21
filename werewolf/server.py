@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import os
+import re
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, urlparse, urlsplit
 
 from .agents import DemoAgent, LLMAgent
 from .engine import Game
@@ -20,6 +22,53 @@ from .storage import ArchiveStore, ROOT, replay
 
 # Files served from web/ besides the two pages; an explicit allow-list, no path traversal.
 STATIC_ASSETS = frozenset({"app.js", "common.js", "theme.js", "style.css", "lab.js", "lab.css", "favicon.svg"})
+
+_BASE_PATH_PATTERN = re.compile(r"^/(?:[A-Za-z0-9._~-]+)(?:/[A-Za-z0-9._~-]+)*$")
+
+
+def normalize_base_path(value: str | None) -> str:
+    """Normalize an optional reverse-proxy subpath such as /werewolf."""
+    raw = (value or "").strip()
+    if not raw or raw == "/":
+        return ""
+    if not raw.startswith("/"):
+        raw = "/" + raw
+    raw = raw.rstrip("/")
+    if not _BASE_PATH_PATTERN.fullmatch(raw):
+        raise ValueError("无效的部署子路径。")
+    return raw
+
+
+def canonical_origin(value: str | None) -> tuple[str, str, int] | None:
+    """Parse a scheme://host[:port] origin and normalize default ports."""
+    if not value:
+        return None
+    try:
+        parsed = urlsplit(value.strip())
+        port = parsed.port
+    except ValueError:
+        return None
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname:
+        return None
+    if parsed.username or parsed.password or parsed.path not in ("", "/") or parsed.query or parsed.fragment:
+        return None
+    scheme = parsed.scheme.lower()
+    if port is None:
+        port = 443 if scheme == "https" else 80
+    return scheme, parsed.hostname.lower(), port
+
+
+def parse_allowed_origins(values) -> frozenset[tuple[str, str, int]]:
+    if values is None:
+        values = os.environ.get("WEREWOLF_ALLOWED_ORIGINS", "").split(",")
+    elif isinstance(values, str):
+        values = values.split(",")
+    origins = set()
+    for value in values:
+        origin = canonical_origin(value)
+        if origin:
+            origins.add(origin)
+    return frozenset(origins)
 
 
 def make_agent(provider: str):
@@ -126,11 +175,48 @@ class Application:
         return session
 
 
-def handler_for(application: Application):
+def handler_for(application: Application, base_path: str = "", allowed_origins=None):
+    normalized_base = normalize_base_path(base_path)
+    allowed = parse_allowed_origins(allowed_origins)
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, format, *args):
             # Request paths may become sensitive when extended; no noisy access logs.
             pass
+
+        def redirect(self, location: str):
+            self.send_response(308)
+            self.send_header("Location", location)
+            self.send_header("Content-Length", "0")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+
+        def route_path(self, raw_path: str):
+            """Strip the configured deployment prefix; None means redirect, False means 404."""
+            if not normalized_base:
+                return raw_path
+            if raw_path == normalized_base:
+                return None
+            if raw_path.startswith(normalized_base + "/"):
+                return raw_path[len(normalized_base):] or "/"
+            return False
+
+        @staticmethod
+        def first_header(value: str | None) -> str:
+            return (value or "").split(",", 1)[0].strip()
+
+        def same_origin(self, origin_value: str) -> bool:
+            origin = canonical_origin(origin_value)
+            if not origin:
+                return False
+            if origin in allowed:
+                return True
+            host = self.first_header(self.headers.get("X-Forwarded-Host")) or self.headers.get("Host", "")
+            proto = self.first_header(self.headers.get("X-Forwarded-Proto")).lower() or "http"
+            if proto not in ("http", "https") or not host:
+                return False
+            return origin == canonical_origin(f"{proto}://{host}")
 
         def send(self, code: int, data, content_type: str = "application/json; charset=utf-8", download: str | None = None):
             body = json.dumps(data, ensure_ascii=False).encode() if not isinstance(data, bytes) else data
@@ -155,16 +241,24 @@ def handler_for(application: Application):
 
         def _get(self):
             parsed = urlparse(self.path)
+            route = self.route_path(parsed.path)
+            if route is None:
+                location = normalized_base + "/" + (f"?{parsed.query}" if parsed.query else "")
+                self.redirect(location)
+                return
+            if route is False:
+                self.send(404, {"error": "页面不存在。"})
+                return
             query = parse_qs(parsed.query)
-            path = parsed.path.strip("/").split("/")
+            path = route.strip("/").split("/")
             perspective = query.get("perspective", ["public"])[0]
-            if parsed.path == "/api/config":
+            if route == "/api/config":
                 try:
                     config = ProviderConfig.load()
                     self.send(200, {"myai_available": True, "model": config.model, "generation": config.generation()})
                 except ModelError:
                     self.send(200, {"myai_available": False, "model": None})
-            elif parsed.path == "/api/archives":
+            elif route == "/api/archives":
                 self.send(200, application.store.list())
             elif path == ["api", "experiments"]:
                 self.send(200, application.experiments.list())
@@ -203,8 +297,8 @@ def handler_for(application: Application):
                 else:
                     self.send(200, view)
             else:
-                static = {"/": "index.html", "/lab": "lab.html"}.get(parsed.path) or (
-                    parsed.path[1:] if parsed.path[1:] in STATIC_ASSETS else None)
+                static = {"/": "index.html", "/lab": "lab.html"}.get(route) or (
+                    route[1:] if route[1:] in STATIC_ASSETS else None)
                 if not static:
                     self.send(404, {"error": "页面不存在。"})
                     return
@@ -213,8 +307,14 @@ def handler_for(application: Application):
 
         def do_POST(self):
             try:
-                # Browser mutations must originate from this local app.
-                if self.headers.get("Sec-Fetch-Site") == "cross-site":
+                # Browser mutations must originate from this app. Behind the local
+                # reverse proxy, trust its forwarded host/proto or explicit allowed origins.
+                fetch_site = (self.headers.get("Sec-Fetch-Site") or "").strip().lower()
+                origin = self.headers.get("Origin")
+                if fetch_site in ("cross-site", "same-site"):
+                    self.send(403, {"error": "拒绝跨站操作。"})
+                    return
+                if origin is not None and not self.same_origin(origin):
                     self.send(403, {"error": "拒绝跨站操作。"})
                     return
                 if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
@@ -225,7 +325,10 @@ def handler_for(application: Application):
                 data = json.loads(self.rfile.read(length))
                 if not isinstance(data, dict):
                     raise ValueError("请求体必须是对象。")
-                path = urlparse(self.path).path.strip("/").split("/")
+                route = self.route_path(urlparse(self.path).path)
+                if not route:
+                    raise KeyError()
+                path = route.strip("/").split("/")
                 if path == ["api", "games"]:
                     session = application.create(data)
                     self.send(201, session.view("public"))
@@ -270,9 +373,15 @@ def handler_for(application: Application):
     return Handler
 
 
-def serve(port: int = 8765):
-    server = ThreadingHTTPServer(("127.0.0.1", port), handler_for(Application()))
-    print(f"AI 狼人杀已启动：http://127.0.0.1:{port}  （Ctrl+C 停止）", flush=True)
+def serve(port: int = 8765, base_path: str | None = None, allowed_origins=None):
+    normalized_base = normalize_base_path(
+        base_path if base_path is not None else os.environ.get("WEREWOLF_BASE_PATH", "")
+    )
+    server = ThreadingHTTPServer(
+        ("127.0.0.1", port),
+        handler_for(Application(), base_path=normalized_base, allowed_origins=allowed_origins),
+    )
+    print(f"AI 狼人杀已启动：http://127.0.0.1:{port}{normalized_base}/  （Ctrl+C 停止）", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

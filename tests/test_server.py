@@ -106,6 +106,128 @@ class ServerTests(unittest.TestCase):
                 urllib.request.urlopen(self.url + path)
             self.assertEqual(caught.exception.code, 404)
 
+    def test_subpath_compatibility_and_relative_frontend_urls(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        app = Application(ArchiveStore(Path(temp.name), Path(temp.name) / "none"))
+        server = ThreadingHTTPServer(("127.0.0.1", 0), handler_for(app, base_path="/werewolf"))
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{server.server_port}"
+
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, headers, newurl):
+                return None
+
+        opener = urllib.request.build_opener(NoRedirect)
+        for path, location in (("/werewolf", "/werewolf/"), ("/werewolf?archive=abc", "/werewolf/?archive=abc")):
+            with self.subTest(redirect=path), self.assertRaises(urllib.error.HTTPError) as caught:
+                opener.open(base + path, timeout=5)
+            self.assertEqual(caught.exception.code, 308)
+            self.assertEqual(caught.exception.headers["Location"], location)
+
+        pages = {}
+        for path in ('/werewolf/', '/werewolf/lab', '/werewolf/app.js', '/werewolf/common.js', '/werewolf/theme.js',
+                     '/werewolf/style.css', '/werewolf/lab.js', '/werewolf/lab.css', '/werewolf/favicon.svg'):
+            with self.subTest(path=path), urllib.request.urlopen(base + path, timeout=5) as response:
+                self.assertEqual(response.status, 200)
+                body = response.read()
+                self.assertTrue(body)
+                self.assertIn("frame-ancestors 'none'", response.headers["Content-Security-Policy"])
+                pages[path] = body.decode()
+        for markup in (pages['/werewolf/'], pages['/werewolf/lab']):
+            self.assertNotIn('href="/style.css"', markup)
+            self.assertNotIn('src="/theme.js"', markup)
+            self.assertNotIn('href="/favicon.svg"', markup)
+            self.assertIn('href="style.css"', markup)
+            self.assertIn('src="theme.js"', markup)
+            self.assertIn('href="favicon.svg"', markup)
+        self.assertIn("from './common.js'", pages['/werewolf/app.js'])
+        self.assertIn("from './common.js'", pages['/werewolf/lab.js'])
+        self.assertNotIn("from '/common.js'", pages['/werewolf/app.js'])
+        self.assertNotIn("'/api/", pages['/werewolf/app.js'])
+        self.assertNotIn("'/api/", pages['/werewolf/lab.js'])
+
+        create = urllib.request.Request(
+            base + "/werewolf/api/games",
+            data=json.dumps({"provider": "demo", "seed": 42, "discussion_rounds": 1, "ruleset": "classic"}).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(create, timeout=5) as response:
+            self.assertEqual(response.status, 201)
+            game = json.load(response)
+        with urllib.request.urlopen(base + "/werewolf/api/archives", timeout=5) as response:
+            self.assertIn(game["id"], [item["id"] for item in json.load(response)])
+        for path in ('/', '/lab', '/api/archives', '/style.css', '/other/werewolf/'):
+            with self.subTest(unprefixed=path), self.assertRaises(urllib.error.HTTPError) as caught:
+                urllib.request.urlopen(base + path, timeout=5)
+            self.assertEqual(caught.exception.code, 404)
+
+    def test_reverse_proxy_origin_and_cross_site_mutation(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        app = Application(ArchiveStore(Path(temp.name), Path(temp.name) / "none"))
+        server = ThreadingHTTPServer(("127.0.0.1", 0), handler_for(app, base_path="/werewolf"))
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{server.server_port}"
+        payload = json.dumps({"provider": "demo", "seed": 42, "discussion_rounds": 1, "ruleset": "classic"}).encode()
+
+        def status(headers):
+            request = urllib.request.Request(
+                base + "/werewolf/api/games", data=payload,
+                headers={"Content-Type": "application/json", **headers},
+            )
+            try:
+                with urllib.request.urlopen(request, timeout=5) as response:
+                    return response.status
+            except urllib.error.HTTPError as exc:
+                return exc.code
+
+        # Local reverse proxy forwards the public host/proto: accepted without allow-list.
+        self.assertEqual(status({"Origin": "https://flagw.apay.eu.cc", "X-Forwarded-Host": "flagw.apay.eu.cc",
+                                 "X-Forwarded-Proto": "https"}), 201)
+        self.assertEqual(status({"Origin": "https://evil.example"}), 403)
+        self.assertEqual(status({"Origin": "null"}), 403)
+        self.assertEqual(status({"Origin": "https://evil.example", "X-Forwarded-Host": "flagw.apay.eu.cc",
+                                 "X-Forwarded-Proto": "https"}), 403)
+        self.assertEqual(status({"Origin": "https://flagw.apay.eu.cc", "X-Forwarded-Host": "flagw.apay.eu.cc",
+                                 "X-Forwarded-Proto": "https", "Sec-Fetch-Site": "cross-site"}), 403)
+        self.assertEqual(status({"Origin": "https://flagw.apay.eu.cc", "X-Forwarded-Host": "flagw.apay.eu.cc",
+                                 "X-Forwarded-Proto": "https", "Sec-Fetch-Site": "same-site"}), 403)
+        self.assertEqual(status({"Origin": "https://flagw.apay.eu.cc"}), 403)
+
+        # Root-mode browser same-origin request continues to work.
+        created = self.request('/api/games', {"provider": "demo", "seed": 42, "discussion_rounds": 1, "ruleset": "classic"},
+                               headers={"Content-Type": "application/json", "Origin": self.url})
+        self.assertEqual(created["provider"], "demo")
+
+        # Explicit allowed origins work even if the proxy rewrites Host.
+        allowed_app = Application(ArchiveStore(Path(temp.name), Path(temp.name) / "none"))
+        allowed_server = ThreadingHTTPServer(
+            ("127.0.0.1", 0),
+            handler_for(allowed_app, base_path="/werewolf", allowed_origins=["https://flagw.apay.eu.cc"]),
+        )
+        self.addCleanup(allowed_server.server_close)
+        self.addCleanup(allowed_server.shutdown)
+        threading.Thread(target=allowed_server.serve_forever, daemon=True).start()
+        allowed_base = f"http://127.0.0.1:{allowed_server.server_port}"
+        allowed_request = urllib.request.Request(
+            allowed_base + "/werewolf/api/games", data=payload,
+            headers={"Content-Type": "application/json", "Origin": "https://flagw.apay.eu.cc"},
+        )
+        with urllib.request.urlopen(allowed_request, timeout=5) as response:
+            self.assertEqual(response.status, 201)
+        evil_request = urllib.request.Request(
+            allowed_base + "/werewolf/api/games", data=payload,
+            headers={"Content-Type": "application/json", "Origin": "https://evil.example"},
+        )
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            urllib.request.urlopen(evil_request, timeout=5)
+        self.assertEqual(caught.exception.code, 403)
+
     def test_pause_between_actions_does_not_start_another(self):
         gap_entered = threading.Event()
         gap_release = threading.Event()

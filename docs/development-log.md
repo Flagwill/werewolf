@@ -61,6 +61,12 @@
 - `docs/images/` 三张截图用新界面重拍，数据来自仓库内固定的真实 MAX 对局/复盘与本机真实学习实验，仅读取，没有调用模型。
 - 未验证：Safari/Firefox 实机（使用了 CSS 三角函数 `cos()/sin()`、`color-mix()`、容器查询单位 `cqw`，需要较新的浏览器）；真实模型实时对局下的新界面只通过离线实时对局与真实存档回放验证。
 
+## 2026-12-21 homelab 子路径部署
+
+- 支持 `--base-path` / `WEREWOLF_BASE_PATH` 子路径（本地根路径保持默认），前端改用模块基路径与相对静态资源，覆盖 `/werewolf/`、`/werewolf/lab`、API、导出与回放链接。
+- POST 跨站校验新增 `Origin` 校验：接受显式 `--allowed-origin` / `WEREWOLF_ALLOWED_ORIGINS` 或可信本地反代传入的 `X-Forwarded-Host`/`X-Forwarded-Proto`/`Host`，继续拒绝 `Sec-Fetch-Site: cross-site/same-site` 与不匹配的 Origin。
+- 新增子路径与反代同源/跨站测试；浏览器冒烟测试增加 `/werewolf` 子路径流程。部署到 `ali`，Caddy 反代 + Basic Auth + systemd 常驻，详见 [deployment.md](deployment.md)。
+
 ## 2026-12-21 · 复盘超时修复、局势可视化与学习失败归因
 
 - 复盘超时根因定位为教练单次请求在旧600秒上限内未返回；真实失败证据 `examples/reviews/255b768f0468.json` 为6名玩家完成、教练空、9次请求/142,383 tokens。保持MAX与32768不变，新增 `ReviewPolicy`：默认玩家600秒、教练1800秒，允许环境变量只调超时，策略落盘 `review_policy`。压缩教练事件冗余字段并校验事件编号集合完整。

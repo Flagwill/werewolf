@@ -1,6 +1,7 @@
 import {
   $, $$, html, raw, setHtml, icon, api, downloadJson, toast, fmt, mountChrome, setConnection, ROLE,
-} from '/common.js';
+  appUrl,
+} from './common.js';
 
 mountChrome('lab');
 
@@ -42,7 +43,7 @@ function renderList() {
 }
 
 async function list() {
-  experiments = await api('/api/experiments');
+  experiments = await api('api/experiments');
   if (!experiments.some((e) => e.id === current)) current = experiments[0]?.id || '';
   renderList();
   $('#lab-empty').hidden = Boolean(current);
@@ -105,7 +106,7 @@ function render(data) {
       <div class="game-list">${games.map((g) => html`<div class="game-card" data-status="${g.status}">
         <div><b>第 ${g.index} 局</b><span class="chip ${STATUS_CHIP[g.status] || ''}">${STATUS[g.status] || g.status}</span></div>
         <small class="muted">seed ${g.seed}${g.decisions != null ? ` · 第 ${g.day} 天 · 已保存 ${g.decisions} 次行动` : ''}</small>
-        ${g.game_id ? html`<a href="/?archive=${encodeURIComponent(g.game_id)}">回放此局 →</a>` : ''}
+        ${g.game_id ? html`<a href="${appUrl(`?archive=${encodeURIComponent(g.game_id)}`)}">回放此局 →</a>` : ''}
       </div>`)}</div></div>`;
   });
   setHtml($('#experiment-games'), html`${groups}`);
@@ -113,7 +114,7 @@ function render(data) {
 }
 
 async function memories() {
-  const profiles = await api(`/api/experiments/${encodeURIComponent(current)}/memories`);
+  const profiles = await api(`api/experiments/${encodeURIComponent(current)}/memories`);
   setHtml($('#memories'), html`${profiles.map((p) => html`<article class="memory-card">
     <header><h3>${p.actor}号 · ${p.name}</h3><span class="chip">${METHOD[p.method]}</span></header>
     <p class="muted">${p.personality}</p>
@@ -135,8 +136,8 @@ async function refresh() {
   if (!current || loading) return;
   loading = true;
   try {
-    render(await api(`/api/experiments/${encodeURIComponent(current)}`));
-    history.replaceState(null, '', `/lab?experiment=${encodeURIComponent(current)}`);
+    render(await api(`api/experiments/${encodeURIComponent(current)}`));
+    history.replaceState(null, '', appUrl(`lab?experiment=${encodeURIComponent(current)}`));
     const signature = `${current}:${result.players.map((p) => `${p.learned_games}/${p.rules}`).join(',')}`;
     if (signature !== memorySignature) { await memories(); memorySignature = signature; }
   } catch (error) { showError(error.message); } finally { loading = false; }
@@ -144,7 +145,7 @@ async function refresh() {
 
 /* ---------------------------------------------------------------- 事件 */
 $('#refresh').innerHTML = icon('refresh', 18).text;
-$('#archive-nav').addEventListener('click', () => { location.href = '/#archives'; });
+$('#archive-nav').addEventListener('click', () => { location.href = appUrl('#archives'); });
 
 function updateCost() {
   const provider = $('#lab-provider').value;
@@ -162,7 +163,7 @@ $('#experiment-form').addEventListener('submit', async (event) => {
   button.disabled = true;
   showError('');
   try {
-    const data = await api('/api/experiments', {
+    const data = await api('api/experiments', {
       provider: $('#lab-provider').value, train: Number($('#train-count').value),
       evaluate: Number($('#eval-count').value), seed: Number($('#lab-seed').value),
     });
@@ -181,12 +182,12 @@ $('#experiment-list').addEventListener('click', (event) => {
 $('#refresh').addEventListener('click', () => list().catch((error) => showError(error.message)));
 for (const action of ['resume', 'pause']) {
   $(`#${action}-experiment`).addEventListener('click', async () => {
-    try { await api(`/api/experiments/${encodeURIComponent(current)}/${action}`, {}); await refresh(); }
+    try { await api(`api/experiments/${encodeURIComponent(current)}/${action}`, {}); await refresh(); }
     catch (error) { showError(error.message); }
   });
 }
 $('#download-summary').addEventListener('click', () => downloadJson(result, `werewolf-learning-${current}.json`));
 setInterval(() => { if (result?.status === 'running') refresh(); }, 3000);
 
-api('/api/config').then(() => setConnection(true)).catch(() => setConnection(false));
+api('api/config').then(() => setConnection(true)).catch(() => setConnection(false));
 list().catch((error) => showError(error.message));

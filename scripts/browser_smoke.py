@@ -231,8 +231,54 @@ def main():
                 expect(page.locator('#replay-bar')).to_be_visible()
                 expect(page.locator('.seat-role-badge.wolf')).to_have_count(0)
                 assert not errors, '\n'.join(errors)
+
+                # Reverse-proxy subpath mode: same UI and API under /werewolf/.
+                sub_temp = tempfile.TemporaryDirectory()
+                sub_app = Application(ArchiveStore(Path(sub_temp.name), ROOT / "examples"))
+                sub_server = ThreadingHTTPServer(("127.0.0.1", 0), handler_for(sub_app, base_path="/werewolf"))
+                sub_thread = threading.Thread(target=sub_server.serve_forever, daemon=True)
+                sub_thread.start()
+                try:
+                    sub_base = f'http://127.0.0.1:{sub_server.server_port}'
+                    sub_context = browser.new_context(viewport={"width":1280,"height":900})
+                    sub_page = sub_context.new_page()
+                    sub_errors, bad_responses = [], []
+                    sub_page.on("pageerror", lambda error: sub_errors.append(str(error)))
+                    sub_page.on("console", lambda message: sub_errors.append(message.text) if message.type == "error" else None)
+                    sub_page.on("response", lambda response: bad_responses.append((response.status, response.url)) if response.status >= 400 else None)
+                    sub_page.goto(f'{sub_base}/werewolf/', wait_until="networkidle")
+                    expect(sub_page.locator('#lobby')).to_be_visible()
+                    expect(sub_page.locator('#recent-list .archive-item').first).to_be_visible()
+                    expect(sub_page.locator('.appbar a[href="/werewolf/lab"]')).to_be_visible()
+                    sub_page.locator('.appbar a[href="/werewolf/lab"]').click()
+                    expect(sub_page).to_have_url(f'{sub_base}/werewolf/lab')
+                    sub_page.wait_for_load_state('networkidle')
+                    expect(sub_page.locator('#lab-empty')).to_be_visible()
+                    sub_page.locator('.appbar a.brand').click()
+                    expect(sub_page).to_have_url(f'{sub_base}/werewolf/')
+                    sub_page.wait_for_load_state('networkidle')
+                    sub_page.locator('input[name=provider][value=demo]').check()
+                    sub_page.locator('input[name=ruleset][value=classic]').check()
+                    sub_page.locator('[name=rounds]').select_option('1')
+                    with sub_page.expect_response(lambda response: response.url.endswith('/werewolf/api/games') and response.request.method == 'POST') as created:
+                        sub_page.locator('#create-button').click()
+                    sub_created = created.value
+                    assert sub_created.status == 201
+                    expect(sub_page.locator('#room')).to_be_visible()
+                    sub_page.locator('#step-button').click()
+                    expect(sub_page.locator('#decision-count')).to_have_text('1 次决策', timeout=10000)
+                    sub_page.locator('#archive-nav').click()
+                    expect(sub_page.locator('#archive-dialog')).to_be_visible()
+                    expect(sub_page.locator('#archive-list .archive-item').first).to_be_visible()
+                    assert not sub_errors, '\n'.join(sub_errors)
+                    assert not bad_responses, f'Unexpected failed responses under /werewolf/: {bad_responses}'
+                    sub_context.close()
+                finally:
+                    sub_server.shutdown()
+                    sub_server.server_close()
+                    sub_temp.cleanup()
                 browser.close()
-                print('PASS: classic + immersive games, agent review, 18-game learning experiment (explicit offline), memories, frozen evaluation, export, archive links, cached reload and 390px layout; no browser errors or external model requests.')
+                print('PASS: classic + immersive games, agent review, 18-game learning experiment (explicit offline), memories, frozen evaluation, export, archive links, cached reload and 390px layout; /werewolf subpath assets, navigation and API; no browser errors, 404s or external model requests.')
         finally:
             server.shutdown()
             server.server_close()

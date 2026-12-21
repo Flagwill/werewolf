@@ -2,7 +2,7 @@
 
 六个信息隔离的 AI 玩家，一个确定性游戏主持程序。新增 MAX 深度推理、双轮追问回应、轮换发言、平票PK、私有记忆和终局复盘。支持真实 MiniMax 模型对局、离线演示、本地网页、逐步推进、自动/暂停、私有视角、投票与决策摘要、档案回放和 JSON 导出。
 
-[架构说明](docs/architecture.md) · [开发记录](docs/development-log.md) · [验证记录](docs/validation.md) · [版本记录](CHANGELOG.md) · [样例说明](examples/README.md)
+[架构说明](docs/architecture.md) · [开发记录](docs/development-log.md) · [验证记录](docs/validation.md) · [版本记录](CHANGELOG.md) · [样例说明](examples/README.md) · [Homelab 部署](docs/deployment.md)
 
 新增「[固定玩家学习实验](docs/learning.md)」：网页导航进入 **学习实验室**（`/lab`），支持六名玩家的跨局独立记忆、三种学习方法、随机平衡身份、训练前后冻结评测、失败续跑和逐局回放。
 
@@ -21,6 +21,10 @@ python -m werewolf serve --port 8765
 ```
 
 打开 **http://127.0.0.1:8765**。也可以执行 `./run.sh`，脚本优先使用项目 Conda 环境。更换端口：`./run.sh --port 8766`。
+
+### 子路径反代部署
+
+公网或反向代理子路径无需改代码：后端加 `--base-path /werewolf`（或 `WEREWOLF_BASE_PATH=/werewolf`），反代保留路径前缀转发到本地回环端口；前端从模块 URL 自动推导基路径。写请求支持 `--allowed-origin https://你的域名`（可重复/逗号分隔，或 `WEREWOLF_ALLOWED_ORIGINS`），并兼容本地反代传递的 `X-Forwarded-Host` / `X-Forwarded-Proto`。完整 homelab 实例见 [docs/deployment.md](docs/deployment.md)。
 
 已有源码和同名环境时可跳过克隆与创建环境两行。
 

@@ -5,6 +5,13 @@
 export const $ = (selector, root = document) => root.querySelector(selector);
 export const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
+// Deployment base derived from the module URL, so the same code works at /
+// locally and under a reverse-proxy subpath such as /werewolf/.
+export const APP_BASE = new URL('.', import.meta.url).pathname;
+export function appUrl(path = '') {
+  return APP_BASE + String(path ?? '').replace(/^\/+/, '');
+}
+
 const ESCAPES = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'};
 export const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ESCAPES[c]);
 
@@ -73,7 +80,7 @@ export function icon(name, size = 18) {
 }
 
 export async function api(path, data) {
-  const response = await fetch(path, data === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
+  const response = await fetch(appUrl(path), data === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
   let value = null;
   try { value = await response.json(); } catch { /* non-JSON error page */ }
   if (!response.ok) throw new Error(value?.error || '请求失败，请稍后重试。');
@@ -82,7 +89,7 @@ export async function api(path, data) {
 
 export function download(path) {
   const link = document.createElement('a');
-  link.href = path; link.download = ''; link.click();
+  link.href = appUrl(path); link.download = ''; link.click();
 }
 export function downloadJson(value, name) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], {type: 'application/json'}));
@@ -126,13 +133,13 @@ export function mountChrome(active) {
   document.body.insertAdjacentHTML('afterbegin', html`
     <a class="skip" href="#main">跳到主要内容</a>
     <header class="appbar">
-      <a class="brand" href="/" aria-label="雾隐 · AI 狼人杀 首页">
+      <a class="brand" href="${appUrl('')}" aria-label="雾隐 · AI 狼人杀 首页">
         <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 5a11 11 0 0 0 0 22z" fill="currentColor"/></svg>
         <span class="brand-text"><strong>雾隐</strong><small>AI WEREWOLF</small></span>
       </a>
       <nav class="nav" aria-label="主导航">
-        ${nav('game', '/', '对局室', 'home')}
-        ${nav('lab', '/lab', '学习实验室', 'flask')}
+        ${nav('game', appUrl(''), '对局室', 'home')}
+        ${nav('lab', appUrl('lab'), '学习实验室', 'flask')}
         <button class="nav-link" type="button" id="archive-nav">${icon('archive', 16)}<span>对局档案</span></button>
         <button class="nav-link" type="button" id="rules-nav">${icon('book', 16)}<span>规则</span></button>
       </nav>

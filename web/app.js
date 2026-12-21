@@ -1,7 +1,8 @@
 import {
   $, $$, html, raw, setHtml, icon, api, download, toast, fmt, mountChrome, wireDialogs, setConnection,
   ROLE, ACTION, PHASE, WINNER,
-} from '/common.js';
+  appUrl,
+} from './common.js';
 
 mountChrome('game');
 
@@ -64,7 +65,7 @@ function archiveItem(g) {
 }
 
 async function loadArchives() {
-  try { state.archives = await api('/api/archives'); } catch { state.archives = []; }
+  try { state.archives = await api('api/archives'); } catch { state.archives = []; }
   renderLobbyExtras();
   if ($('#archive-dialog').open) renderArchiveDialog();
 }
@@ -687,7 +688,7 @@ async function loadAiReview() {
   const id = state.game.id;
   review.loading = true;
   try {
-    const data = await api(`/api/archives/${id}/review`);
+    const data = await api(`api/archives/${id}/review`);
     if (review.id !== id) return;
     review.data = data; review.requested = true;
     renderAiReview();
@@ -771,7 +772,7 @@ async function refresh(cursor) {
   if (!state.game) return;
   const {id} = state.game;
   const source = state.source;
-  let path = `/api/${source}/${id}?perspective=${state.perspective}`;
+  let path = `api/${source}/${id}?perspective=${state.perspective}`;
   if (source === 'archives') path += `&cursor=${cursor ?? state.game.decisions}`;
   const value = await api(path);
   if (state.game?.id !== id || state.source !== source || value.perspective !== state.perspective) return;
@@ -782,7 +783,7 @@ async function refresh(cursor) {
 async function command(action) {
   if (!state.game || state.pending) return;
   state.pending = true; render();
-  try { await api(`/api/games/${state.game.id}/action`, {action}); await refresh(); }
+  try { await api(`api/games/${state.game.id}/action`, {action}); await refresh(); }
   catch (error) { toast(error.message, 'error'); }
   finally { state.pending = false; render(); }
 }
@@ -809,13 +810,13 @@ async function seek(cursor) {
 
 async function openArchive(id) {
   if (state.game?.busy || state.game?.auto) { toast('请先暂停并等待当前行动完成，再打开回放。'); return; }
-  const game = await api(`/api/archives/${id}?perspective=${state.perspective}&cursor=0`);
+  const game = await api(`api/archives/${id}?perspective=${state.perspective}&cursor=0`);
   $('#archive-dialog').close();
   enterRoom(game, 'archives');
 }
 async function resumeGame(id) {
   if (state.game?.busy || state.game?.auto) { toast('请先暂停并等待当前行动完成。'); return; }
-  const game = await api(`/api/archives/${id}/resume`, {});
+  const game = await api(`api/archives/${id}/resume`, {});
   state.perspective = 'public';
   $('#archive-dialog').close();
   enterRoom(game, 'games');
@@ -868,7 +869,7 @@ $('#setup-form').addEventListener('submit', async (event) => {
   $('#setup-error').textContent = '';
   const form = new FormData(event.target);
   try {
-    const game = await api('/api/games', {
+    const game = await api('api/games', {
       provider: form.get('provider'), seed: Number(form.get('seed')), discussion_rounds: Number(form.get('rounds')),
       strategy: form.get('strategy'), ruleset: form.get('ruleset'),
     });
@@ -943,7 +944,7 @@ $('#feed-new').addEventListener('click', () => { const feed = $('#feed'); feed.s
 $('#export-button').addEventListener('click', () => {
   if (!state.game) return;
   const cursor = state.source === 'archives' ? `&cursor=${state.game.decisions}` : '';
-  download(`/api/${state.source}/${state.game.id}/export?perspective=${state.perspective}${cursor}`);
+  download(`api/${state.source}/${state.game.id}/export?perspective=${state.perspective}${cursor}`);
   toast(state.perspective === 'god' ? '正在导出主持人完整记录（含隐藏身份与私有行动）。' : '正在导出当前视角可见的记录。');
 });
 
@@ -966,11 +967,11 @@ $('#ai-review-start').addEventListener('click', async () => {
   const {id} = state.game;
   $('#ai-review-start').disabled = true;
   try {
-    const data = await api(`/api/archives/${id}/review`, {provider: $('#review-provider').value});
+    const data = await api(`api/archives/${id}/review`, {provider: $('#review-provider').value});
     if (review.id === id) { review.data = data; review.requested = true; renderAiReview(); }
   } catch (error) { toast(error.message, 'error'); $('#ai-review-start').disabled = false; }
 });
-$('#ai-review-export').addEventListener('click', () => { if (review.id) download(`/api/archives/${review.id}/review/export`); });
+$('#ai-review-export').addEventListener('click', () => { if (review.id) download(`api/archives/${review.id}/review/export`); });
 $('#ai-review-content').addEventListener('click', (event) => {
   const b = event.target.closest('[data-review-event]');
   if (b) showEvidence(Number(b.dataset.reviewEvent));
@@ -1007,7 +1008,7 @@ async function init() {
   paintStaticIcons();
   wireDialogs();
   try {
-    state.config = await api('/api/config');
+    state.config = await api('api/config');
     setConnection(true);
   } catch {
     setConnection(false);
@@ -1021,13 +1022,13 @@ async function init() {
     $('#myai-desc').textContent = `${fmt.model(state.config.model)} · 推理强度 MAX`;
   }
   loadArchives();
-  if (location.hash === '#archives') { history.replaceState(null, '', location.pathname); openArchiveDialog(); }
+  if (location.hash === '#archives') { history.replaceState(null, '', appUrl('') + location.search); openArchiveDialog(); }
 
   const requested = new URLSearchParams(location.search).get('archive');
   if (requested) {
     try {
       state.perspective = 'public';
-      enterRoom(await api(`/api/archives/${encodeURIComponent(requested)}?perspective=public&cursor=0`), 'archives');
+      enterRoom(await api(`api/archives/${encodeURIComponent(requested)}?perspective=public&cursor=0`), 'archives');
     } catch (error) { toast(error.message, 'error'); render(); }
     return;
   }
@@ -1036,8 +1037,8 @@ async function init() {
     if (saved?.id) {
       state.perspective = saved.perspective || 'public';
       let game, source = saved.source;
-      try { game = await api(`/api/${source}/${saved.id}?perspective=${state.perspective}${source === 'archives' ? '&cursor=' + saved.cursor : ''}`); }
-      catch { source = 'archives'; game = await api(`/api/archives/${saved.id}?perspective=${state.perspective}`); }
+      try { game = await api(`api/${source}/${saved.id}?perspective=${state.perspective}${source === 'archives' ? '&cursor=' + saved.cursor : ''}`); }
+      catch { source = 'archives'; game = await api(`api/archives/${saved.id}?perspective=${state.perspective}`); }
       enterRoom(game, source);
       return;
     }

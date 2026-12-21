@@ -16,6 +16,8 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     web = sub.add_parser("serve", help="启动本地演示界面")
     web.add_argument("--port", type=int, default=8765)
+    web.add_argument("--base-path", default=None, help="反向代理子路径，如 /werewolf（默认从根路径提供）")
+    web.add_argument("--allowed-origin", action="append", default=None, help="允许的同源 Origin，可重复或逗号分隔")
     play = sub.add_parser("play", help="运行一场完整对局并保存记录")
     play.add_argument("--provider", choices=["demo", "myai", "openai"], default="demo")
     play.add_argument("--seed", type=int, default=42)
@@ -39,7 +41,7 @@ def main():
     experiment.add_argument("--status", action="store_true", help="只查看已有实验统计，不调用模型")
     args = parser.parse_args()
     if args.command == "serve":
-        serve(args.port)
+        serve(args.port, base_path=args.base_path, allowed_origins=args.allowed_origin)
         return
     try:
         if args.command == "experiment":

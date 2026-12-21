@@ -38,7 +38,9 @@ CLI 每行动保存；失败记录可用 `--resume` 继续。完整档案保留�
 
 ## HTTP 接口
 
-服务仅监听回环地址，浏览器无需密钥。JSON 接口错误以 `{ "error": "可读消息" }` 返回。
+服务仅监听回环地址，本机默认根路径模式无需密钥。JSON 接口错误以 `{ "error": "可读消息" }` 返回。
+
+支持反向代理子路径：`serve --base-path /werewolf`（或 `WEREWOLF_BASE_PATH`）只接受带前缀的页面/API/静态资源并将 `/werewolf` 重定向到 `/werewolf/`；前端模块从 `import.meta.url` 推导基路径，HTML 使用相对静态资源，API/导航/下载/回放链接都自动带前缀，本地根路径模式保持兼容。写请求同时校验 `Sec-Fetch-Site`（拒绝 `cross-site` / `same-site`）与 `Origin`：允许显式配置的 `--allowed-origin` / `WEREWOLF_ALLOWED_ORIGINS`，或匹配本地反代传入的 `X-Forwarded-Host` + `X-Forwarded-Proto` / `Host`；不匹配或 `Origin: null` 返回 403。公网访问认证由反代层（如 Caddy Basic Auth）负责，后端不直接暴露端口。
 
 | 方法/路径 | 输入 | 结果 |
 |---|---|---|
