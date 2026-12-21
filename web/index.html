@@ -33,9 +33,10 @@
 
       <fieldset class="field-group">
         <legend>玩家驱动</legend>
-        <div class="choice-grid">
+        <div class="choice-grid two">
           <label class="choice"><input type="radio" name="provider" value="myai" id="provider-myai"><span class="choice-body"><b>真实模型</b><small id="myai-desc">Myai · MiniMax，推理强度 MAX</small></span></label>
           <label class="choice"><input type="radio" name="provider" value="demo" checked><span class="choice-body"><b>离线演示</b><small>启发式程序 · 非大模型 · 无需网络</small></span></label>
+          <label class="choice"><input type="radio" name="provider" value="arena"><span class="choice-body"><b>电子斗蛐蛐</b><small>六模型同台 · HIGH · 真实调用</small></span></label>
           <label class="choice"><input type="radio" name="provider" value="openai"><span class="choice-body"><b>自定义 API</b><small>OpenAI 兼容 / Ollama（环境变量配置）</small></span></label>
         </div>
       </fieldset>

@@ -1,14 +1,16 @@
 import argparse
 import json
+import signal
 import sys
+import time
 from pathlib import Path
 
 from .engine import Game
 from .provider import ModelError
-from .server import make_agent, serve
-from .storage import save_game
+from .arena import read_lineup
+from .server import make_agent, restore_game, serve
+from .storage import save_game, arena_step, start_arena, pause_arena, change_provider
 from .review import ReviewJob
-import time
 
 
 def main():
@@ -19,13 +21,16 @@ def main():
     web.add_argument("--base-path", default=None, help="反向代理子路径，如 /werewolf（默认从根路径提供）")
     web.add_argument("--allowed-origin", action="append", default=None, help="允许的同源 Origin，可重复或逗号分隔")
     play = sub.add_parser("play", help="运行一场完整对局并保存记录")
-    play.add_argument("--provider", choices=["demo", "myai", "openai"], default="demo")
+    play.add_argument("--provider", choices=["demo", "myai", "openai", "arena"])
+    play.add_argument("--lineup", type=Path, help="六席 Magpie 阵容 JSON（默认使用仓库 lineup.json）")
     play.add_argument("--seed", type=int, default=42)
     play.add_argument("--rounds", type=int, choices=[1, 2], default=2)
     play.add_argument("--ruleset", choices=["immersive", "classic"], default="immersive")
     play.add_argument("--strategy", choices=["standard", "dramatic"], default="standard")
-    play.add_argument("--output", type=Path, default=Path("data/game.json"))
+    play.add_argument("--output", type=Path)
     play.add_argument("--resume", type=Path, help="继续本机完整记录，保留已完成行动")
+    play.add_argument("--change-provider", metavar="SEAT=ID", help="仅续局时明确变更当前失败席位的供应商，模型和参数保持不变")
+    play.add_argument("--change-protocol", choices=("chat", "anthropic"), help="续局时显式变更当前失败席位的传输协议")
     review = sub.add_parser("review",help="六名玩家与独立教练进行赛后复盘")
     review.add_argument("--archive",type=Path,required=True)
     review.add_argument("--provider",choices=["myai","openai","demo"],default="myai")
@@ -70,39 +75,74 @@ def main():
                 raise ModelError(result["error"] or "复盘未完成。")
             print(f'复盘已保存：{args.output}；统计：{result["stats"]}',flush=True)
             return
-        agent = make_agent(args.provider)
-        if args.resume:
-            archive = json.loads(args.resume.read_text(encoding="utf-8"))
-            if "learning" in archive.get("snapshot", {}):
-                raise ValueError("学习实验对局请使用 experiment --resume 恢复，保留原始个人记忆。")
-            if archive["provider"] != agent.mode or archive["model"] != agent.model:
-                raise ValueError("续局模型必须与原记录一致，请选择对应 provider/model。")
-            game = Game.restore(agent, archive["snapshot"])
-            if hasattr(agent, "provider"):
-                agent.provider.requests = archive["stats"]["requests"]
-                agent.provider.tokens = archive["stats"]["tokens"]
-                agent.provider.elapsed = archive["stats"]["seconds"]
+        play_game(args)
+    except (ModelError, ValueError, OSError) as exc:
+        print(str(exc), file=sys.stderr)
+        raise SystemExit(1)
+
+
+def play_game(args):
+    if args.resume:
+        archive = json.loads(args.resume.read_text(encoding="utf-8"))
+        if args.lineup or (args.provider and args.provider != archive["provider"]):
+            raise ValueError("续局从原档案恢复绑定，不能替换阵容或供应商。")
+        if archive["provider"] == "arena" and args.output and args.output.resolve() != args.resume.resolve():
+            raise ValueError("多模型续局须原地更新，避免同一局出现多个断点。")
+        game = restore_game(archive)
+        path = args.output or args.resume
+        if args.change_provider:
+            seat, _, provider = args.change_provider.partition("=")
+            if seat not in ("1", "2", "3", "4", "5", "6") or not provider or game.agent.mode != "arena":
+                raise ValueError("请为多模型断点指定 --change-provider 座位号=供应商ID。")
+            game = change_provider(game, path, int(seat), provider, args.change_protocol)
+        elif args.change_protocol:
+            seat = game.action()[0]
+            if not seat or game.agent.mode != "arena":
+                raise ValueError("只有未完成的竞技模式支持变更协议。")
+            game = change_provider(game, path, seat, game.state["lineup"][seat - 1]["provider"], args.change_protocol)
+    else:
+        if args.change_provider or args.change_protocol:
+            raise ValueError("--change-provider 只适用于 --resume。")
+        if args.lineup and args.provider not in (None, "arena"):
+            raise ValueError("--lineup 只适用于 arena。")
+        agent = make_agent("arena", read_lineup(args.lineup)) if args.lineup else make_agent(args.provider or "demo")
+        game = Game(agent, args.seed, args.rounds, args.strategy, args.ruleset)
+        path = args.output or Path("data/game.json")
+        if agent.mode == "arena":
+            start_arena(game, path)
         else:
-            game = Game(agent, args.seed, args.rounds, args.strategy, args.ruleset)
-        save_game(game, args.output)
-        seen = 0
-        while not game.state["winner"]:
+            save_game(game, path)
+    arena = game.agent.mode == "arena"
+    paused = False
+
+    def pause(*_):
+        nonlocal paused
+        paused = True
+
+    original = signal.signal(signal.SIGINT, pause) if arena else None
+    try:
+        seen = len(game.view()["events"]) if args.resume else 0
+        while not game.state["winner"] and not paused:
             actor, action = game.action()
             print(f'第{game.state["day"]}天 / {action} / {actor}号行动中…', flush=True)
-            try:
-                game.step()
-            except ModelError:
-                save_game(game, args.output)
-                raise
-            save_game(game, args.output)
+            if arena:
+                arena_step(game, path)
+            else:
+                try:
+                    game.step()
+                finally:
+                    save_game(game, path)
             events = game.view()["events"]
             for event in events[seen:]:
                 print((f'{event["actor"]}号：' if event["actor"] else "主持人：") + event["text"], flush=True)
             seen = len(events)
-        print(f'记录：{args.output}；模型：{game.agent.model}；统计：{game.agent.stats()}', flush=True)
-    except (ModelError, ValueError, OSError) as exc:
-        print(str(exc), file=sys.stderr)
-        raise SystemExit(1)
+        if paused and not game.state["winner"]:
+            pause_arena(game, path, "CLI 用户按 Ctrl+C 暂停。")
+            print(f"已暂停，下一步 {game.action()}，续跑请使用 --resume {path}")
+        print(f'记录：{path}；模型：{game.agent.model}；统计：{game.view("god")["stats"]}', flush=True)
+    finally:
+        if arena:
+            signal.signal(signal.SIGINT, original)
 
 
 if __name__ == "__main__":

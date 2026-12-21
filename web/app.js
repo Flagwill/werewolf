@@ -40,6 +40,11 @@ function paintStaticIcons() {
 }
 
 /* ---------------------------------------------------------------- 档案卡片 */
+function badge(g, id) {
+  const row = g.lineup?.[id - 1];
+  return row ? html`<b class="model-badge" data-target="${id}" title="${row.provider} · ${row.model}">${row.label}</b>` : '';
+}
+
 function sourceChip(g) {
   if (g.provider === 'demo') return html`<span class="chip warn" data-role="source">离线演示 · 非大模型</span>`;
   const effort = g.generation?.reasoning_effort?.toUpperCase();
@@ -50,7 +55,7 @@ function archiveItem(g) {
   const result = g.winner
     ? html`<span class="chip ${g.winner === 'wolf' ? 'wolf' : g.winner === 'good' ? 'good' : ''}">${WINNER[g.winner]}</span>`
     : html`<span class="chip warn">进行中 · 第 ${g.day} 天</span>`;
-  const source = g.provider === 'demo' ? '离线演示' : g.generation?.reasoning_effort === 'max' ? '真实模型 · MAX' : '真实模型';
+  const source = g.provider === 'arena' ? '六模型 · HIGH' : g.provider === 'demo' ? '离线演示' : g.generation?.reasoning_effort === 'max' ? '真实模型 · MAX' : '真实模型';
   return html`<article class="archive-item">
     <div>
       <h3>${result}<span class="chip">${source}</span></h3>
@@ -211,9 +216,9 @@ function renderSeats(g, finished) {
     else if (dead) label = '出局';
     else if (active) label = g.busy ? '思考中…' : '轮到 TA';
     else label = '存活';
-    return html`<button type="button" class="seat" data-seat="${p.id}" data-dead="${String(dead)}" data-active="${String(active)}" data-busy="${String(Boolean(g.busy))}" data-out="${String(dead)}" aria-pressed="${String(state.perspective === String(p.id))}" aria-label="${p.id}号 ${p.name}，${role ? ROLE[role] : '身份未公开'}，${dead ? '已出局' : '存活'}。点击切换到该玩家视角" title="${p.style}">
-      <span class="avatar">${p.name.slice(-1)}${role ? html`<span class="seat-role-badge ${role}">${icon(ROLE_ICON[role], 11)}</span>` : ''}</span>
-      <span class="seat-name">${p.name}</span>
+    return html`<button type="button" class="seat" data-seat="${p.id}" data-dead="${String(dead)}" data-active="${String(active)}" data-busy="${String(Boolean(g.busy))}" data-out="${String(dead)}" aria-pressed="${String(state.perspective === String(p.id))}" aria-label="${p.id}号 ${p.name} ${g.lineup?.[p.id-1]?.label || ''}，${role ? ROLE[role] : '身份未公开'}，${dead ? '已出局' : '存活'}。点击切换到该玩家视角" title="${p.style}">
+      <span class="avatar">${g.lineup ? p.id : p.name.slice(-1)}${role ? html`<span class="seat-role-badge ${role}">${icon(ROLE_ICON[role], 11)}</span>` : ''}</span>
+      ${badge(g, p.id) || html`<span class="seat-name">${p.name}</span>`}
       <span class="seat-sub">${p.id}号 · ${p.style}</span>
       <span class="seat-state ${role || ''}">${label}</span>
     </button>`;
@@ -225,7 +230,7 @@ function renderCore(g, finished) {
   let line = '';
   if (lastSpeech && !finished) {
     const who = g.players[lastSpeech.actor - 1];
-    line = html`<span class="core-line"><b>${who.id}号 ${who.name}</b>：${lastSpeech.text}</span>`;
+    line = html`<span class="core-line"><b>${who.id}号 ${badge(g, who.id) || who.name}</b>：${lastSpeech.text}</span>`;
   }
   const phase = finished ? WINNER[g.winner] : g.phase === 'night' ? '夜幕降临'
     : g.phase === 'discussion' ? `白天讨论 · 第 ${g.round} 轮` : g.phase === 'defense' ? 'PK 辩护' : g.runoff ? '复投' : '秘密投票';
@@ -341,7 +346,7 @@ function renderDock(g, replay, finished) {
 function renderSide(g, replay) {
   $$('#perspective-bar [data-persp]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.persp === state.perspective)));
   const select = $('#perspective');
-  setHtml(select, html`<option value="">玩家视角</option>${g.players.map((p) => html`<option value="${p.id}">${p.id}号 · ${p.name}</option>`)}`);
+  setHtml(select, html`<option value="">玩家视角</option>${g.players.map((p) => html`<option value="${p.id}">${p.id}号 · ${g.lineup?.[p.id-1]?.label || p.name}</option>`)}`);
   select.value = /^[1-6]$/.test(state.perspective) ? state.perspective : '';
   select.dataset.active = String(select.value !== '');
 
@@ -520,10 +525,10 @@ function situationChart(g, actor, keyEvents, points) {
       <circle cx="${x}" cy="${y}" r="4.4"></circle><title>${label}</title>
     </g>`;
   });
-  const legend = targetIds.map((target) => html`<span class="situation-key" data-target="${target}"><i></i>${target}号</span>`);
+  const legend = targetIds.map((target) => html`<span class="situation-key" data-target="${target}"><i></i>${target}号 ${badge(g, target)}</span>`);
   return html`<div class="situation-chart" data-actor="${actor}">
     <div class="situation-chart-head">
-      <span class="label">${actor}号玩家自报怀疑度（0–100，非客观概率）</span>
+      <span class="label">${badge(g, actor)} ${actor}号玩家自报怀疑度（0–100，非客观概率）</span>
       <span class="situation-legend">${legend}</span>
     </div>
     <svg class="trend" viewBox="0 0 ${width} ${height}" role="img" aria-label="${actor}号玩家的怀疑度随时间变化，关键事件位于图表底部">
@@ -551,7 +556,7 @@ function renderSituation(g) {
   const picker = actors.length > 1
     ? html`<label class="situation-pick">观察玩家<select id="situation-actor">${actors.map((id) => {
       const p = g.players.find((item) => item.id === id);
-      return html`<option value="${id}"${id === actor ? raw(' selected') : ''}>${id}号 · ${p?.name || ''}</option>`;
+      return html`<option value="${id}"${id === actor ? raw(' selected') : ''}>${id}号 · ${g.lineup?.[id-1]?.label || p?.name || ''}</option>`;
     })}</select></label>`
     : actors.length === 1 ? html`<span class="chip">${actor}号 ${seat?.name || ''} · 仅本人</span>`
       : html`<span class="chip">公开信息</span>`;
@@ -566,7 +571,7 @@ function renderSituation(g) {
     chart = situationChart(g, actor, keyEvents, points);
   }
   const buttons = keyEvents.length
-    ? keyEvents.map((item) => html`<button type="button" class="situation-event" data-situation-event="${item.id}" data-kind="${item.primary}">${icon(SITUATION_GLYPH[item.primary] || 'message', 13)}<span><b>#${item.id}</b> ${item.labels.join('；')}</span></button>`)
+    ? keyEvents.map((item) => html`<button type="button" class="situation-event" data-situation-event="${item.id}" data-kind="${item.primary}">${icon(SITUATION_GLYPH[item.primary] || 'message', 13)}<span><b>#${item.id}</b> ${badge(g, g.events[item.index].actor || g.events[item.index].target)} ${item.labels.join('；')}</span></button>`)
     : html`<p class="muted">当前视角还没有可定位的关键事件。</p>`;
   setHtml($('#situation-body'), html`
     <div class="situation-meta">
@@ -599,7 +604,7 @@ function renderFeed(g) {
         return html`<article class="msg" data-event-id="${e.id}" data-actor="${p.id}" data-phase="${e.phase}">
           <span class="avatar">${p.name.slice(-1)}</span>
           <div>
-            <div class="msg-meta">${p.id}号 ${p.name}<span>${p.style} · 第 ${e.day} 天</span></div>
+            <div class="msg-meta">${p.id}号 ${p.name} ${badge(g, p.id)}<span>${p.style} · 第 ${e.day} 天</span></div>
             ${(e.phase === 'defense' || claim || e.stance) ? html`<div class="msg-tags">
               ${e.phase === 'defense' ? html`<span class="chip warn">PK 辩护</span>` : ''}
               ${claim ? html`<span class="chip ${claim}">自称${ROLE[claim] || claim}</span>` : ''}
@@ -620,7 +625,7 @@ function renderFeed(g) {
       return html`<button type="button" class="vote-card" data-vote="${e.id}" aria-pressed="${String(focus?.id === e.id)}">
         <h3>第 ${e.day} 天 · ${e.runoff ? '复投结果' : '放逐投票'}${focus?.id === e.id ? html`<span class="chip accent">牌桌显示票型</span>` : ''}</h3>
         <div class="bars">${Object.entries(e.counts).sort((a, b) => b[1] - a[1]).map(([target, n]) => html`<div class="bar"><span>${target}号</span><progress max="${top}" value="${n}" class="${n === top ? 'risk' : ''}"></progress><b>${n} 票</b></div>`)}</div>
-        <div class="ballots">${e.ballots.map((b) => html`<span>${b.actor} → ${b.target ?? '弃票'}</span>`)}</div>
+        <div class="ballots">${e.ballots.map((b) => html`<span>${b.actor} ${badge(g, b.actor)} → ${b.target ?? '弃票'} ${badge(g, b.target)}</span>`)}</div>
       </button>`;
     })}` : empty('vote', '选票尚未公开', '所有玩家完成投票后，结果会同时揭晓。');
   } else {
@@ -630,7 +635,7 @@ function renderFeed(g) {
       const suspicion = Object.entries(a.suspicions || {}).sort((x, y) => y[1] - x[1]);
       const call = a.generation?.parameters;
       return html`<article class="audit-card">
-        <h3>${a.actor}号 ${p.name}<span class="chip">${ACTION[a.action]}</span>${a.target ? html`<span class="chip accent">→ ${a.target}号</span>` : ''}<span class="chip">第 ${a.day} 天</span></h3>
+        <h3>${a.actor}号 ${p.name} ${badge(g, a.actor)}<span class="chip">${ACTION[a.action]}</span>${a.target ? html`<span class="chip accent">→ ${a.target}号</span>` : ''}<span class="chip">第 ${a.day} 天</span></h3>
         <div><div class="label">简短决策依据</div><p>${a.reason || '未提供摘要。'}</p></div>
         ${suspicion.length ? html`<div class="bars"><div class="label">自报怀疑度（非客观概率）</div>${suspicion.map(([id, score]) => html`<div class="bar"><span>${id}号</span><progress max="100" value="${score}" class="${score >= 60 ? 'risk' : ''}"></progress><b>${score}%</b></div>`)}</div>` : ''}
         ${a.memory ? html`<details><summary>本人短期记忆</summary><p>${a.memory}</p></details>` : ''}
@@ -663,7 +668,7 @@ function renderReveal() {
   const highlights = speeches.filter((e) => e.claim === 'seer' || e.phase === 'defense').slice(-3);
   setHtml($('#review-content'), html`
     <div class="identities">${g.players.map((p) => html`<div class="identity" data-seat="${p.id}" data-role="${p.role}">
-      <span class="avatar">${p.name.slice(-1)}</span><b>${p.id}号 ${p.name}</b>
+      <span class="avatar">${p.name.slice(-1)}</span><b>${p.id}号 ${p.name}</b>${badge(g, p.id)}
       <span class="chip ${p.role}">${icon(ROLE_ICON[p.role], 13)} ${ROLE[p.role]}</span><small>${p.alive ? '存活至终局' : '已出局'}</small></div>`)}</div>
     <div class="stat-row">
       <span class="chip">${g.decisions} 次玩家决策</span><span class="chip">${questions} 次点名追问</span><span class="chip">${defenses} 次 PK 辩护</span>
@@ -676,7 +681,7 @@ function prepareAiReview() {
   const g = state.game;
   if (review.id !== g.id) {
     Object.assign(review, {id: g.id, data: null, loading: false, requested: false, lastPoll: 0});
-    $('#review-provider').value = g.provider;
+    $('#review-provider').value = g.provider === 'arena' ? 'demo' : g.provider;
     $('#ai-review-error').hidden = true;
   }
   renderAiReview();
@@ -855,11 +860,17 @@ document.addEventListener('click', async (event) => {
 window.addEventListener('resize', () => { if (state.game && state.screen === 'room' && state.view === 'table') drawLinks(state.game); });
 $('#seed-random').addEventListener('click', () => { $('#seed-input').value = Math.floor(Math.random() * 1e6); });
 const PROVIDER_NOTES = {
+  arena: '六个座位分别调用本机 Magpie 模型，每步最多 8192 输出 tokens，产生实际费用。仅观众可见模型标识。',
   myai: '真实模型使用 MAX 推理强度，每个行动可能等待较久并产生模型费用。密钥只在本机后端读取，不会传到浏览器。',
   demo: '离线演示由启发式程序驱动，用于体验流程和验证规则，不代表大模型表现。',
   openai: '启动服务前通过 WEREWOLF_BASE_URL / WEREWOLF_MODEL / WEREWOLF_API_KEY 环境变量配置；可能产生调用费用。',
 };
-$('#setup-form').addEventListener('change', () => {
+$('#setup-form').addEventListener('change', (event) => {
+  if (event.target.name === 'provider' && event.target.value === 'arena') {
+    $('[name=strategy]').value = 'dramatic';
+    $('[name=rounds]').value = '2';
+    $('[name=ruleset][value=immersive]').checked = true;
+  }
   $('#provider-note').textContent = PROVIDER_NOTES[new FormData($('#setup-form')).get('provider')];
 });
 $('#setup-form').addEventListener('submit', async (event) => {

@@ -10,16 +10,76 @@ from pathlib import Path
 import sys
 import tempfile
 import threading
+from unittest.mock import patch
 from http.server import ThreadingHTTPServer
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from playwright.sync_api import sync_playwright, expect
+from werewolf.arena import read_lineup
+from werewolf.provider import ProviderConfig
 from werewolf.server import Application, handler_for
 from werewolf.storage import ArchiveStore, ROOT
 
 
-def main():
+def verify_badges(page, base, game_id):
+    # Exercise the real lobby, HTTP creation and archive resume without making a decision.
+    page.locator("#new-button").click()
+    page.locator("input[name=provider][value=arena]").check()
+    expect(page.locator("[name=strategy]")).to_have_value("dramatic")
+    with patch.object(ProviderConfig, "magpie", side_effect=lambda source, model, **opts:
+                      ProviderConfig("https://offline.invalid", model, "", **opts)):
+        with page.expect_response(lambda r: r.url.endswith("/api/games") and r.request.method == "POST") as created:
+            page.locator("#create-button").click()
+        arena_id = created.value.json()["id"]
+        expect(page.locator(".seat .model-badge")).to_have_count(6)
+        expect(page.locator("#room-chips [data-role=source]")).to_contain_text("HIGH")
+        page.goto(f"{base}/?archive={arena_id}", wait_until="networkidle")
+        page.locator("#continue-button").click()
+        expect(page.locator("#replay-bar")).to_be_hidden()
+        expect(page.locator(".seat .model-badge")).to_have_count(6)
+        expect(page.locator("#step-button")).to_be_enabled()
+    # Decorate only the browser's demo replay. It retains its offline source label.
+    lineup = read_lineup()
+
+    def with_badges(route):
+        response = route.fetch()
+        route.fulfill(response=response, json=response.json() | {"lineup": lineup})
+
+    pattern = f"**/api/archives/{game_id}?*"
+    page.route(pattern, with_badges)
+    page.goto(f"{base}/?archive={game_id}", wait_until="networkidle")
+    expect(page.locator(".seat .model-badge")).to_have_count(6)
+    expect(page.locator("#room-chips [data-role=source]")).to_contain_text("非大模型")
+    for row in lineup:
+        expect(page.locator(f'.seat[data-seat="{row["seat"]}"] .model-badge')).to_have_text(row["label"])
+    assert page.locator(".seat .model-badge").evaluate_all(
+        "(nodes) => new Set(nodes.map(n => getComputedStyle(n).color)).size") == 6
+    page.locator("#replay-slider").evaluate('(e)=>{e.value=e.max;e.dispatchEvent(new Event("change",{bubbles:true}));}')
+    expect(page.locator(".msg-meta .model-badge").first).to_be_visible()
+    expect(page.locator("#situation-panel .model-badge").first).to_be_visible()
+    page.locator("[data-persp=god]").click()
+    expect(page.locator(".situation-legend .model-badge").first).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.locator("[data-tab=votes]").click()
+    expect(page.locator(".ballots > span").first.locator(".model-badge")).to_have_count(2)
+    expect(page.locator("#table-links .link").first).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    assert page.locator(".seat .model-badge").evaluate_all(
+        "(nodes) => nodes.every(n => n.scrollWidth <= n.clientWidth + 1)")
+    page.unroute(pattern, with_badges)
+    for file in (ROOT / "examples").glob("*.json"):
+        old = json.loads(file.read_text())
+        page.goto(f'{base}/?archive={old["id"]}', wait_until="networkidle")
+        expect(page.locator("#replay-progress")).to_have_text(f'0 / {old["decisions"]}')
+        expect(page.locator(".model-badge")).to_have_count(0)
+        page.locator("#replay-slider").evaluate('(e)=>{e.value=e.max;e.dispatchEvent(new Event("change",{bubbles:true}));}')
+        expect(page.locator("#view-switch")).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+
+
+@patch("werewolf.provider.ChatProvider.complete", side_effect=AssertionError("No model calls in browser smoke"))
+def main(no_model):
     artifacts = ROOT / "artifacts"
     artifacts.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as directory:
@@ -230,6 +290,7 @@ def main():
                 page.locator('.game-card a').first.click()
                 expect(page.locator('#replay-bar')).to_be_visible()
                 expect(page.locator('.seat-role-badge.wolf')).to_have_count(0)
+                verify_badges(page, f"http://127.0.0.1:{server.server_port}", immersive_id)
                 assert not errors, '\n'.join(errors)
 
                 # Reverse-proxy subpath mode: same UI and API under /werewolf/.
@@ -277,8 +338,9 @@ def main():
                     sub_server.shutdown()
                     sub_server.server_close()
                     sub_temp.cleanup()
+                no_model.assert_not_called()
                 browser.close()
-                print('PASS: classic + immersive games, agent review, 18-game learning experiment (explicit offline), memories, frozen evaluation, export, archive links, cached reload and 390px layout; /werewolf subpath assets, navigation and API; no browser errors, 404s or external model requests.')
+                print('PASS: arena badges on offline replay, legacy examples, classic + immersive games, agent review, 18-game learning experiment (explicit offline), memories, frozen evaluation, export, archive links, cached reload and 390px layout; /werewolf subpath assets, navigation and API; no browser errors, 404s or external model requests.')
         finally:
             server.shutdown()
             server.server_close()

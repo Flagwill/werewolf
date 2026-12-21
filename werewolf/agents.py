@@ -90,7 +90,13 @@ def validate_decision(value: dict, observation: dict) -> dict:
     if action != "speak":
         legal = observation["legal_targets"]
         if legal and (type(target) is not int or target not in legal):
-            raise ModelError("模型选择了非法目标，状态未推进，请重试。")
+            if target is None:
+                detail = "缺少 target 或值为空"
+            elif type(target) is not int:
+                detail = "target 必须是 JSON 整数"
+            else:
+                detail = "target 不在合法候选中"
+            raise ModelError(f"模型选择了非法目标（{detail}），状态未推进。")
         if not legal and target is not None:
             raise ModelError("当前只能弃票，状态未推进。")
     speech = value.get("speech", "")
@@ -99,6 +105,8 @@ def validate_decision(value: dict, observation: dict) -> dict:
     if not isinstance(speech, str):
         speech = ""
     reason = value.get("reason", "")
+    if reason is None:
+        reason = ""
     if not isinstance(reason, str):
         raise ModelError("决策摘要格式错误，状态未推进。")
     beliefs = value.get("suspicions", {})
@@ -111,6 +119,8 @@ def validate_decision(value: dict, observation: dict) -> dict:
         result["memory"] = memory[:500] if isinstance(memory, str) else ""
         if action == "speak":
             claim = value.get("claim", "undisclosed")
+            if claim is None:
+                claim = "undisclosed"
             if claim not in ("undisclosed", "villager", "seer"):
                 raise ModelError("公开身份声明格式无效，请重试。")
             others = [i for i in observation["alive"] if i != observation["self"]["id"]]
@@ -120,6 +130,8 @@ def validate_decision(value: dict, observation: dict) -> dict:
                     raise ModelError("公开立场或追问指向非法玩家，请重试。")
                 result[name] = candidate
             question = value.get("question", "")
+            if question is None:
+                question = ""
             if not isinstance(question, str) or len(question) > 240:
                 raise ModelError("追问内容格式无效，请重试。")
             if bool(question.strip()) != (result["question_to"] is not None):
@@ -135,7 +147,15 @@ class LLMAgent:
         self.model = provider.config.model
 
     def decide(self, observation: dict) -> dict:
-        return validate_decision(self.provider.complete(system_prompt(observation), observation), observation)
+        prompt = system_prompt(observation)
+        if self.provider.config.reasoning_effort == "high":
+            prompt += ("只用座位号称呼玩家，不透露或猜测模型名称。请给出简短 reason 和自报 suspicions。"
+                       "非发言行动只需 target、reason、suspicions、memory。发言时不追问请同时省略 question 和 question_to。")
+            if observation["action"] == "vote" and observation["legal_targets"]:
+                prompt += (f'本步是{observation["self"]["id"]}号的秘密投票。顶层字段 target 必填，'
+                           f'必须从 {observation["legal_targets"]} 中选一个整数，不带引号或“号”，'
+                           '不能用 stance 或发言代替投票。提交前检查目标合法。')
+        return validate_decision(self.provider.complete(prompt, observation), observation)
 
     def stats(self) -> dict:
         return self.provider.stats()

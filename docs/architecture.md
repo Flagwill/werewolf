@@ -93,3 +93,18 @@ MiniMax 请求配置由 ProviderConfig.generation 统一生成，所有阶段 re
 - 服务端静态资源改为显式白名单 `STATIC_ASSETS`（`/` 与 `/lab` 两个页面 + 列表内文件），其它路径一律 404；API 与路由未改变。
 - 路由：`/` 对局室（`?archive=ID` 直接回放，`#archives` 打开档案），`/lab?experiment=ID` 实验室。本地存储仅保存主题与当前对局的 id/视角/进度。
 - 对局室新增「局势脉搏」面板：用当前视角可见的 `audits[].suspicions` 绘制 SVG 怀疑度折线，并标记自称预言家、追问、立场变化、放逐票型、票型与发言倾向不一致、出局、PK/复投和终局等关键事件；标记点击后复用 `showEvidence` 跳到对应事件并高亮。公开视角不显示任何怀疑度（`game.view()` 已清空 audits），玩家视角只显示本人，全知视角可选择任一玩家。折线是玩家自报分数，不是客观概率；面板只使用已按视角过滤的接口数据，不新增私有导出字段，也不使用内联样式。
+
+## 多模型竞技
+
+- `POST /api/games` 支持 `provider=arena`，可带 `lineup` 数组，缺省使用仓库同名 JSON。CLI 支持 `--lineup`。每席一个独立 ChatProvider，配置文件只保存模型、供应商 ID、协议、座位和简称。2 号 micu-4 和 4 号 micu-claude 使用 [Messages 的 output_config.effort](https://platform.claude.com/docs/en/build-with-claude/effort)，其余席位（包括 Google Gemini）使用 chat 的 reasoning_effort。供应商报错只保留安全类别或 HTTP 状态码。用量按输入、输出、合计归一化，Messages 输入包含缓存创建和读取。
+- 绑定置于 snapshot.lineup，不进入 players、history 或 observation。竞技模式还移除观察中的 seed。audit.event_id 指向对应行动事件。公开与玩家视图不传分席用量、失败记录和全知断点，防止通过夜间调用识别身份。
+- CLI 与后台线程都用 storage.arena_step。文件锁保护每步，先核对磁盘快照，避免旧会话重复调用。发起请求前原子写入未确认标记。成功则原子替换为已裁决快照，失败则保留原队列、事件与审计，并在 snapshot.interruptions 追加安全记录。无法确认远端是否已处理的在途请求单独计数。终止进程无法保证远端恰好计费一次。成功提交的行动不会重发。
+- stats.seats 从成功与失败记录合计。RecordedAgent 按游标重建历史统计，恢复时校验重放和绑定。网页按原文件路径继续 CLI 档案。只读 scripts/arena_report.py 校验完整重放后输出全知记录和选材摘要，不加载供应商配置。
+- 两种协议都显式发送本项目的 User-Agent 和 Accept。HTTP 错误只对有限的已知错误码或字段做分类，不输出上游正文。请求使用紧凑 JSON。竞技模式的 interaction.public_stances 用 event_id 指向 history 原文，将同一段公开发言只发送一次。
+- OpenCode Go 按[官方接口说明](https://opencode.ai/docs/go/#where-can-i-use-it)发送 x-opencode-session。标识按局 ID 和座位号生成，续跑时稳定，跨局、跨席隔离。它只用于路由和缓存，不传入玩家观察，不引用上一条模型回复。
+- Micu 的 Claude 默认使用流式 Messages。显式配置流式 Chat Completions 时启用 stream_options.include_usage。按顺序合并可见的 content 分片，忽略 reasoning_content 等内部思考。收到有效结束原因后再做 JSON 和行动合法性校验，断流未完成不得提交行动。不会在失败后自动改用其他供应商。
+- CLI 续局可显式指定 `--change-provider 座位号=供应商ID`。仅当前已确认失败且尚未调整的座位可变更，保留协议、模型、简称和推理参数。原阵容记在 snapshot.initial_lineup，手动变更边界记在 snapshot.provider_changes（行动序号、已发生中断数、原供应商和新供应商）。后续普通续局恢复当前阵容，重放按时间还原原有绑定，失败记录不会改写为新供应商。自动对局不会调用该功能。
+- 若同一服务明确支持另一种传输协议，可在已失败的竞技席位上显式使用 `--change-protocol chat|anthropic`，协议也写入变更记录。micu-gemini 的 claude-opus-5-5 在线目录列有 anthropic 支持，选择 Messages 时沿用原配置的同一 /v1 地址。不会自动切换协议、模型或请求强度。
+- Micu 的 Claude 外接按[请求头说明](https://docs.micuapi.ai/external-ua)使用 Messages 和指定的外接标识。原 micu-claude 及 micu-gemini 在 /v1 目录列出 claude-opus-5-5 时可显式选择 /v1/messages。两种协议均支持流式收集。
+- 5 号默认使用 Magpie 的 Google Gemini 供应商（ID `google`）的 chat 地址和 `gemini-helium`。不访问本机登录账号。若旧阵容的配置协议与实际请求协议不同，变更记录用 previous_transport 和 transport 额外保留实际协议，历史审计按各自发生时的绑定校验。
+- 旧阵容的 [Micu Gemini 分组](https://docs.micuapi.ai/gemini-cli)的 gemini-helium 使用单独安装的官方 Gemini CLI。可用 WEREWOLF_GEMINI_CLI 指定可执行文件。只使用隔离临时 HOME、虚拟本地鉴权和禁用工具的单轮配置；不会读写现有登录或把 Micu 密钥交给 CLI。后端只接收一次回环请求，校验固定模型、HIGH、8192、系统提示和用户观察，禁用目录树，CLI 的标准会话头仅含日期、系统和隔离临时目录路径，目的地址限制为 Micu，使用本机 Magpie 的 micu-gemini 配置。客户端准备失败不计入上游请求次数。额外命令行依赖只用于此模型，不影响其他模式或离线重放。

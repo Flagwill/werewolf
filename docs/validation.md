@@ -91,3 +91,23 @@ python scripts/browser_smoke.py
 - 部署配置：代码 `/opt/werewolf`（root 只读，运行用户 `werewolf`），数据 `/opt/werewolf/data`（`werewolf:werewolf` 0750），systemd `werewolf.service` 已 `enabled` 且 `active (running)`，仅监听 `127.0.0.1:8766`；Caddy 在 `/etc/caddy/Caddyfile` 中以 `@werewolf path /werewolf /werewolf/*` 反代并引入 `/etc/caddy/werewolf-auth.caddy`（`root:caddy` 0640，仅 bcrypt 哈希）执行 HTTP Basic Auth。已实测 SIGKILL 后 systemd 自动拉起（restart counter 1，新 PID `active (running)`）。
 - 公网验收（Caddy Basic Auth 账号 `group`，密码仅保存在服务器哈希配置，不入库）：不带凭据访问 `/werewolf`、`/werewolf/`、`/werewolf/api/config` 均返回 `401` 且带 `WWW-Authenticate: Basic realm="restricted"`；带正确凭据访问 `/werewolf/`、`/werewolf/lab`、`/werewolf/api/config`、`/werewolf/api/archives` 以及 `theme.js`、`style.css`、`app.js`、`common.js`、`lab.js`、`lab.css`、`favicon.svg` 全部 `200`。POST `/werewolf/api/games` 创建离线演示对局返回 `201`，POST `/werewolf/api/games/{id}/action` 返回 `202`，随后 GET 对局确认 `decisions=1, busy=false, error=null`。带正确凭据但 `Origin: https://evil.example` 或 `Sec-Fetch-Site: cross-site` 的写请求均返回 `403`。Chromium 使用 Basic Auth 实测公网 `/werewolf/` 与 `/werewolf/lab` 的静态资源、GET/POST fetch、导航及 390px 窄屏布局，无浏览器错误或 ≥400 响应。
 - 原有站点未受影响：部署后复查 `/home` 200、`/` 401、`/opencode` 401、`/sentinel` 502、`/api/config` 401，与部署前一致。
+
+## 2026-12-21 · 电子斗蛐蛐第 1 局
+
+### 终局与验收
+
+- 本机档案 data/cs0502-arena-01.json，对局 ID 1317d5731a72，随机种子 3203387305。沉浸模式、双轮讨论、dramatic、high / 8192。
+- Python 3.12.16 下 86 项测试通过，包括模拟协议、跨入口续局、失败用量、进程中断、非法投票、旧局回放和战报导出。compileall、app/lab/common/theme 四项 JS 语法检查及离线 Chromium 验收通过。浏览器覆盖多模型徽标、三份固定样例、390px 窄屏和子路径部署。测试不发送真实模型请求。
+- 最终 18 个行动，27 个事件。首夜 6 号查出 2 号为狼并遇袭，白天 3 号以 4 比 1 被放逐，1、2 号狼人获胜。全局只有 1 局，没有赛后 AI 复盘。
+- 共 33 次请求，631.56 秒。已报告输入 167,387、输出 44,120、总计 225,119 tokens。14 次旧失败缺少用量，Google 三次成功调用报告的总计比输入加输出多 13,612，按原字段保留。逐一验证 0–18 步离线回放，终局全知导出与原档案相等。实录覆盖全部事件原文、决策摘要和中断。真实档案额外离线浏览器检查了六个徽标、五条票型箭头、390px 布局。票型图见本机 artifacts/cs0502-arena-01-votes.png。输出和存档权限 0600，均未纳入 Git。
+
+### 断点与恢复过程
+
+| 行动 | 故障与处理 | 续跑结果 |
+|---|---|---|
+| 1–3 | 1 号两次 HTTP 403，补充客户端标识和 JSON Accept。2 号首次连接失败，具体原因未确认。6 号首次 HTTP 400，补充分席 OpenCode 会话头。 | 按断点依次完成两次狼人提名和预言家查验。 |
+| 7 | 4 号 micu-claude 返回 503。经授权尝试同模型 micu-gemini 线路，Chat 和 Messages 均返回 500。 | 原线路上游更新后以 Messages 完成，保留绑定变更和失败记录。 |
+| 8 | 5 号旧 Micu Gemini 线路经隔离 CLI 两次返回 403。经用户指定切换到 Magpie 的 google，模型仍为 gemini-helium。 | 保留前 7 步、11 个事件与 14 次中断。两轮发言和投票均成功，无需本机登录账号。 |
+| 15 | 2 号 Grok 投票目标非法，消耗 8,882 tokens。未保存非法回复原文，具体类型无法确认。补充候选列表及 JSON 整数提示，保留严格校验。 | 经授权从第 15 步重发，成功投票。比对确认前 14 步、20 个事件与 15 次中断未变。 |
+
+原始失败记录与每次手动换线均保存在本机全知档案，离线导出见 artifacts/cs0502-arena-01-transcript.md 和 artifacts/cs0502-arena-01-ppt.{md,json}。

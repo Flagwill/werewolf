@@ -14,10 +14,11 @@ from urllib.parse import parse_qs, urlparse, urlsplit
 
 from .agents import DemoAgent, LLMAgent
 from .engine import Game
+from .arena import ArenaAgent, read_lineup
 from .provider import ChatProvider, ModelError, ProviderConfig
 from .review import ReviewManager
 from .learning import Experiment, ExperimentManager
-from .storage import ArchiveStore, ROOT, replay
+from .storage import ArchiveStore, ROOT, replay, arena_step, start_arena, pause_arena
 
 
 # Files served from web/ besides the two pages; an explicit allow-list, no path traversal.
@@ -71,7 +72,9 @@ def parse_allowed_origins(values) -> frozenset[tuple[str, str, int]]:
     return frozenset(origins)
 
 
-def make_agent(provider: str):
+def make_agent(provider: str, lineup=None):
+    if provider == "arena":
+        return ArenaAgent(read_lineup() if lineup is None else lineup)
     if provider == "demo":
         return DemoAgent()
     if provider not in ("myai", "openai"):
@@ -79,16 +82,55 @@ def make_agent(provider: str):
     return LLMAgent(ChatProvider(ProviderConfig.load(provider)), provider)
 
 
+def restore_game(archive):
+    state = archive["snapshot"]
+    if "learning" in state:
+        raise ValueError("学习实验的对局请在学习实验室或 experiment --resume 继续，以保留冻结的个人记忆。")
+    if archive["provider"] == "arena":
+        if (not state.get("lineup") or not state.get("generation") or state["provider"] != "arena"
+                or archive.get("lineup") != state["lineup"] or archive.get("generation") != state["generation"]
+                or replay(archive).state != state):
+            raise ValueError("阵容或行动记录与原局不一致，无法续局。")
+        agent = ArenaAgent(state["lineup"], state["generation"])
+        for n, record in enumerate(state["interruptions"] + state["audits"], 1):
+            binding = agent.metadata(record["actor"])
+            for change in reversed(state.get("provider_changes", [])):
+                before = n <= change["after_interruptions"] or record["index"] < change["index"]
+                if before and record["actor"] == change["seat"]:
+                    binding["provider"] = change["previous"]
+                    binding["protocol"] = change.get("previous_transport", change.get("previous_protocol", binding["protocol"]))
+            if any(record["generation"].get(k) != binding[k] for k in
+                   ("provider", "protocol", "label", "requested_model", "parameters")):
+                raise ValueError("席位绑定与历史调用不一致。")
+        agent.restore_usage(state)
+    else:
+        agent = make_agent(archive["provider"])
+    if agent.model != archive["model"]:
+        raise ValueError("当前配置模型与原对局不一致，请先恢复模型配置。")
+    if isinstance(agent, LLMAgent):
+        agent.provider.requests = archive["stats"]["requests"]
+        agent.provider.tokens = archive["stats"]["tokens"]
+        agent.provider.elapsed = archive["stats"]["seconds"]
+    return Game.restore(agent, state)
+
+
 class Session:
-    def __init__(self, game: Game, store: ArchiveStore):
+    def __init__(self, game: Game, store: ArchiveStore, path: Path | None = None):
         self.game = game
         self.store = store
         self.lock = threading.RLock()
         self.busy = False
         self.auto = False
         self.error = None
+        self.pause_requested = False
         self.action_started_at = None
-        self.store.save(game)
+        self.path = path or store.directory / (game.state["id"] + ".json")
+        if game.agent.mode == "arena":
+            if path is None:
+                start_arena(game, self.path)
+            self.error = game.view("god")["checkpoint"]["error"]
+        elif path is None:
+            self.store.save(game)
 
     def view(self, perspective: str) -> dict:
         with self.lock:
@@ -98,6 +140,7 @@ class Session:
     def command(self, action: str) -> None:
         with self.lock:
             if action == "pause":
+                self.pause_requested = True
                 self.auto = False
                 return
             if action not in ("step", "run"):
@@ -107,9 +150,18 @@ class Session:
             if self.game.state["winner"]:
                 raise ValueError("对局已结束，请新建对局或查看回放。")
             self.busy = True
+            self.pause_requested = False
             self.auto = action == "run"
             self.error = None
             threading.Thread(target=self._work, daemon=True).start()
+
+    def _stop(self):
+        if self.pause_requested and self.game.agent.mode == "arena" and not self.game.state["winner"]:
+            try:
+                pause_arena(self.game, self.path, "网页用户暂停。")
+            except (ModelError, ValueError, OSError):
+                self.error = "已暂停，未能写入暂停说明，请重新加载档案。"
+        self.busy = self.auto = False
 
     def _work(self) -> None:
         while True:
@@ -117,10 +169,15 @@ class Session:
                 working = Game.restore(self.game.agent, self.game.state)
                 self.action_started_at = time.monotonic()
             try:
-                working.step()
-                self.store.save(working)
+                if working.agent.mode == "arena":
+                    arena_step(working, self.path)
+                else:
+                    working.step()
+                    self.store.save(working)
             except (ModelError, ValueError, OSError) as exc:
                 with self.lock:
+                    if working.agent.mode == "arena" and isinstance(exc, ModelError):
+                        self.game = working
                     self.error = str(exc) if isinstance(exc, (ModelError, ValueError)) else "保存记录失败，请检查磁盘权限后重试。"
                     self.busy = self.auto = False
                 return
@@ -132,12 +189,12 @@ class Session:
             with self.lock:
                 self.game = working
                 if not self.auto or self.game.state["winner"]:
-                    self.busy = self.auto = False
+                    self._stop()
                     return
             time.sleep(0.35)
             with self.lock:
                 if not self.auto:
-                    self.busy = False
+                    self._stop()
                     return
 
 
@@ -145,34 +202,32 @@ class Application:
     def __init__(self, store: ArchiveStore | None = None):
         self.store = store or ArchiveStore()
         self.sessions: dict[str, Session] = {}
+        self.resume_lock = threading.Lock()
         self.reviews = ReviewManager(self.store)
         self.experiments = ExperimentManager(self.store.directory / "experiments")
 
     def create(self, data: dict) -> Session:
-        session = Session(Game(make_agent(data.get("provider", "demo")), data.get("seed", 42), data.get("discussion_rounds", 2), data.get("strategy", "standard"), data.get("ruleset", "immersive")), self.store)
+        agent = make_agent(data.get("provider", "demo"), data.get("lineup"))
+        game = Game(agent, data.get("seed", 42), data.get("discussion_rounds", 2),
+                    data.get("strategy", "standard"), data.get("ruleset", "immersive"))
+        session = Session(game, self.store)
         self.sessions[session.game.state["id"]] = session
         return session
 
     def resume(self, game_id: str) -> Session:
-        if game_id in self.sessions:
-            if self.sessions[game_id].game.state["winner"]:
+        with self.resume_lock:
+            session = self.sessions.get(game_id)
+            if session and (session.busy or session.game.agent.mode != "arena"):
+                if session.game.state["winner"]:
+                    raise ValueError("已结束的对局只能回放。")
+                return session
+            path, archive = self.store.locate(game_id)
+            if archive["winner"]:
                 raise ValueError("已结束的对局只能回放。")
-            return self.sessions[game_id]
-        archive = self.store.load(game_id)
-        if archive["winner"]:
-            raise ValueError("已结束的对局只能回放。")
-        if "learning" in archive["snapshot"]:
-            raise ValueError("学习实验的对局请在学习实验室继续，以保留冻结的个人记忆。")
-        agent = make_agent(archive["provider"])
-        if agent.model != archive["model"]:
-            raise ValueError("当前配置模型与原对局不一致，请先恢复模型配置。")
-        if isinstance(agent, LLMAgent):
-            agent.provider.requests = archive["stats"]["requests"]
-            agent.provider.tokens = archive["stats"]["tokens"]
-            agent.provider.elapsed = archive["stats"]["seconds"]
-        session = Session(Game.restore(agent, archive["snapshot"]), self.store)
-        self.sessions[game_id] = session
-        return session
+            game = restore_game(archive)
+            session = Session(game, self.store, path)
+            self.sessions[game_id] = session
+            return session
 
 
 def handler_for(application: Application, base_path: str = "", allowed_origins=None):

@@ -572,3 +572,20 @@ button.vote-card { cursor: pointer; }
 }
 
 .ai-progress + .form-error { margin: -4px 0 14px; }
+
+/* The badge, vote arrow and suspicion line share the same seat color. */
+.model-badge {
+  display: inline-block; max-width: 100%; padding: 2px 5px; border-radius: 5px;
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  font: 650 11px/1.25 var(--font); overflow-wrap: anywhere;
+}
+.model-badge[data-target="1"] { color: var(--p1); }
+.model-badge[data-target="2"] { color: var(--p2); }
+.model-badge[data-target="3"] { color: var(--p3); }
+.model-badge[data-target="4"] { color: var(--p4); }
+.model-badge[data-target="5"] { color: var(--p5); }
+.model-badge[data-target="6"] { color: var(--p6); }
+.seat:has(.model-badge) { width: clamp(86px, 21cqw, 132px); grid-template-columns: minmax(0, 1fr); }
+.seat .model-badge { padding: 2px; font-size: clamp(9px, 2cqw, 12px); }
+.ballots > span { max-width: 100%; overflow-wrap: anywhere; }
+.situation-chart-head:has(.model-badge) { flex-wrap: wrap; }

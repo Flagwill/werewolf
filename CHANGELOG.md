@@ -2,6 +2,12 @@
 
 日期按北京时间记录。版本记录描述已实现的功能；真实服务的验证限制另见 [验证记录](docs/validation.md)。
 
+## 未发布 · 多模型同台竞技
+
+- 新增「电子斗蛐蛐」模式。六个座位按 [lineup.json](lineup.json) 独立绑定 Magpie 模型，统一请求 high 和 8192 输出上限。网页在牌桌、发言、投票与回放中标示模型。
+- CLI 与网页共享逐行动原子存档，保留失败记录、分席用量和显式换线历史。继续时跳过已提交的行动。
+- 新增 [离线导出脚本](scripts/arena_report.py)，生成完整实录与 Markdown、JSON 战报。首局结果与计量限制见[验证记录](docs/validation.md)。
+
 ## 2.3.2 · 子路径反代与 homelab 部署（2026-12-21）
 
 - 后端支持 `serve --base-path /werewolf`（或 `WEREWOLF_BASE_PATH`），只接受带前缀的页面、API 与静态资源；前端以模块 URL 推导基路径并使用相对静态资源、`appUrl()` 生成 API/导航/下载/回放链接，本地根路径模式保持兼容。

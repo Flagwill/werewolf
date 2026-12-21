@@ -1,6 +1,6 @@
-# 雾隐 · AI 狼人杀 v2.2
+# 雾隐 · AI 狼人杀
 
-六个信息隔离的 AI 玩家，一个确定性游戏主持程序。新增 MAX 深度推理、双轮追问回应、轮换发言、平票PK、私有记忆和终局复盘。支持真实 MiniMax 模型对局、离线演示、本地网页、逐步推进、自动/暂停、私有视角、投票与决策摘要、档案回放和 JSON 导出。
+六个信息隔离的 AI 玩家，一个确定性游戏主持程序。支持[六模型同台竞技](#电子斗蛐蛐)、单模型对局和离线演示。可在命令行或网页逐步推进、暂停续局，在网页切换视角、回放对局，也可在终局后按需启动 AI 复盘。
 
 [架构说明](docs/architecture.md) · [开发记录](docs/development-log.md) · [验证记录](docs/validation.md) · [版本记录](CHANGELOG.md) · [样例说明](examples/README.md) · [Homelab 部署](docs/deployment.md)
 
@@ -10,7 +10,7 @@
 
 ## 快速启动
 
-运行时仅依赖 Python 标准库。推荐使用独立 Conda 环境 **ai-werewolf**（Python 3.12）。首次克隆并启动：
+基础应用仅依赖 Python 标准库。推荐使用独立 Conda 环境 **ai-werewolf**（Python 3.12）。首次克隆并启动：
 
 ```bash
 git clone https://github.com/Flagwill/werewolf.git
@@ -30,7 +30,7 @@ python -m werewolf serve --port 8765
 
 ## 体验顺序
 
-1. 在大厅的「新建对局」选择驱动：**真实模型 · Myai**、**离线演示**（默认，无费用）或自定义 API；默认「沉浸模式」与两轮讨论，可设置种子和策略。大厅右侧列出最近对局，未结束的对局可一键继续。
+1. 在大厅的「新建对局」选择驱动：**真实模型 · Myai**、**离线演示**（默认，无费用）、**电子斗蛐蛐** 或自定义 API；默认「沉浸模式」与两轮讨论，可设置种子和策略。大厅右侧列出最近对局，未结束的对局可一键继续。
 2. 点击「下一步」逐个观察行动，或点击「自动对局」。暂停会等待正在生成的当前行动完成。
 3. 默认「公开」视角隐藏身份；点击牌桌座位或在侧栏选择玩家，切换到该玩家视角。「全知」可看到隐藏身份与私有行动，但 AI 玩家输入始终遵守信息隔离。
 4. 侧栏「投票」显示同时结算的投票，并在牌桌上画出所选一轮的票型箭头；「决策依据」显示当前视角有权查看的简短依据和玩家自报怀疑度（不是完整思考过程，也不是客观概率）。可按天筛选记录。对局室底部「局势脉搏」把当前视角可见的怀疑度画成时间折线，并标出预言家声称、追问、立场变化、票型与发言倾向不一致、出局和PK/复投等关键事件，点击可跳到对应事件；公开视角隐藏怀疑度，玩家视角仅显示本人，全知视角可选任一玩家。
@@ -72,6 +72,27 @@ python -m werewolf serve --port 8765
 ### 离线演示
 
 `demo` 是基于公开历史、身份和私有查验的确定性启发式 Agent。它可完成真实规则对局，用于无网演示和测试；**不是大模型输出，不应作为 AI 模型实验结论**。
+
+## 电子斗蛐蛐
+
+在大厅选择「电子斗蛐蛐」可加载 [lineup.json](lineup.json)，默认选中沉浸、双轮、激烈交锋。入座只读取本机 Magpie 配置，推进才产生请求。六个座位按编号显示模型简称和颜色，发言、票型箭头、投票明细和局势脉搏沿用同一配色。网页默认仍为离线演示。
+
+```bash
+# 新局会产生费用，已有多模型档案禁止覆盖。可用 --provider arena 指定默认阵容
+python -m werewolf play --lineup lineup.json --ruleset immersive --rounds 2 --strategy dramatic --seed 42 --output data/match.json
+# 只继续已有档案，从最后成功行动的下一步开始，原地保存
+python -m werewolf play --resume data/match.json
+# 只读离线导出，断点或终局均可，输出到 artifacts/
+python scripts/arena_report.py data/match.json
+```
+
+默认 5 号通过 Magpie 的 Google Gemini（ID `google`）调用 `gemini-helium`，使用其 OpenAI 兼容接口，不启动 Gemini CLI，不读取本机登录账号。旧档案保留原线路。若需更换当前失败座位的供应商，显式执行 `python -m werewolf play --resume data/match.json --change-provider 5=google`。此命令会直接续跑并产生费用。后续恢复只用 `--resume`。
+
+阵容按 1–6 号依次提供 seat、provider（优先匹配唯一 ID）、model、label。protocol 默认为 chat，2、4 号通过 anthropic 接口调用，实际使用的传输协议在每步 generation.protocol 中记录。统一请求 high，输出上限 8192。各网关是否实际采用相同推理强度无法从成功响应推断。身份仍由种子洗牌，模型看不到绑定和种子。原 Myai 单模型模式保留 MAX。
+
+Ctrl+C 或网页暂停等待当前行动完成。请求失败即停，检查原因后手动继续，不会自动重试、替换模型或发起复盘。断电等强制退出可能留下未确认请求，计为一次尝试，缺失的用量与耗时无法补算。CLI 档案放在 data/ 顶层即可从网页档案继续，历史回放游标不改变断点。
+
+离线输出为 `match-transcript.md`、`match-ppt.md`、`match-ppt.json`。全知文件包含角色、私有理由和秘密票，仅供本机主持人查看和课后选材，分享前注意剧透。投票准确率统计投向敌对阵营的有效票占比，含复投。高光由身份声明、立场与投票差异、PK 等规则筛选，不调用模型。
 
 ## 命令行
 
@@ -192,6 +213,8 @@ python -m unittest discover -s tests -v
 python -m compileall -q werewolf tests scripts
 node --check web/app.js
 node --check web/lab.js
+node --check web/common.js
+node --check web/theme.js
 ```
 
 浏览器测试需要可选开发依赖，本机已装在项目环境中：

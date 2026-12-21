@@ -8,6 +8,7 @@ import uuid
 from collections import Counter
 from datetime import datetime, timezone
 
+from .arena import ArenaAgent, arena_stats
 from .agents import Agent, PERSONALITIES, validate_decision
 
 
@@ -35,6 +36,10 @@ class Game:
             "players": [{"id": i + 1, "name": p[0], "style": p[1], "personality": p[2], "role": roles[i], "alive": True} for i, p in enumerate(PERSONALITIES)],
             "events": [], "audits": [], "checks": [], "winner": None,
         }
+        if isinstance(agent, ArenaAgent):
+            agent.bind_game(self.state["id"])
+        if agent.mode == "arena":
+            self.state.update(lineup=copy.deepcopy(agent.lineup), interruptions=[])
         if ruleset == "immersive":
             self.state.update(schema_version=2, ruleset=ruleset, generation=getattr(agent, "generation", lambda: None)())
         elif getattr(agent, "generation", lambda: None)() is not None:
@@ -47,6 +52,8 @@ class Game:
         game = cls.__new__(cls)
         game.agent = agent
         game.state = copy.deepcopy(snapshot)
+        if isinstance(agent, ArenaAgent):
+            agent.bind_game(game.state["id"])
         return game
 
     def player(self, player_id: int) -> dict:
@@ -103,6 +110,8 @@ class Game:
         private["own_decisions"] = [{k: copy.deepcopy(a[k]) for k in ("day", "action", "target", "reason", "suspicions")} for a in s["audits"] if a["actor"] == actor]
         history = [{k: copy.deepcopy(v) for k, v in e.items() if k != "audience"} for e in s["events"] if e["audience"] is None]
         result = {"self": own, "alive": self.alive(), "players": [{k: p[k] for k in ("id", "name", "style", "alive")} for p in s["players"]], "private": private, "history": history, "action": action, "legal_targets": self.legal_targets(actor, action), "day": s["day"], "round": s["round"], "runoff": s["runoff"], "seed": s["seed"], "strategy": s["strategy"]}
+        if "lineup" in s:
+            del result["seed"]  # Do not expose the role shuffle input.
         if self.immersive():
             own_audits = [a for a in s["audits"] if a["actor"] == actor]
             private["memory"] = next((a["memory"] for a in reversed(own_audits) if a.get("memory")), "")
@@ -112,6 +121,11 @@ class Game:
                 "public_stances": [{"actor": e["actor"], "day": e["day"], "claim": e.get("claim"), "stance": e.get("stance"), "speech": e["text"]} for e in speeches],
                 "guidance": "回应对你提出的问题，说明是否改票及原因；身份声明是玩家的说法，不是查验事实。",
             })
+            if "lineup" in s:
+                # Keep the verbatim speech once in history, reference it in the stance index.
+                for stance, event in zip(result["interaction"]["public_stances"], speeches):
+                    del stance["speech"]
+                    stance["event_id"] = event["id"]
         context = getattr(self.agent, "learning_context", lambda actor, role: None)(actor, own["role"])
         if context is not None:
             private["long_term_memory"] = copy.deepcopy(context)
@@ -128,6 +142,8 @@ class Game:
         audit = {"index": len(s["audits"]) + 1, "day": s["day"], "phase": s["phase"], "action": action, "actor": actor, **decision, "observation": observation}
         if self.immersive() or s.get("generation") is not None:
             audit["generation"] = copy.deepcopy(getattr(self.agent, "call_metadata", lambda: {})())
+        if "lineup" in s:
+            audit["event_id"] = len(s["events"]) + 1
         s["audits"].append(audit)
         s["queue"].pop(0)
         if action == "kill":
@@ -239,7 +255,22 @@ class Game:
         if not god and s["phase"] == "night" and not s["winner"]:
             result["next_actor"] = None
             result["next_action"] = "night"
-        result["stats"] = self.agent.stats()
+        if "lineup" in s:
+            result["lineup"] = copy.deepcopy(s["lineup"])
+            totals = arena_stats(s)
+            if not god:
+                # Night request counts by seat would reveal wolves and the seer.
+                del totals["seats"]
+            else:
+                last = s["interruptions"][-1] if s["interruptions"] else None
+                result["checkpoint"] = {
+                    "pause_reason": s.get("pause_reason"),
+                    "completed": len(s["audits"]), "actor": result["next_actor"], "action": result["next_action"],
+                    "error": last["error"] if last and last["index"] == len(s["audits"]) + 1 else None,
+                }
+            result["stats"] = totals
+        else:
+            result["stats"] = self.agent.stats()
         result["decisions"] = len(s["audits"])
         return result
 
