@@ -356,9 +356,14 @@ class ArenaTests(unittest.TestCase):
         self.assertEqual(self.read()["decisions"], 1)
         self.assertIsNone(self.read()["checkpoint"]["pause_reason"])
 
-    def test_legacy_samples_replay_without_lineup(self):
+    def test_samples_replay_with_original_lineup_or_without_for_legacy(self):
         for path in (ROOT / "examples").glob("*.json"):
             archive = json.loads(path.read_text())
             self.assertEqual(replay(archive).state, archive["snapshot"])
-            self.assertNotIn("lineup", replay(archive, 0).view())
+            start = replay(archive, 0).view()
+            if archive["provider"] == "arena":
+                self.assertEqual(start["lineup"], archive["snapshot"].get("initial_lineup", archive["lineup"]))
+                self.assertEqual(replay(archive).view("god")["stats"], archive["stats"])
+            else:
+                self.assertNotIn("lineup", start)
         self.assertFalse(self.calls)

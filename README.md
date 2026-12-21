@@ -75,6 +75,10 @@ python -m werewolf serve --port 8765
 
 ## 电子斗蛐蛐
 
+**CS0502 第 1 局真实对局** · [完整存档](examples/cs0502-arena-01.json) · [全过程实录](examples/arena/cs0502-arena-01-transcript.md) · [PPT 战报](examples/arena/cs0502-arena-01-ppt.md) · [战报 JSON](examples/arena/cs0502-arena-01-ppt.json) · [终局票型图](docs/images/cs0502-arena-01-votes.png)
+
+启动本地服务后，打开[第一局回放](http://127.0.0.1:8765/?archive=1317d5731a72)即可从开局逐步观看，无需模型凭据。存档和实录含全知视角的身份、私有观察和秘密投票。想保留悬念时，请先看公开视角回放。
+
 在大厅选择「电子斗蛐蛐」可加载 [lineup.json](lineup.json)，默认选中沉浸、双轮、激烈交锋。入座只读取本机 Magpie 配置，推进才产生请求。六个座位按编号显示模型简称和颜色，发言、票型箭头、投票明细和局势脉搏沿用同一配色。网页默认仍为离线演示。
 
 ```bash

@@ -72,9 +72,16 @@ def verify_badges(page, base, game_id):
         old = json.loads(file.read_text())
         page.goto(f'{base}/?archive={old["id"]}', wait_until="networkidle")
         expect(page.locator("#replay-progress")).to_have_text(f'0 / {old["decisions"]}')
-        expect(page.locator(".model-badge")).to_have_count(0)
+        if old["provider"] == "arena":
+            expect(page.locator(".seat .model-badge")).to_have_count(6)
+        else:
+            expect(page.locator(".model-badge")).to_have_count(0)
         page.locator("#replay-slider").evaluate('(e)=>{e.value=e.max;e.dispatchEvent(new Event("change",{bubbles:true}));}')
         expect(page.locator("#view-switch")).to_be_visible()
+        if old["provider"] == "arena":
+            expect(page.locator("#replay-progress")).to_have_text(f'{old["decisions"]} / {old["decisions"]}')
+            page.locator("[data-tab=votes]").click()
+            expect(page.locator(".ballots > span").first.locator(".model-badge")).to_have_count(2)
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
 
 
