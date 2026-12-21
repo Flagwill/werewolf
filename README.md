@@ -75,9 +75,11 @@ python -m werewolf serve --port 8765
 
 ## 电子斗蛐蛐
 
+**CS0502 第 2 局真实对局 · 真假预言家对决** · [完整存档](examples/cs0502-arena-02.json) · [全过程实录](examples/arena/cs0502-arena-02-transcript.md) · [PPT 战报](examples/arena/cs0502-arena-02-ppt.md) · [战报 JSON](examples/arena/cs0502-arena-02-ppt.json) · [终局票型图](docs/images/cs0502-arena-02-votes.png)
+
 **CS0502 第 1 局真实对局** · [完整存档](examples/cs0502-arena-01.json) · [全过程实录](examples/arena/cs0502-arena-01-transcript.md) · [PPT 战报](examples/arena/cs0502-arena-01-ppt.md) · [战报 JSON](examples/arena/cs0502-arena-01-ppt.json) · [终局票型图](docs/images/cs0502-arena-01-votes.png)
 
-启动本地服务后，打开[第一局回放](http://127.0.0.1:8765/?archive=1317d5731a72)即可从开局逐步观看，无需模型凭据。存档和实录含全知视角的身份、私有观察和秘密投票。想保留悬念时，请先看公开视角回放。
+启动本地服务后，可打开[第二局回放](http://127.0.0.1:8765/?archive=fcb2e9f7537a)或[第一局回放](http://127.0.0.1:8765/?archive=1317d5731a72)，从开局逐步观看，无需模型凭据。存档和实录含全知视角的身份、私有观察和秘密投票。想保留悬念时，请先看公开视角回放。
 
 在大厅选择「电子斗蛐蛐」可加载 [lineup.json](lineup.json)，默认选中沉浸、双轮、激烈交锋。入座只读取本机 Magpie 配置，推进才产生请求。六个座位按编号显示模型简称和颜色，发言、票型箭头、投票明细和局势脉搏沿用同一配色。网页默认仍为离线演示。
 
@@ -236,6 +238,7 @@ python scripts/browser_smoke.py
 
 ## 内置证据
 
+- `examples/cs0502-arena-02.json`：六席真实对局，沉浸、双轮、dramatic、high / 8192，种子 3571737909。18 个行动、27 个事件；3 号狼人悍跳预言家给 5 号发金水，4 号真预言家对跳后被 4–1 放逐，狼人胜。共 23 次请求、已报告 88,902 tokens、累计 440.00 秒，其中 5 次失败缺少用量；未发起赛后 AI 复盘。
 - `examples/reviews/255b768f0468.json`：对应MAX种子42对局的真实赛后复盘固定失败证据，六份玩家反思已完成并通过引用校验；教练三次超时、6/7待续跑。共9次请求（6次成功、3次超时），服务已返回的token用量为142,383；超时请求没有返回token用量。该状态与界面、导出一致。后续授权续跑成功的7/7结果保存在本机 `data/reviews/255b768f0468.json`（10次请求、164,409 tokens），不覆盖此固定样例。
 
 - `examples/minimax-max-immersive-seed42.json`：v2 沉浸模式、双轮讨论、MAX 思考；29 次真实调用，167,027 tokens，模型总耗时约 470 秒，第二天好人获胜。首日查杀5号，夜间预言家遇袭，村民次日用票型识破2号；每步参数和用量见档案 `snapshot.audits[].generation`。

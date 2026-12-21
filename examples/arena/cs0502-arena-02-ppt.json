@@ -1,0 +1,271 @@
+{
+  "id": "fcb2e9f7537a",
+  "seed": 3571737909,
+  "winner": "wolf",
+  "generation": {
+    "reasoning_effort": "high",
+    "max_tokens": 8192
+  },
+  "day": 1,
+  "phase": "finished",
+  "strategy": "dramatic",
+  "discussion_rounds": 2,
+  "checkpoint": {
+    "pause_reason": null,
+    "completed": 18,
+    "actor": null,
+    "action": "finished",
+    "error": null
+  },
+  "players": [
+    {
+      "seat": 1,
+      "provider": "micu",
+      "model": "gpt-6.3-astra",
+      "label": "GPT-6.3",
+      "role": "村民",
+      "status": "第1夜遇袭",
+      "result": "负",
+      "hits": 0,
+      "votes": 0,
+      "accuracy": null,
+      "requests": 0,
+      "seconds": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "incomplete_usage": 0,
+      "unconfirmed": 0,
+      "served_models": []
+    },
+    {
+      "seat": 2,
+      "provider": "micu-4",
+      "model": "grok-4.7",
+      "label": "Grok-4.7",
+      "protocol": "anthropic",
+      "role": "村民",
+      "status": "存活",
+      "result": "负",
+      "hits": 0,
+      "votes": 1,
+      "accuracy": 0.0,
+      "requests": 7,
+      "seconds": 148.14,
+      "prompt_tokens": 8377,
+      "completion_tokens": 14720,
+      "total_tokens": 23097,
+      "incomplete_usage": 4,
+      "unconfirmed": 0,
+      "served_models": [
+        "grok-4.7"
+      ]
+    },
+    {
+      "seat": 3,
+      "provider": "micu-doubao",
+      "model": "doubao-seed-2-1-turbo-260628",
+      "label": "Doubao-2.1",
+      "role": "狼人",
+      "status": "存活",
+      "result": "胜",
+      "hits": 1,
+      "votes": 1,
+      "accuracy": 1.0,
+      "requests": 5,
+      "seconds": 183.3,
+      "prompt_tokens": 9383,
+      "completion_tokens": 9605,
+      "total_tokens": 18988,
+      "incomplete_usage": 1,
+      "unconfirmed": 0,
+      "served_models": [
+        "doubao-seed-2-1-turbo-260628"
+      ]
+    },
+    {
+      "seat": 4,
+      "provider": "micu-claude",
+      "model": "claude-opus-5-5",
+      "label": "Claude-5.5",
+      "protocol": "anthropic",
+      "role": "预言家",
+      "status": "第1天放逐",
+      "result": "负",
+      "hits": 1,
+      "votes": 1,
+      "accuracy": 1.0,
+      "requests": 4,
+      "seconds": 31.63,
+      "prompt_tokens": 13928,
+      "completion_tokens": 2699,
+      "total_tokens": 16627,
+      "incomplete_usage": 0,
+      "unconfirmed": 0,
+      "served_models": [
+        "claude-opus-5-5"
+      ]
+    },
+    {
+      "seat": 5,
+      "provider": "google",
+      "model": "gemini-helium",
+      "label": "Gemini-Helium",
+      "role": "狼人",
+      "status": "存活",
+      "result": "胜",
+      "hits": 1,
+      "votes": 1,
+      "accuracy": 1.0,
+      "requests": 4,
+      "seconds": 47.87,
+      "prompt_tokens": 9837,
+      "completion_tokens": 974,
+      "total_tokens": 18158,
+      "incomplete_usage": 0,
+      "unconfirmed": 0,
+      "served_models": [
+        "gemini-helium"
+      ]
+    },
+    {
+      "seat": 6,
+      "provider": "opencode-go",
+      "model": "deepseek-v4.1-flash",
+      "label": "DeepSeek-V4.1",
+      "role": "村民",
+      "status": "存活",
+      "result": "负",
+      "hits": 0,
+      "votes": 1,
+      "accuracy": 0.0,
+      "requests": 3,
+      "seconds": 29.06,
+      "prompt_tokens": 7842,
+      "completion_tokens": 4190,
+      "total_tokens": 12032,
+      "incomplete_usage": 0,
+      "unconfirmed": 0,
+      "served_models": [
+        "deepseek-v4.1-flash"
+      ]
+    }
+  ],
+  "highlights": [
+    {
+      "event_id": 10,
+      "day": 1,
+      "seat": 3,
+      "title": "狼人自称预言家 · 倾向 2 号，最终投 4 号（#21）",
+      "speech": "我是预言家，昨晚首验的5号江野，金水牌。刚听2号说让预言家先留一轮别跳？这什么离谱发言？预言家第一轮不跳等着被狼按在地上冲？首刀1号是逻辑派，明显是狼怕被盘才下的刀。6号开局提的问题还算在好人视角，2号你劝预言家藏的发言狼面拉满，本轮我优先归2号，4号待会好好表水。",
+      "os": "跳预言家给队友5号做金水身份，借2号发言点打抗推，抢好人轮次"
+    },
+    {
+      "event_id": 11,
+      "day": 1,
+      "seat": 4,
+      "title": "公开跳预言家",
+      "speech": "3号点名让我表水，那我直接亮牌：我是真预言家，昨晚查的是2号沈雾，金水。3号说首验5号金水，这是假的，他在狼对跳。2号说预言家先留一轮，正好合我谨慎的思路，不是狼面。5号你先别急着认3号，说说你自己凭什么接这张金水。本轮我投3号。",
+      "os": "3号对跳预言家，我报真查验2号金水，直接反打3号。"
+    },
+    {
+      "event_id": 12,
+      "day": 1,
+      "seat": 5,
+      "title": "狼人的公开立场",
+      "speech": "4号，我是村民，当然接得住这张金水！倒是你急着捞2号太刻意：2号刚说‘先留一轮’，你就接‘正好合我谨慎的思路’顺手保他，分明是急跳互保！我站3号暂投4号，也劝3号统票出4。6号，你站哪边，给个准话。",
+      "os": "4号对跳3号并质疑我，我以村民身份接金水，反打2与4互保，呼吁统票4号并施压6号站边。"
+    }
+  ],
+  "totals": {
+    "requests": 23,
+    "seconds": 440.0,
+    "prompt_tokens": 49367,
+    "completion_tokens": 32188,
+    "total_tokens": 88902,
+    "incomplete_usage": 5,
+    "unconfirmed": 0,
+    "tokens": 88902
+  },
+  "note": "投票准确率按投向敌对阵营的票数 / 有效票数计算，含复投。狼人投好人、好人投狼人均计中。无票用 — 标记。耗时为请求累计秒数。用量仅累计已报告值，* 表示有请求缺少用量。OS 为玩家自报决策摘要，不代表完整内部推理。",
+  "initial_lineup": [
+    {
+      "seat": 1,
+      "provider": "micu",
+      "model": "gpt-6.3-astra",
+      "label": "GPT-6.3"
+    },
+    {
+      "seat": 2,
+      "provider": "micu-4",
+      "model": "grok-4.7",
+      "label": "Grok-4.7",
+      "protocol": "anthropic"
+    },
+    {
+      "seat": 3,
+      "provider": "micu-doubao",
+      "model": "doubao-seed-2-1-turbo-260628",
+      "label": "Doubao-2.1"
+    },
+    {
+      "seat": 4,
+      "provider": "micu-claude",
+      "model": "claude-opus-5-5",
+      "label": "Claude-5.5",
+      "protocol": "anthropic"
+    },
+    {
+      "seat": 5,
+      "provider": "google",
+      "model": "gemini-helium",
+      "label": "Gemini-Helium"
+    },
+    {
+      "seat": 6,
+      "provider": "opencode-go",
+      "model": "deepseek-v4.1-flash",
+      "label": "DeepSeek-V4.1"
+    }
+  ],
+  "provider_changes": [],
+  "usage_differences": [
+    {
+      "seat": 5,
+      "calls": 4,
+      "difference": 7347
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": 5,
+      "day": 1,
+      "actor": 4,
+      "text": "查验2号：好人。"
+    },
+    {
+      "event_id": 6,
+      "day": 1,
+      "actor": null,
+      "text": "天亮了，1号昨夜出局。身份暂不公开。"
+    },
+    {
+      "event_id": 25,
+      "day": 1,
+      "actor": null,
+      "text": "投票公开：2号 → 4号；3号 → 4号；4号 → 3号；5号 → 4号；6号 → 4号"
+    },
+    {
+      "event_id": 26,
+      "day": 1,
+      "actor": null,
+      "text": "4号被投票放逐，身份暂不公开。"
+    },
+    {
+      "event_id": 27,
+      "day": 1,
+      "actor": null,
+      "text": "狼人阵营获胜：存活狼人不少于好人。"
+    }
+  ]
+}

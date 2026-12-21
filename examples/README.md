@@ -4,6 +4,7 @@
 
 | 文件 | 来源 | 已完成状态 |
 |---|---|---|
+| [cs0502-arena-02.json](cs0502-arena-02.json) | 六模型真实对局，high、双轮沉浸 | 18 次决策、27 个事件，真假预言家对跳后狼人胜。[实录](arena/cs0502-arena-02-transcript.md) · [战报](arena/cs0502-arena-02-ppt.md) · [战报数据](arena/cs0502-arena-02-ppt.json) · [终局票型图](../docs/images/cs0502-arena-02-votes.png) |
 | [cs0502-arena-01.json](cs0502-arena-01.json) | 六模型真实对局，high、双轮沉浸 | 18 次决策、27 个事件，狼人胜。[实录](arena/cs0502-arena-01-transcript.md) · [战报](arena/cs0502-arena-01-ppt.md) · [战报数据](arena/cs0502-arena-01-ppt.json) · [终局截图](../docs/images/cs0502-arena-01-votes.png) |
 | `demo-seed42.json` | v1离线启发式基线，非模型 | 21次决策，好人胜 |
 | `minimax-seed7.json` | v1真实MiniMax，low | 18次调用，狼人胜 |
