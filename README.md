@@ -106,7 +106,7 @@ python -m werewolf review --archive examples/demo-seed42.json --provider demo --
 # 真实模型：将 --provider 改为 myai，并选择要分析的完整对局档案
 ```
 
-新增复盘功能通过自动化测试与浏览器验收。经用户授权，真实Myai MAX已完成六名玩家自省；独立教练在300/300/600秒下连续三次调用超时，真实整套验收目前为6/7。随后已将默认教练超时放宽到1800秒并压缩教练输入，但本轮没有再次调用真实模型，6/7 断点原样保留；可在网页点击「继续未完成的复盘」仅重试教练，不能将离线教练演示当作真实模型输出。
+新增复盘功能通过自动化测试与浏览器验收。经用户授权，真实Myai MAX已完成六名玩家自省；独立教练在300/300/600秒下连续三次调用超时，留下6/7断点。随后将默认教练超时放宽到1800秒并压缩教练输入；2026-12-21 再次授权后从该断点仅续跑教练，135.13秒完成，真实复盘达到7/7（累计10次请求、164,409 tokens，参数保持MAX/32768）。新结果保存在本机 `data/reviews/255b768f0468.json`；固定样例 `examples/reviews/255b768f0468.json` 的6/7失败状态保留作历史证据，离线教练演示不能当作真实模型输出。
 
 ## 固定六个智能体：跨局学习
 
@@ -201,11 +201,11 @@ python scripts/browser_smoke.py
 
 脚本默认使用 `/opt/google/chrome/chrome`；可设 `WEREWOLF_BROWSER` 指向已有 Chromium。没有浏览器时可运行 `python -m playwright install chromium` 使用 Playwright 浏览器。浏览器测试只调用离线基线，不消耗真实模型额度，并写入 `artifacts/` 截图。
 
-![六名玩家真实 MAX 复盘，教练超时状态如实保留](docs/images/player-review.png)
+![六名玩家真实 MAX 复盘（历史6/7超时状态如实保留）](docs/images/player-review.png)
 
 ## 内置证据
 
-- `examples/reviews/255b768f0468.json`：对应MAX种子42对局的真实赛后复盘，六份玩家反思已完成并通过引用校验；教练三次超时、待重试。共9次请求（6次成功、3次超时），服务已返回的token用量为142,383；超时请求没有返回token用量。该状态与界面、导出一致。
+- `examples/reviews/255b768f0468.json`：对应MAX种子42对局的真实赛后复盘固定失败证据，六份玩家反思已完成并通过引用校验；教练三次超时、6/7待续跑。共9次请求（6次成功、3次超时），服务已返回的token用量为142,383；超时请求没有返回token用量。该状态与界面、导出一致。后续授权续跑成功的7/7结果保存在本机 `data/reviews/255b768f0468.json`（10次请求、164,409 tokens），不覆盖此固定样例。
 
 - `examples/minimax-max-immersive-seed42.json`：v2 沉浸模式、双轮讨论、MAX 思考；29 次真实调用，167,027 tokens，模型总耗时约 470 秒，第二天好人获胜。首日查杀5号，夜间预言家遇袭，村民次日用票型识破2号；每步参数和用量见档案 `snapshot.audits[].generation`。
 - `examples/minimax-seed7.json`：**v1 旧版 low 强度样本**，保留作兼容回放；真实 Myai / MiniMax M3.1 Flash，种子 7，激烈交锋策略；18 次 API 调用、29,996 tokens；首日平票复投后预言家出局，狼人胜。真实生成记录，非预写台词。

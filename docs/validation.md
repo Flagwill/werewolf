@@ -22,9 +22,11 @@ python scripts/browser_smoke.py
 | 浏览器 | 创建、逐步/自动/暂停、视角切换、投票、导出、回放、刷新恢复、档案续局及390px布局通过 |
 | 复盘界面 | 离线七阶段、缓存重载、引用跳转、导出与手机布局通过；真实六份结果、错误状态与缓存展示亦通过 |
 | 真实对局 | Myai / MiniMax M3.1 Flash MAX：29次调用、167027 tokens、两天后好人胜 |
-| 真实复盘 | 六份 MAX 玩家反思成功；教练三次超时，因此当前为6/7，未通过真实全流程验收 |
+| 真实复盘 | 六份 MAX 玩家反思成功；教练三次超时后保留6/7断点；2026-12-21 授权续跑教练完成7/7 |
 
 真实复盘累计9次请求：6次成功、3次超时；已返回用量142383 tokens，超时请求未返回用量。六份结果的事件引用均在对应玩家可见范围，返回参数均记录 `reasoning_effort=max`。
+
+2026-12-21 用户授权后，从内置 6/7 断点仅续跑独立教练：单次请求 135.13 秒返回，`finish_reason=stop`，教练阶段 22,026 tokens（prompt 8,139；completion 13,887，其中 reasoning 12,752），参数保持 `reasoning_effort=max`、`max_tokens=32768`、`timeout_seconds=1800`。任务状态 `completed`、`completed_steps=7/7`，累计 10 次请求、164,409 tokens、1,433.97 秒。六份玩家与教练内容均通过引用校验；教练引用 11 个事件编号（#12/#14/#16/#25/#28/#29/#30/#34/#37/#38/#43）均在 45 个事件内。新结果保存于本机 `data/reviews/255b768f0468.json`；固定样例 `examples/reviews/255b768f0468.json` 的 6/7 失败断点保持原样。离线 Chromium 只读检查确认界面显示 7/7、六份反思、一份教练与 11 个可跳转事件引用。
 
 离线模式用于验证流程与界面，不代表大模型输出；单局胜负不能证明模型普遍能力。引用编号校验也不能证明模型解释的因果关系正确。
 
@@ -79,5 +81,5 @@ python scripts/browser_smoke.py
 - `python -m compileall -q werewolf tests scripts`、`node --check web/app.js`、`node --check web/lab.js`、`node --check web/common.js`、`node --check web/theme.js`：通过。
 - `python scripts/browser_smoke.py`：通过。新增断言覆盖局势面板：公开视角显示锁定提示且不渲染折线/玩家选择器，玩家3视角只显示本人数据，全知视角可选6名玩家，点击关键事件跳到「发言与事件」并高亮；桌面与390px截图无横向溢出，无浏览器错误，无外部模型请求。
 - `python scripts/analyze_learning.py`：本机真实目录 `data/experiments/myai-max-learning-20261106/` 完整存在（18局、24份自省）。实际运行 `mode=full_experiment`、`games=18`；好人Brier 0.2144→0.2741，好人投狼率77.8%→66.7%；决策→事件映射完整、自省引用24/24、评测记忆冻结、记忆作用域和 `summary.json` 交叉复核均通过。脚本只读、零模型调用，输出到被忽略的 `artifacts/learning-analysis.{json,md}`。
-- 真实教练7/7复跑**未执行**：本轮没有获得外部模型调用授权，`examples/reviews/255b768f0468.json` 仍如实保留6/7断点。默认教练超时1800秒与教练包压缩仅通过离线/模拟测试验证；真实服务是否能在1800秒内完成、以及压缩后输入是否仍足够，需要用户授权后实机确认。
+- 真实教练7/7复跑（2026-12-21 用户授权）：从内置6/7断点仅续跑独立教练，135.13秒完成，状态completed、completed_steps=7/7；教练参数保持MAX/32768/1800秒，引用校验通过。新结果写入本机 `data/reviews/255b768f0468.json`；`examples/reviews/255b768f0468.json` 的旧6/7失败证据保持原样。离线只读浏览器检查确认完成态界面显示7/7、六份反思、教练与11个可跳转事件引用。
 - 边界：局势折线是玩家自报怀疑度，不是校准概率；关键事件标记只做可见性过滤和事件定位，不推断隐藏身份。失败归因切片是描述性证据，不能证明记忆导致胜负变化。浏览器仅在Chromium验证。
