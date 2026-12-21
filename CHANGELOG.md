@@ -2,6 +2,12 @@
 
 日期按北京时间记录。版本记录描述已实现的功能；真实服务的验证限制另见 [验证记录](docs/validation.md)。
 
+## 2.3.2 · 子路径反代与 homelab 部署（2026-12-21）
+
+- 后端支持 `serve --base-path /werewolf`（或 `WEREWOLF_BASE_PATH`），只接受带前缀的页面、API 与静态资源；前端以模块 URL 推导基路径并使用相对静态资源、`appUrl()` 生成 API/导航/下载/回放链接，本地根路径模式保持兼容。
+- POST 跨站校验增加 `Origin` 检查：支持 `--allowed-origin` / `WEREWOLF_ALLOWED_ORIGINS` 或可信本地反代传入的 `X-Forwarded-Host` / `X-Forwarded-Proto` / `Host`，继续拒绝 `cross-site` / `same-site` 与不匹配 Origin。
+- 新增子路径与反代同源/跨站测试；浏览器冒烟脚本增加 `/werewolf` 子路径流程。部署到 homelab `ali`：Caddy 子路径反代 + HTTP Basic Auth、systemd 常驻 `werewolf.service`（仅监听回环端口），详见 [docs/deployment.md](docs/deployment.md)。
+
 ## 2.3.1 · 复盘超时修复、局势脉搏与失败归因（2026-12-21）
 
 - 复盘默认超时改为玩家600秒、独立教练1800秒，可用 `WEREWOLF_REVIEW_PLAYER_TIMEOUT` / `WEREWOLF_COACH_TIMEOUT` 调整；仅放宽传输等待，`reasoning_effort=max` 与 `max_tokens=32768` 保持不变。
