@@ -62,3 +62,22 @@ python scripts/browser_smoke.py
 提交范围为源码、测试、说明、选定截图与 [精简实验摘要](../examples/learning/README.md)。本机原始对局、日志、缓存和交付ZIP保持忽略；原有固定样例和失败证据保留。提交前核对摘要与本机完整证据一致，并检查暂存文件、凭据、Markdown链接和远端状态。实际提交与推送以Git记录及远端核验为准。
 
 本轮复验：53项测试通过（13.968秒），规定的编译、两份JS语法、浏览器流程与Git diff检查通过；18局/430行动/24自省的离线核验通过。29个提交候选文件未发现已配置供应商密钥、GitHub令牌或私钥，Markdown本地链接有效，固定摘要与原始文件逐字节一致。此次整理未新增真实模型请求；已核对远端为 `Flagwill/werewolf` 的私有 `main` 分支。
+
+
+## v2.3 前端重写复验（2026-11-09）
+
+- `python -m unittest discover -s tests`：54项通过（含静态资源白名单与路径穿越 404 用例）。
+- `compileall`、`node --check web/{app,common,lab,theme}.js`：通过。
+- `scripts/browser_smoke.py`（Chromium，离线）：大厅与最近对局、规则对话框、经典/沉浸整局、公开/全知/玩家视角、票型箭头、导出过滤、回放与键盘、刷新恢复、档案续局、离线 AI 复盘与证据跳转、主题持久化、18局离线实验、390px 无横向溢出；无浏览器报错、无外部模型请求。
+- 用真实 MAX 存档与真实学习实验做了只读视觉检查（暗色，1440px 与 390px）。
+- 边界：只在 Chromium 验证，未测 Firefox/Safari；未在真实模型实时对局中跑新界面。
+
+## v2.3.1 复盘超时修复、局势脉搏与失败归因（2026-12-21）
+
+- 环境：`/home/flagw/.conda/envs/ai-werewolf/bin/python` 3.12.16；Chromium `/opt/google/chrome/chrome`。
+- `python -m unittest discover -s tests -v`：64项通过（14.075秒）。新增覆盖教练包压缩后事件编号完整、`ReviewPolicy` 默认值/环境变量/非法值、玩家与教练超时及元数据、旧6/7断点仅续跑教练、真实 `examples/reviews/255b768f0468.json` 无模型调用加载、传输超时保留MAX参数，以及离线失败归因脚本的精确统计/只读/退化路径。
+- `python -m compileall -q werewolf tests scripts`、`node --check web/app.js`、`node --check web/lab.js`、`node --check web/common.js`、`node --check web/theme.js`：通过。
+- `python scripts/browser_smoke.py`：通过。新增断言覆盖局势面板：公开视角显示锁定提示且不渲染折线/玩家选择器，玩家3视角只显示本人数据，全知视角可选6名玩家，点击关键事件跳到「发言与事件」并高亮；桌面与390px截图无横向溢出，无浏览器错误，无外部模型请求。
+- `python scripts/analyze_learning.py`：本机真实目录 `data/experiments/myai-max-learning-20261106/` 完整存在（18局、24份自省）。实际运行 `mode=full_experiment`、`games=18`；好人Brier 0.2144→0.2741，好人投狼率77.8%→66.7%；决策→事件映射完整、自省引用24/24、评测记忆冻结、记忆作用域和 `summary.json` 交叉复核均通过。脚本只读、零模型调用，输出到被忽略的 `artifacts/learning-analysis.{json,md}`。
+- 真实教练7/7复跑**未执行**：本轮没有获得外部模型调用授权，`examples/reviews/255b768f0468.json` 仍如实保留6/7断点。默认教练超时1800秒与教练包压缩仅通过离线/模拟测试验证；真实服务是否能在1800秒内完成、以及压缩后输入是否仍足够，需要用户授权后实机确认。
+- 边界：局势折线是玩家自报怀疑度，不是校准概率；关键事件标记只做可见性过滤和事件定位，不推断隐藏身份。失败归因切片是描述性证据，不能证明记忆导致胜负变化。浏览器仅在Chromium验证。

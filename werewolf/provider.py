@@ -71,14 +71,16 @@ class ChatProvider:
         self.elapsed = 0.0
         self.last_call = None
 
-    def complete(self, system: str, observation: dict) -> dict:
+    def complete(self, system: str, observation: dict, *, timeout: float | None = None) -> dict:
+        options = self.config.generation()
+        effective_timeout = self.config.timeout if timeout is None else timeout
         body = {
             "model": self.config.model,
             "messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": json.dumps(observation, ensure_ascii=False)},
             ],
-            **self.config.generation(),
+            **options,
             "stream": False,
         }
         request = urllib.request.Request(
@@ -89,9 +91,9 @@ class ChatProvider:
         )
         start = time.monotonic()
         self.requests += 1
-        self.last_call = {"parameters": self.config.generation(), "requested_model": self.config.model}
+        self.last_call = {"parameters": options, "requested_model": self.config.model, "timeout_seconds": effective_timeout}
         try:
-            with urllib.request.urlopen(request, timeout=self.config.timeout) as response:
+            with urllib.request.urlopen(request, timeout=effective_timeout) as response:
                 data = json.load(response)
             self.tokens += int(data.get("usage", {}).get("total_tokens", 0))
             self.last_call.update(served_model=data.get("model"), usage=data.get("usage", {}), finish_reason=data["choices"][0].get("finish_reason"))
@@ -104,8 +106,14 @@ class ChatProvider:
         except urllib.error.HTTPError as exc:
             # Do not log upstream bodies: they may contain gateway/account details.
             raise ModelError(f"模型服务返回 HTTP {exc.code}，请检查配额/配置后重试。") from None
-        except (urllib.error.URLError, TimeoutError, OSError):
-            raise ModelError("模型服务连接失败或超时，请检查网络后重试。") from None
+        except urllib.error.URLError as exc:
+            if isinstance(exc.reason, TimeoutError):
+                raise ModelError(f"模型服务在 {effective_timeout:g} 秒内未返回（超时），状态未推进，可重试。") from None
+            raise ModelError("模型服务连接失败，请检查网络后重试。") from None
+        except TimeoutError:
+            raise ModelError(f"模型服务在 {effective_timeout:g} 秒内未返回（超时），状态未推进，可重试。") from None
+        except OSError:
+            raise ModelError("模型服务连接失败，请检查网络后重试。") from None
         except (KeyError, IndexError, ValueError, TypeError):
             raise ModelError("模型服务返回格式异常，请重试当前行动。") from None
         finally:

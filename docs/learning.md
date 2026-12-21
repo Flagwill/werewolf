@@ -21,6 +21,24 @@
 
 训练按局顺序执行。冻结评测默认最多并行两局（`--eval-workers 1`可改为顺序）；每局有独立模型传输对象、冻结上下文和存档，没有共享对话。任一失败后停止下一批，已完成同批对局仍保存；不静默重试或更换模型。同一实验的CLI/Web运行由文件锁互斥。
 
+## 失败归因离线分析
+
+`scripts/analyze_learning.py` 只读已保存实验，零模型调用，用于回答“Brier 为什么变差、记忆是否在场、哪些局面可复核”。默认优先读取本机完整实验 `data/experiments/myai-max-learning-20261106/`；目录缺失时退化到 `examples/learning/summary.json` 和离线演示实验，并在报告中明确数据源与限制。
+
+```bash
+# 默认：优先完整真实实验，缺失则退化
+python scripts/analyze_learning.py
+
+# 指定实验 / 仅用固定摘要
+python scripts/analyze_learning.py --experiment data/experiments/myai-max-learning-20261106
+python scripts/analyze_learning.py --summary examples/learning/summary.json \
+  --fallback-offline data/experiments/offline-learning-check
+```
+
+输出 `artifacts/learning-analysis.json` 与 `.md`（本机忽略），包含：好人 Brier 分解（误怀疑好人/低估狼人/方向错误/高置信错误/极端分数/分桶）、方法/玩家/前后配对、记忆注入与实际命中、24条规则与旧座位号风险、成功欺骗/票型识破/推理失误切片，以及决策→事件映射、自省引用、评测冻结、记忆作用域和 `summary.json` 交叉核验。切片只用于展示机制，不代表总体比例，也不能证明记忆导致错误。
+
+真实18局实际运行结果：好人Brier 0.2144→0.2741（Δ+0.0598），好人投狼率77.8%→66.7%；误差主要来自低估狼人（误差和48.260→60.526），而非误怀疑好人（13.476→16.503）。评测阶段141次审计中注入规则87次、经历96次；24条规则有14条仍引用旧局座位号，需人工判断泛化风险。可复核切片例如 `1c60a9414432`：1号狼人自称预言家（事件#8），随后放逐真预言家6号（事件#25）。这些是描述性归因，不是算法有效性的因果结论。
+
 ## 设计依据
 
 借鉴 [Reflexion 论文](https://arxiv.org/abs/2303.11366) 的语言反馈与情景记忆思路，独立实现于现有标准库 Agent/复盘接口，不引入权重训练、向量库或额外框架。

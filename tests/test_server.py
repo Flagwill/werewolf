@@ -94,11 +94,17 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(caught.exception.code,403)
 
     def test_static_assets(self):
-        for path in ('/', '/app.js', '/style.css', '/favicon.svg'):
+        for path in ('/', '/lab', '/app.js', '/common.js', '/theme.js', '/style.css', '/lab.js', '/lab.css', '/favicon.svg'):
             with self.subTest(path=path), urllib.request.urlopen(self.url+path) as response:
                 self.assertEqual(response.status,200)
                 self.assertTrue(response.read())
                 self.assertIn("frame-ancestors 'none'", response.headers["Content-Security-Policy"])
+
+    def test_static_allow_list_rejects_other_paths(self):
+        for path in ('/../werewolf/server.py', '/%2e%2e/README.md', '/index.html', '/data/x.json'):
+            with self.subTest(path=path), self.assertRaises(urllib.error.HTTPError) as caught:
+                urllib.request.urlopen(self.url + path)
+            self.assertEqual(caught.exception.code, 404)
 
     def test_pause_between_actions_does_not_start_another(self):
         gap_entered = threading.Event()

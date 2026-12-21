@@ -1,15 +1,115 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>学习实验室 · 雾隐</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/lab.css"><script defer src="/lab.js"></script></head>
-<body><header class="topbar"><a class="brand" href="/"><span class="brand-icon">◒</span><strong>雾隐<span>WEREWOLF LAB</span></strong></a><a class="button ghost" href="/">返回对局室 ↗</a></header>
-<main><section class="intro"><div><div class="eyebrow">PERSISTENT AGENTS / VERBAL LEARNING</div><h1>身份会变，<em>经验会留下。</em></h1><p>六名固定玩家 · 三种学习方式 · 冻结记忆的前后评测</p></div><button id="refresh" class="button ghost">刷新实验</button></section>
-<section class="panel lab-setup"><div><h2>新建学习实验</h2><p>先评测 → 训练并积累个人记忆 → 冻结记忆，再次评测。真实模型全程 MAX，包含多次收费调用。</p></div><form id="experiment-form"><label>玩家驱动<select id="lab-provider"><option value="demo">离线流程验证 · 非模型学习</option><option value="myai">Myai · MiniMax MAX</option><option value="openai">自定义 API</option></select></label><label>训练局数<input id="train-count" type="number" min="1" max="60" value="6" required></label><label>前后各评测<input id="eval-count" type="number" min="1" max="60" value="6" required></label><label>实验种子<input id="lab-seed" type="number" min="0" max="4294967295" value="20261106" required></label><button class="button primary" id="create-experiment" type="submit">开始实验 →</button></form></section>
-<div id="lab-error" class="error-banner" role="alert" hidden></div>
-<section class="lab-selector"><label for="experiments">已有实验</label><select id="experiments"><option value="">暂无实验</option></select><button id="resume-experiment" class="button ghost compact" disabled>继续未完成阶段</button><button id="pause-experiment" class="button ghost compact" disabled>暂停</button><button id="download-summary" class="button ghost compact" disabled>↓ 下载结果</button></section>
-<section id="experiment-detail" hidden><div class="session-strip"><div class="strip-title"><span class="live-dot"></span><strong id="lab-status"></strong><span id="lab-source"></span></div><span id="lab-usage"></span></div>
-<div id="lab-progress" class="lab-progress"></div><p id="lab-active" class="lab-caption" role="status"></p>
-<section class="panel"><div class="panel-heading"><div><span class="section-number">01</span><h2>六名玩家 · 训练前后</h2></div><span class="small-tag">评测期间不学习</span></div><div class="table-scroll"><table><thead><tr><th>玩家 / 学习方法</th><th>记忆 / 规则</th><th>前 → 后阵营胜率</th><th>前 → 后好人投狼率</th><th>前 → 后 Brier ↓</th></tr></thead><tbody id="player-results"></tbody></table></div><p class="lab-caption inset">胜率按该玩家当局阵营判定；投狼率仅统计好人有效选票。Brier 越低越好，仅衡量已输出的怀疑度；样本数不同会影响比较。</p></section>
-<section class="panel lab-section"><div class="panel-heading"><div><span class="section-number">02</span><h2>方法对比 · 两名玩家一组</h2></div></div><div id="method-results" class="method-results"></div></section>
-<section class="panel lab-section"><div class="panel-heading"><div><span class="section-number">03</span><h2>个人记忆柜</h2></div><span class="small-tag">实验观察 · 不向其他 AI 公开</span></div><div id="memories" class="memory-grid"></div></section>
-<section class="panel lab-section"><div class="panel-heading"><div><span class="section-number">04</span><h2>逐局证据</h2></div><span class="small-tag">可在对局室档案回放</span></div><div id="experiment-games" class="game-grid"></div></section>
-<aside class="lab-limit"><h2>如何解读结果</h2><ul id="limitations"></ul><p>随机平衡区组：每6局中，每人2次狼人、1次预言家、3次村民。前后身份安排一致，训练局独立。三种方法：经历检索保留本人的历史片段；反思规则由本人赛后提炼行动建议；混合方法同时使用两者。这里的学习通过记忆与提示词实现，未训练模型权重。</p></aside></section>
-<footer class="page-footer"><span>雾隐 / AI WEREWOLF LAB</span><p>保留失败经验，也保留没有提升的结果。</p><span>6 IDENTITIES · 3 METHODS</span></footer></main></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>学习实验室 · 雾隐</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/lab.css">
+  <script type="module" src="/lab.js"></script>
+</head>
+<body class="page-lab">
+<main id="main" class="main">
+  <header class="lab-hero">
+    <div>
+      <p class="eyebrow">Persistent agents · verbal learning</p>
+      <h1>身份会变，<em>经验会留下。</em></h1>
+      <p class="lead">六名固定玩家，三种学习方式。先评测，再训练积累个人记忆，冻结后再次评测。学习发生在记忆与提示词里，没有训练模型权重。</p>
+    </div>
+    <ol class="flow" aria-label="实验流程">
+      <li><b>1</b><span>训练前评测</span></li>
+      <li><b>2</b><span>训练 · 写入个人记忆</span></li>
+      <li><b>3</b><span>冻结 · 训练后评测</span></li>
+    </ol>
+  </header>
+
+  <div id="lab-error" class="banner banner-error" role="alert" hidden></div>
+
+  <div class="lab-layout">
+    <aside class="lab-side">
+      <section class="card">
+        <div class="card-head"><h2>新建实验</h2></div>
+        <form id="experiment-form" class="lab-form">
+          <label class="field">玩家驱动
+            <select id="lab-provider">
+              <option value="demo">离线流程验证 · 非模型学习</option>
+              <option value="myai">Myai · MiniMax MAX</option>
+              <option value="openai">自定义 API</option>
+            </select>
+          </label>
+          <div class="field-row two">
+            <label class="field">训练局数<input id="train-count" type="number" min="1" max="60" value="6" required></label>
+            <label class="field">前后各评测<input id="eval-count" type="number" min="1" max="60" value="6" required></label>
+          </div>
+          <label class="field">实验种子<input id="lab-seed" type="number" min="0" max="4294967295" value="20261106" required></label>
+          <p class="notice" id="lab-cost">离线模式只验证流程，不使用记忆改变启发式策略，不能当作学习效果。</p>
+          <button class="btn btn-primary" id="create-experiment" type="submit">开始实验</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>已有实验</h2><button class="icon-btn" id="refresh" type="button" aria-label="刷新实验列表" title="刷新"></button></div>
+        <div id="experiment-list" class="exp-list"></div>
+      </section>
+    </aside>
+
+    <div class="lab-main">
+      <div id="lab-empty" class="card empty-card">
+        <div class="empty"><h3>还没有选中的实验</h3><p>在左侧新建一个实验，或选择已有实验查看结果。</p></div>
+      </div>
+
+      <div id="experiment-detail" hidden>
+        <section class="card exp-head" aria-label="实验状态">
+          <div class="exp-title">
+            <div class="chips"><span class="chip" id="lab-status"></span><span class="chip" id="lab-source"></span><span class="chip mono" id="lab-usage"></span></div>
+            <h2 id="lab-id" class="mono"></h2>
+          </div>
+          <div class="exp-actions">
+            <button class="btn btn-ghost btn-sm" id="resume-experiment" type="button" disabled>继续未完成阶段</button>
+            <button class="btn btn-ghost btn-sm" id="pause-experiment" type="button" disabled>暂停</button>
+            <button class="btn btn-ghost btn-sm" id="download-summary" type="button" disabled></button>
+          </div>
+          <div id="lab-progress" class="stages"></div>
+          <p id="lab-active" class="muted lab-active" role="status"></p>
+        </section>
+
+        <section class="card" aria-labelledby="players-title">
+          <div class="card-head"><div><h2 id="players-title">六名玩家 · 训练前后</h2><p class="muted">评测期间冻结记忆，不再学习。箭头颜色按「变好 / 变差」着色。</p></div></div>
+          <div class="table-scroll">
+            <table class="data">
+              <thead><tr><th>玩家 / 学习方法</th><th>记忆 / 规则</th><th>阵营胜率</th><th>好人投狼率</th><th title="越低越好">Brier ↓</th></tr></thead>
+              <tbody id="player-results"></tbody>
+            </table>
+          </div>
+          <p class="muted fine">胜率按该玩家当局阵营判定；投狼率仅统计好人有效选票；Brier 衡量已输出的怀疑度，越低越好。各玩家样本数不同，比较时请结合下方的样本数。</p>
+        </section>
+
+        <section class="card" aria-labelledby="methods-title">
+          <div class="card-head"><div><h2 id="methods-title">方法对比 · 两名玩家一组</h2><p class="muted">每种方法仅两名不同性格的玩家，不能把差异单独归因于方法。</p></div></div>
+          <div id="method-results" class="method-results"></div>
+        </section>
+
+        <section class="card" aria-labelledby="memory-title">
+          <div class="card-head"><div><h2 id="memory-title">个人记忆柜</h2><p class="muted">实验观察视图，不会向其他 AI 公开。</p></div></div>
+          <div id="memories" class="memory-grid"></div>
+        </section>
+
+        <section class="card" aria-labelledby="games-title">
+          <div class="card-head"><div><h2 id="games-title">逐局证据</h2><p class="muted">每一局都可在对局室回放。</p></div></div>
+          <div id="experiment-games" class="game-groups"></div>
+        </section>
+
+        <aside class="card limits" aria-labelledby="limits-title">
+          <h2 id="limits-title">如何解读结果</h2>
+          <ul id="limitations"></ul>
+          <p class="muted fine">随机平衡区组：每 6 局中，每人 2 次狼人、1 次预言家、3 次村民；前后身份安排一致，训练局独立。<b>经历检索</b>保留本人历史片段；<b>反思规则</b>由本人赛后提炼行动建议；<b>混合</b>同时使用两者。</p>
+        </aside>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

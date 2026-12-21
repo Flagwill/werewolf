@@ -5,8 +5,11 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import math
+import os
 import threading
 import time
+from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from .engine import ROLE_NAMES
@@ -41,6 +44,52 @@ COACH_PROMPT = """你是独立的狼人杀赛后教练智能体，收到完整�
 """
 
 
+DEFAULT_PLAYER_TIMEOUT = 600
+DEFAULT_COACH_TIMEOUT = 1800
+
+
+@dataclass(frozen=True)
+class ReviewPolicy:
+    """Explicit, recorded timeouts for review calls; model strength is never reduced."""
+
+    player_timeout: float = DEFAULT_PLAYER_TIMEOUT
+    coach_timeout: float = DEFAULT_COACH_TIMEOUT
+    player_timeout_source: str = "default"
+    coach_timeout_source: str = "default"
+
+    def timeout(self, coach: bool) -> float:
+        return self.coach_timeout if coach else self.player_timeout
+
+    def describe(self, base_parameters: dict | None = None) -> dict:
+        parameters = copy.deepcopy(base_parameters or {})
+        return {
+            "player": {"timeout_seconds": self.player_timeout, "timeout_source": self.player_timeout_source,
+                       "parameters": copy.deepcopy(parameters)},
+            "coach": {"timeout_seconds": self.coach_timeout, "timeout_source": self.coach_timeout_source,
+                      "parameters": copy.deepcopy(parameters)},
+            "note": "对局行动固定 MAX/300 秒；复盘沿用同一 generation（含 reasoning_effort=max），仅显式放宽传输超时并记录来源。",
+        }
+
+
+def _env_seconds(name: str, default: int) -> tuple[float, str]:
+    raw = os.environ.get(name)
+    if raw is None or not raw.strip():
+        return default, "default"
+    try:
+        value = float(raw)
+    except ValueError:
+        raise ValueError(f"{name} 必须是大于 0 的秒数。") from None
+    if not math.isfinite(value) or value <= 0:
+        raise ValueError(f"{name} 必须是大于 0 的秒数。")
+    return (int(value) if value.is_integer() else value), "env"
+
+
+def load_review_policy() -> ReviewPolicy:
+    player, player_source = _env_seconds("WEREWOLF_REVIEW_PLAYER_TIMEOUT", DEFAULT_PLAYER_TIMEOUT)
+    coach, coach_source = _env_seconds("WEREWOLF_COACH_TIMEOUT", DEFAULT_COACH_TIMEOUT)
+    return ReviewPolicy(player, coach, player_source, coach_source)
+
+
 def require_finished(archive: dict) -> None:
     if not archive.get("winner") or not archive.get("snapshot", {}).get("winner"):
         raise ValueError("对局结束后才能进行 AI 复盘。")
@@ -58,12 +107,59 @@ def player_packet(archive: dict, actor: int) -> dict:
             "perspective": "仅根据自己的实际输入与公开事件复盘；未提供其他玩家私有推理或全局身份表。"}
 
 
+def _compact_event(event: dict) -> dict:
+    """Keep the complete event timeline and ids, but drop defaults and duplicated payloads."""
+    kind = event["kind"]
+    result = {"id": event["id"], "day": event["day"], "phase": event["phase"], "kind": kind}
+    if event.get("actor") is not None:
+        result["actor"] = event["actor"]
+    result["text"] = event["text"]
+    if kind == "vote_result":
+        # The original text already lists every ballot; decisions carry each actor/target pair.
+        if event.get("counts"):
+            result["counts"] = copy.deepcopy(event["counts"])
+        if event.get("runoff"):
+            result["runoff"] = True
+        return result
+    for key in ("target", "cause", "result"):
+        value = event.get(key)
+        if value not in (None, "", False):
+            result[key] = copy.deepcopy(value)
+    claim = event.get("claim")
+    if claim and claim != "undisclosed":
+        result["claim"] = claim
+    if event.get("stance") is not None:
+        result["stance"] = event["stance"]
+    if event.get("question_to") is not None:
+        result["question_to"] = event["question_to"]
+        if event.get("question"):
+            result["question"] = event["question"]
+    return result
+
+
+def _compact_reflection(item: dict) -> dict:
+    content = item["content"]
+    return {
+        "actor": item["actor"], "name": item["name"], "role": item["role"],
+        "summary": content["summary"],
+        "key_moment": {"event_ids": list(content["key_moment"]["event_ids"]), "analysis": content["key_moment"]["analysis"]},
+        "lesson": content["lesson"], "next_time": content["next_time"],
+    }
+
+
 def coach_packet(archive: dict, reflections: list[dict]) -> dict:
     snapshot = archive["snapshot"]
-    return {"game_id": archive["id"], "winner": archive["winner"], "players": copy.deepcopy(snapshot["players"]),
-            "events": [{k: copy.deepcopy(v) for k,v in e.items() if k != "audience"} for e in snapshot["events"]],
-            "decisions": [{k: copy.deepcopy(a[k]) for k in ("actor","day","phase","action","target","reason")} for a in snapshot["audits"]],
-            "player_reflections": [{k: copy.deepcopy(p[k]) for k in ("actor","name","role","content")} for p in reflections]}
+    events = [_compact_event(e) for e in snapshot["events"]]
+    if {e["id"] for e in events} != {e["id"] for e in snapshot["events"]}:
+        raise ValueError("教练事件编号集合不完整。")
+    return {
+        "game_id": archive["id"], "winner": archive["winner"],
+        "players": [{k: copy.deepcopy(p[k]) for k in ("id", "name", "role", "alive")} for p in snapshot["players"]],
+        "events": events,
+        "decisions": [{k: copy.deepcopy(a[k]) for k in ("actor", "day", "phase", "action", "target", "reason")} for a in snapshot["audits"]],
+        "player_reflections": [_compact_reflection(p) for p in reflections],
+        "perspective": "独立教练全知视角：含真实角色、完整事件编号集合、行动摘要与六份玩家反思；没有调用元数据或私有短记忆。",
+    }
 
 
 def validate_review(value: dict, packet: dict, coach: bool = False) -> dict:
@@ -101,19 +197,24 @@ def validate_review(value: dict, packet: dict, coach: bool = False) -> dict:
 
 
 class Reviewer:
-    def __init__(self, source: str):
+    def __init__(self, source: str, policy: ReviewPolicy | None = None):
         if source not in ("myai","openai","demo"):
             raise ValueError("不支持的复盘模型来源。")
         self.source = source
+        self.policy = policy or load_review_policy()
         config = ProviderConfig.load(source) if source != "demo" else None
         if config:
-            config.timeout = 600
+            config.timeout = self.policy.player_timeout
         self.provider = ChatProvider(config) if config else None
         self.model = self.provider.config.model if self.provider else "offline-review-baseline-v1"
 
     def complete(self, packet: dict, coach=False) -> dict:
         if self.provider:
-            return self.provider.complete(COACH_PROMPT if coach else PLAYER_PROMPT, packet)
+            result = self.provider.complete(COACH_PROMPT if coach else PLAYER_PROMPT, packet,
+                                            timeout=self.policy.timeout(coach))
+            if self.provider.last_call is not None:
+                self.provider.last_call["stage"] = "coach" if coach else "player"
+            return result
         # Transparent offline UI baseline. No simulated API/model claims.
         events = packet["events"]
         if not coach:
@@ -172,7 +273,11 @@ class ReviewJob:
                 reviewer.provider.requests = self.data["stats"]["requests"]
                 reviewer.provider.tokens = self.data["stats"]["tokens"]
                 reviewer.provider.elapsed = self.data["stats"]["seconds"]
-            self.data.update(provider=source,model=reviewer.model,generation=reviewer.provider.config.generation() if reviewer.provider else None,status="running",error=None)
+            base_parameters = reviewer.provider.config.generation() if reviewer.provider else None
+            self.data.update(provider=source,model=reviewer.model,
+                             generation=base_parameters,
+                             review_policy=reviewer.policy.describe(base_parameters),
+                             status="running",error=None)
             self._save()
             self.busy = True
             self.started = time.monotonic()

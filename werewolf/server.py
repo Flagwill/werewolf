@@ -18,6 +18,10 @@ from .learning import Experiment, ExperimentManager
 from .storage import ArchiveStore, ROOT, replay
 
 
+# Files served from web/ besides the two pages; an explicit allow-list, no path traversal.
+STATIC_ASSETS = frozenset({"app.js", "common.js", "theme.js", "style.css", "lab.js", "lab.css", "favicon.svg"})
+
+
 def make_agent(provider: str):
     if provider == "demo":
         return DemoAgent()
@@ -199,8 +203,8 @@ def handler_for(application: Application):
                 else:
                     self.send(200, view)
             else:
-                static = {"/": "index.html", "/app.js": "app.js", "/style.css": "style.css", "/favicon.svg": "favicon.svg",
-                          "/lab": "lab.html", "/lab.js": "lab.js", "/lab.css": "lab.css"}.get(parsed.path)
+                static = {"/": "index.html", "/lab": "lab.html"}.get(parsed.path) or (
+                    parsed.path[1:] if parsed.path[1:] in STATIC_ASSETS else None)
                 if not static:
                     self.send(404, {"error": "页面不存在。"})
                     return
