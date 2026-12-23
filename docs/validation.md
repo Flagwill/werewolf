@@ -138,4 +138,12 @@ python scripts/browser_smoke.py
 - `python -m unittest discover -s tests -v`：98 项通过（26.968 秒）。新增 `tests/test_human.py` 12 项覆盖：真人座位参数/拒绝 arena、人类回合拒绝模型推进与非法行动零状态变更、沉浸模式发言字段与私有记忆类型校验、人类提前出局不阻塞、含人类整局精确回放与信息隔离、五个 AI 席位使用 Myai MAX/32768/300 秒且人类不调用模型、默认 Myai 配置读取不泄露密钥、HTTP 人类行动/视角/导出/复盘边界、非法 `human_seat` 与无人类座位拒绝、服务重启等待人类状态续局、重启恢复与新一轮完成。
 - `python -m compileall -q werewolf tests scripts`、`node --check web/app.js`、`node --check web/lab.js`、`node --check web/common.js`、`node --check web/theme.js`：通过。
 - `python scripts/browser_smoke.py`：PASS。新增离线真人 4 号沉浸模式整局：座位选择、真人徽标、视角锁定、非法 `god` 请求返回 400、开始自动后停在人类回合、刷新恢复、发言面板提交（claim/stance/question_to/question/memory）、私有记忆展示、本人导出不含 snapshot 且隐藏他人身份、390px 无横向溢出、终局解锁全知、全知导出包含 `human_seat` 与 `source=human` 审计、`replay(human_god).state == snapshot`、档案显示「真人 4 号入座」；原有 arena/历史样例/复盘/18 局学习/子路径流程全部通过，无浏览器错误、404 或外部模型请求。
-- 未完成项：尚未提交/部署到 `ali`，尚无真实人类与五名 Myai AI 的实局记录；将在部署并完成实局后补充本节或后续条目。
+- 未完成项（真实实局）：截至本节记录时，尚无真实人类与五名 Myai AI 的实局；部署状态见下条，待用户实际完成后补充导出/回放核验。
+
+## v2.4 部署验收（2026-12-23）
+
+- 代码提交 `23ce2a4` 已推送至 `Flagwill/werewolf` 的 `main`；部署前备份 `/opt/werewolf/data` 到 `/var/backups/werewolf-data-20261223-160439.tar.gz`。`ali` 上 `/opt/werewolf` 从 `f6181d2` 快进到 `23ce2a4` 并重启 `werewolf.service`，服务 `active (running)`，仅监听 `127.0.0.1:8766`。
+- 按[部署说明](deployment.md)在 `/var/lib/werewolf/.config/magpie/providers.json` 写入仅含 Myai 供应商的配置（目录 `0700`、文件 `0600`、属主 `werewolf:werewolf`），未改 systemd/Caddy；使用运行用户验证 `ProviderConfig.load("myai")` 为 `MiniMax-M3.1-Flash / 300s / max_tokens=32768 / reasoning_effort=max`，本机 `/werewolf/api/config` 返回 `myai_available: true` 与相同模型/参数。
+- 从 `ali` 使用该配置访问 Myai 的 `/ai-pool/v1/models` 返回 HTTP 200 且模型列表中包含 `minimax-code-global/MiniMax-M3.1-Flash`（未发送聊天/计费请求）。公网无认证访问 `/werewolf/` 仍返回 `401`；回环静态资源包含 `human_seat` 与 `/human` 前端逻辑。
+- 生产回环冒烟（使用 `Origin: https://flagw.apay.eu.cc`）：创建离线演示真人 6 号对局返回 `201`，公开视图不含任何 `role`；进行中 `perspective=god` 返回 `400`；启动自动后停在人类回合并返回合法行动；提交空人类行动 `{}` 返回 `400` 且后续 `audits` 数量未变。验证后删除该临时档案并重启服务清理会话，未改动其他对局。
+- 尚待完成：由用户通过公网页面实际完成一局「真人 + 五名默认 Myai AI」，保存档案并做导出与确定性回放核验。

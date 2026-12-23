@@ -104,4 +104,5 @@
 - 信息边界：`Game.observation(human_seat)` 只含本人角色/私有查验/狼队友/短期记忆与公开历史；`Game.view()` 仅在本人或主持人视角提供人类结构。`ensure_human_perspective()` 在人类对局进行中拒绝 `god`、其他座位视角、实时导出与复盘，仅允许 `public` 与本人视角；终局后解锁。公开视角不含身份、私有事件或私有审计。
 - 网页大厅增加真人座位选择；对局室新增人类行动面板，覆盖沉浸模式发言（声明/立场/追问/私有记忆）、夜间击杀、预言家查验与秘密投票；前端锁定本人视角并禁用人类回合的推进按钮，支持刷新与服务重启后从档案继续。人类审计记录 `source="human"`、`generation={"source":"human"}`，不伪造模型用量。
 - 存储通过 `RecordedAgent.consume_human()` 在 `replay()` 中精确重放人类决定；旧无 `human_seat` 档案兼容。浏览器离线冒烟新增完整人类对局（锁定视角、刷新、提交、导出过滤、390px、终局解锁、全知导出与回放）。
-- 本地验证：`unittest discover` 98 项通过（新增 `tests/test_human.py` 12 项）、compileall、JS 语法检查、`scripts/browser_smoke.py` 通过；未调用真实模型。部署到 `ali` 与最终真人实局状态见 [验证记录](validation.md)。
+- 本地验证：`unittest discover` 98 项通过（新增 `tests/test_human.py` 12 项）、compileall、JS 语法检查、`scripts/browser_smoke.py` 通过；未调用真实模型。
+- 部署：提交 `23ce2a4` 推送 `main`，备份 `ali` 的 `/opt/werewolf/data` 后快进部署并重启服务；在 `/var/lib/werewolf/.config/magpie/providers.json`（`0600`）配置最小 Myai 凭据，`/werewolf/api/config` 返回可用模型与 MAX/32768 参数，生产回环冒烟通过。真实人类一局待用户实际完成，详见 [验证记录](validation.md)。

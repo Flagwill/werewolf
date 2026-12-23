@@ -23,7 +23,15 @@
 
 后端通过 `--base-path /werewolf`（或 `WEREWOLF_BASE_PATH`）识别子路径，并校验写请求的 `Origin`：支持显式允许的 Origin，也支持可信本地反代传递的 `X-Forwarded-Host` / `X-Forwarded-Proto` 或 `Host`；`Sec-Fetch-Site: cross-site` / `same-site` 以及不匹配的 `Origin` 仍返回 403。本地根路径开发方式不变：`python -m werewolf serve --port 8765`。
 
-`ali` 上当前没有可用的 Myai/OpenAI 模型凭据，因此默认使用离线演示和仓库内置固定样例回放，不拷贝其他服务的密钥。
+### Myai 模型配置（2026-12-23 起）
+
+为了让公网演示的「真实模型 · Myai」和「真人入座 + 五名 AI」可用，`ali` 上仅保存 Myai 供应商的最小配置：
+
+- 配置路径：`/var/lib/werewolf/.config/magpie/providers.json`（目录 `0700`，文件 `werewolf:werewolf` `0600`）。服务运行用户 `werewolf` 的 `HOME` 为 `/var/lib/werewolf`，`ProviderConfig.load("myai")` 按默认路径读取；未修改 systemd 单元，也未修改 Caddy。
+- 文件内容只含 `id=myai`、`name`、`chat`、`anthropic` 与现有密钥；密钥不经 Git、命令行参数、日志或文档传递。更新时用安全的 stdin/文件写入替换该文件并重启服务，不要使用 `echo <key>` 或把内容放进命令参数。
+- 默认模型为 `minimax-code-global/MiniMax-M3.1-Flash`，`reasoning_effort=max`、`max_tokens=32768`、对局行动超时 `300s`。
+
+`ali` 上仍不配置 OpenAI/Ollama 等其他模型凭据；离线演示和仓库内置固定样例回放保持可用，也不会复制其他服务的密钥。
 
 ## 常用运维命令
 
