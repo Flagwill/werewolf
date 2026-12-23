@@ -138,7 +138,7 @@ python scripts/browser_smoke.py
 - `python -m unittest discover -s tests -v`：98 项通过（26.968 秒）。新增 `tests/test_human.py` 12 项覆盖：真人座位参数/拒绝 arena、人类回合拒绝模型推进与非法行动零状态变更、沉浸模式发言字段与私有记忆类型校验、人类提前出局不阻塞、含人类整局精确回放与信息隔离、五个 AI 席位使用 Myai MAX/32768/300 秒且人类不调用模型、默认 Myai 配置读取不泄露密钥、HTTP 人类行动/视角/导出/复盘边界、非法 `human_seat` 与无人类座位拒绝、服务重启等待人类状态续局、重启恢复与新一轮完成。
 - `python -m compileall -q werewolf tests scripts`、`node --check web/app.js`、`node --check web/lab.js`、`node --check web/common.js`、`node --check web/theme.js`：通过。
 - `python scripts/browser_smoke.py`：PASS。新增离线真人 4 号沉浸模式整局：座位选择、真人徽标、视角锁定、非法 `god` 请求返回 400、开始自动后停在人类回合、刷新恢复、发言面板提交（claim/stance/question_to/question/memory）、私有记忆展示、本人导出不含 snapshot 且隐藏他人身份、390px 无横向溢出、终局解锁全知、全知导出包含 `human_seat` 与 `source=human` 审计、`replay(human_god).state == snapshot`、档案显示「真人 4 号入座」；原有 arena/历史样例/复盘/18 局学习/子路径流程全部通过，无浏览器错误、404 或外部模型请求。
-- 未完成项（真实实局）：截至本节记录时，尚无真实人类与五名 Myai AI 的实局；部署状态见下条，待用户实际完成后补充导出/回放核验。
+- 真实实局随后由用户完成，见后两节；本节只记录本地离线与模拟验收。
 
 ## v2.4 部署验收（2026-12-23）
 
@@ -146,4 +146,12 @@ python scripts/browser_smoke.py
 - 按[部署说明](deployment.md)在 `/var/lib/werewolf/.config/magpie/providers.json` 写入仅含 Myai 供应商的配置（目录 `0700`、文件 `0600`、属主 `werewolf:werewolf`），未改 systemd/Caddy；使用运行用户验证 `ProviderConfig.load("myai")` 为 `MiniMax-M3.1-Flash / 300s / max_tokens=32768 / reasoning_effort=max`，本机 `/werewolf/api/config` 返回 `myai_available: true` 与相同模型/参数。
 - 从 `ali` 使用该配置访问 Myai 的 `/ai-pool/v1/models` 返回 HTTP 200 且模型列表中包含 `minimax-code-global/MiniMax-M3.1-Flash`（未发送聊天/计费请求）。公网无认证访问 `/werewolf/` 仍返回 `401`；回环静态资源包含 `human_seat` 与 `/human` 前端逻辑。
 - 生产回环冒烟（使用 `Origin: https://flagw.apay.eu.cc`）：创建离线演示真人 6 号对局返回 `201`，公开视图不含任何 `role`；进行中 `perspective=god` 返回 `400`；启动自动后停在人类回合并返回合法行动；提交空人类行动 `{}` 返回 `400` 且后续 `audits` 数量未变。验证后删除该临时档案并重启服务清理会话，未改动其他对局。
-- 尚待完成：由用户通过公网页面实际完成一局「真人 + 五名默认 Myai AI」，保存档案并做导出与确定性回放核验。
+- 后续：用户于同日通过公网页面完成一局「真人 + 五名默认 Myai AI」，档案、导出与回放核验见下节。
+
+## v2.4 真实人类 + 五名 Myai AI 实局验收（2026-12-23）
+
+- 用户通过公网 `https://flagw.apay.eu.cc/werewolf/` 页面实际完成对局 `6e886d3c03f6`（种子 42，经典规则，18 个行动，1 天，狼人胜）。人类入座 5 号，角色为狼人，提交 4 步（夜间提名袭击 1 号、两轮讨论发言、放逐投票 3 号）；其余五席共完成 14 步。档案 `provider=myai`、`model=minimax-code-global/MiniMax-M3.1-Flash`。
+- 人类与模型边界：4 条人类审计均为 `source="human"`、`generation={"source":"human"}`，无模型用量；其 observation 的 `self.id` 均为 5，`players` 均不含角色，仅本人视角。14 条 AI 审计均记录 `parameters={"temperature":0.9,"max_tokens":32768,"reasoning_effort":"max"}`、`timeout_seconds=300`、`requested_model`/`served_model=minimax-code-global/MiniMax-M3.1-Flash`、`finish_reason=stop`。对局 `stats.requests=14` 正好等于 AI 行动数，累计 `tokens=43966`、`seconds=492.57`；人类回合没有模型调用。
+- 保存与导出：公网档案 `/opt/werewolf/data/6e886d3c03f6.json`（`werewolf:werewolf` 0600）完整保留；本机忽略目录副本 `data/human-myai-6e886d3c03f6.json`（0600）与远端 SHA-256 一致（`668b3fc849075d4910f5bfa445adb29597faaed4e365d29ee8035d50eb7c2f26`）。生产回环导出的全知 JSON 与本机 `artifacts/human-myai-6e886d3c03f6-god.json`、本人视角 `artifacts/human-myai-6e886d3c03f6-own.json` 均为 0600；本人导出不含 `snapshot`、只有本人 4 条审计；全知导出与本机回放导出相等。
+- 确定性回放：`storage.replay(archive).state == snapshot` 且 `replay(archive).export("god") == archive`；逐游标 1–17 重建通过。对真实谱系第 17 步的中间状态复核：进行中仅允许 `public` 与本人座位 5，拒绝 `god` 与其他座位；公开视图不含角色、审计或人类私有 observation。档案与导出扫描未命中本机 Myai 密钥、Bearer/API key 模式。
+- 另：用户先前完成的 `50b5f16be9d1` 是真人 5 号 + 离线演示 8 步/21 步的沉浸模式完整对局，并生成离线规则复盘；它仅作为沉浸模式真人流程与界面证据保留（`/opt/werewolf/data/50b5f16be9d1.json`），不冒充真实模型对局。真实对局当前仅 1 局、1 个真人座位（狼人），未发起赛后将真实模型复盘；多真人联机仍不支持。

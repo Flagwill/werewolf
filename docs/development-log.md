@@ -105,4 +105,5 @@
 - 网页大厅增加真人座位选择；对局室新增人类行动面板，覆盖沉浸模式发言（声明/立场/追问/私有记忆）、夜间击杀、预言家查验与秘密投票；前端锁定本人视角并禁用人类回合的推进按钮，支持刷新与服务重启后从档案继续。人类审计记录 `source="human"`、`generation={"source":"human"}`，不伪造模型用量。
 - 存储通过 `RecordedAgent.consume_human()` 在 `replay()` 中精确重放人类决定；旧无 `human_seat` 档案兼容。浏览器离线冒烟新增完整人类对局（锁定视角、刷新、提交、导出过滤、390px、终局解锁、全知导出与回放）。
 - 本地验证：`unittest discover` 98 项通过（新增 `tests/test_human.py` 12 项）、compileall、JS 语法检查、`scripts/browser_smoke.py` 通过；未调用真实模型。
-- 部署：提交 `23ce2a4` 推送 `main`，备份 `ali` 的 `/opt/werewolf/data` 后快进部署并重启服务；在 `/var/lib/werewolf/.config/magpie/providers.json`（`0600`）配置最小 Myai 凭据，`/werewolf/api/config` 返回可用模型与 MAX/32768 参数，生产回环冒烟通过。真实人类一局待用户实际完成，详见 [验证记录](validation.md)。
+- 部署：提交 `23ce2a4` 推送 `main`，备份 `ali` 的 `/opt/werewolf/data` 后快进部署并重启服务；在 `/var/lib/werewolf/.config/magpie/providers.json`（`0600`）配置最小 Myai 凭据，`/werewolf/api/config` 返回可用模型与 MAX/32768 参数，生产回环冒烟通过。
+- 真实实局：用户通过公网页面完成 `6e886d3c03f6`（真人 5 号 + 五名默认 Myai，经典规则，18 步，狼人胜）。4 条人类行动无模型调用且仅含本人观察；14 条 AI 行动全部记录 MAX/32768/300 秒，`stats.requests=14`、`tokens=43966`、`seconds=492.57`。档案、本人/全知导出已保留，回放精确重建且密钥扫描通过；详见 [验证记录](validation.md)。
