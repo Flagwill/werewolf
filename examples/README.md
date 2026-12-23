@@ -4,6 +4,7 @@
 
 | 文件 | 来源 | 已完成状态 |
 |---|---|---|
+| [human-myai-6e886d3c03f6.json](human-myai-6e886d3c03f6.json) | 真人 5 号 + 五名默认 Myai 实局，经典规则、双轮讨论 | 18 次决策（真人 4 步、AI 14 步），1 天狼人胜；14 次 AI 调用、43,966 tokens，均 MAX / 32768 / 300 秒 |
 | [cs0502-arena-02.json](cs0502-arena-02.json) | 六模型真实对局，high、双轮沉浸 | 18 次决策、27 个事件，真假预言家对跳后狼人胜。[实录](arena/cs0502-arena-02-transcript.md) · [战报](arena/cs0502-arena-02-ppt.md) · [战报数据](arena/cs0502-arena-02-ppt.json) · [终局票型图](../docs/images/cs0502-arena-02-votes.png) |
 | [cs0502-arena-01.json](cs0502-arena-01.json) | 六模型真实对局，high、双轮沉浸 | 18 次决策、27 个事件，狼人胜。[实录](arena/cs0502-arena-01-transcript.md) · [战报](arena/cs0502-arena-01-ppt.md) · [战报数据](arena/cs0502-arena-01-ppt.json) · [终局截图](../docs/images/cs0502-arena-01-votes.png) |
 | `demo-seed42.json` | v1离线启发式基线，非模型 | 21次决策，好人胜 |

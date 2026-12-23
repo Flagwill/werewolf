@@ -107,3 +107,4 @@
 - 本地验证：`unittest discover` 98 项通过（新增 `tests/test_human.py` 12 项）、compileall、JS 语法检查、`scripts/browser_smoke.py` 通过；未调用真实模型。
 - 部署：提交 `23ce2a4` 推送 `main`，备份 `ali` 的 `/opt/werewolf/data` 后快进部署并重启服务；在 `/var/lib/werewolf/.config/magpie/providers.json`（`0600`）配置最小 Myai 凭据，`/werewolf/api/config` 返回可用模型与 MAX/32768 参数，生产回环冒烟通过。
 - 真实实局：用户通过公网页面完成 `6e886d3c03f6`（真人 5 号 + 五名默认 Myai，经典规则，18 步，狼人胜）。4 条人类行动无模型调用且仅含本人观察；14 条 AI 行动全部记录 MAX/32768/300 秒，`stats.requests=14`、`tokens=43966`、`seconds=492.57`。档案、本人/全知导出已保留，回放精确重建且密钥扫描通过；详见 [验证记录](validation.md)。
+- 入库：完整实局档案收录为固定样例 `examples/human-myai-6e886d3c03f6.json`，同步更新 [样例索引](../examples/README.md)、根 README 内置证据与 [验证记录](validation.md)；档案不含凭据，并纳入确定性回放回归测试。
