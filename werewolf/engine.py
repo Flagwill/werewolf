@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 
 from .arena import ArenaAgent, arena_stats
 from .agents import Agent, PERSONALITIES, validate_decision
+from .provider import ModelError
 
 
 ROLE_NAMES = {"wolf": "狼人", "seer": "预言家", "villager": "村民"}
@@ -17,13 +18,18 @@ PHASE_NAMES = {"night": "夜晚行动", "discussion": "白天讨论", "defense":
 
 
 class Game:
-    def __init__(self, agent: Agent, seed: int = 42, discussion_rounds: int = 2, strategy: str = "standard", ruleset: str = "immersive"):
+    def __init__(self, agent: Agent, seed: int = 42, discussion_rounds: int = 2, strategy: str = "standard", ruleset: str = "immersive", human_seat: int | None = None):
         if type(seed) is not int or not 0 <= seed <= 2**32 - 1:
             raise ValueError("种子应为 0–4294967295 的整数。")
         if type(discussion_rounds) is not int or discussion_rounds not in (1, 2) or strategy not in ("standard", "dramatic"):
             raise ValueError("不支持的讨论轮数或策略。")
         if ruleset not in ("classic", "immersive"):
             raise ValueError("不支持的规则模式。")
+        if human_seat is not None:
+            if type(human_seat) is not int or not 1 <= human_seat <= 6:
+                raise ValueError("人类座位应为 1–6 的整数。")
+            if agent.mode == "arena":
+                raise ValueError("多模型竞技不支持人类座位。")
         self.agent = agent
         roles = ["wolf", "wolf", "seer", "villager", "villager", "villager"]
         random.Random(seed).shuffle(roles)
@@ -36,6 +42,8 @@ class Game:
             "players": [{"id": i + 1, "name": p[0], "style": p[1], "personality": p[2], "role": roles[i], "alive": True} for i, p in enumerate(PERSONALITIES)],
             "events": [], "audits": [], "checks": [], "winner": None,
         }
+        if human_seat is not None:
+            self.state["human_seat"] = human_seat
         if isinstance(agent, ArenaAgent):
             agent.bind_game(self.state["id"])
         if agent.mode == "arena":
@@ -91,6 +99,12 @@ class Game:
         action = ("kill" if self.player(actor)["role"] == "wolf" else "inspect") if phase == "night" else ("speak" if phase in ("discussion", "defense") else "vote")
         return actor, action
 
+    def is_human_turn(self) -> bool:
+        seat = self.state.get("human_seat")
+        if seat is None or self.state["winner"]:
+            return False
+        return self.action()[0] == seat
+
     def legal_targets(self, actor: int, action: str) -> list[int]:
         if action == "speak":
             return []
@@ -131,36 +145,56 @@ class Game:
             private["long_term_memory"] = copy.deepcopy(context)
         return result
 
-    def step(self) -> dict:
-        """One model decision per step; invalid decisions leave game state unchanged."""
+    def step(self, decision: dict | None = None, *, human: bool = False) -> dict:
+        """One decision per step; invalid decisions leave game state unchanged.
+
+        Human seats never call the model: ``human=True`` requires an explicit
+        decision for the current human actor. Other callers cannot advance a
+        human turn automatically.
+        """
         s = self.state
         if s["winner"]:
             return self.view()
+        if human != self.is_human_turn():
+            if human:
+                raise ValueError("当前不是人类玩家的回合。")
+            raise ValueError(f"轮到 {s['human_seat']} 号人类玩家行动，需要人类玩家提交。")
+        if human and decision is None:
+            raise ValueError("缺少人类玩家的行动。")
         actor, action = self.action()
         observation = self.observation(actor)
-        decision = validate_decision(self.agent.decide(copy.deepcopy(observation)), observation)
-        audit = {"index": len(s["audits"]) + 1, "day": s["day"], "phase": s["phase"], "action": action, "actor": actor, **decision, "observation": observation}
-        if self.immersive() or s.get("generation") is not None:
+        if human:
+            try:
+                validated = validate_decision(decision, observation)
+            except ModelError as exc:
+                raise ValueError(str(exc)) from None
+        else:
+            validated = validate_decision(self.agent.decide(copy.deepcopy(observation)), observation)
+        audit = {"index": len(s["audits"]) + 1, "day": s["day"], "phase": s["phase"], "action": action, "actor": actor, **validated, "observation": observation}
+        if human:
+            audit["source"] = "human"
+            audit["generation"] = {"source": "human"}
+        elif self.immersive() or s.get("generation") is not None:
             audit["generation"] = copy.deepcopy(getattr(self.agent, "call_metadata", lambda: {})())
         if "lineup" in s:
             audit["event_id"] = len(s["events"]) + 1
         s["audits"].append(audit)
         s["queue"].pop(0)
         if action == "kill":
-            s["pending"].append({"actor": actor, "action": action, "target": decision["target"]})
+            s["pending"].append({"actor": actor, "action": action, "target": validated["target"]})
             wolves = [p["id"] for p in s["players"] if p["role"] == "wolf"]
-            self._emit("wolf_plan", f'{actor}号提议袭击{decision["target"]}号。', actor, wolves, target=decision["target"])
+            self._emit("wolf_plan", f'{actor}号提议袭击{validated["target"]}号。', actor, wolves, target=validated["target"])
         elif action == "inspect":
-            target = decision["target"]
+            target = validated["target"]
             role = "wolf" if self.player(target)["role"] == "wolf" else "good"
             s["checks"].append({"day": s["day"], "seer": actor, "target": target, "role": role})
             self._emit("check", f'查验{target}号：'+("狼人" if role == "wolf" else "好人")+"。", actor, [actor], target=target, result=role)
         elif action == "speak":
-            public = {k: decision[k] for k in ("claim", "stance", "question_to", "question")} if self.immersive() else {}
-            self._emit("speech", decision["speech"], actor, **public)
+            public = {k: validated[k] for k in ("claim", "stance", "question_to", "question")} if self.immersive() else {}
+            self._emit("speech", validated["speech"], actor, **public)
         elif action == "vote":
-            s["pending"].append({"actor": actor, "action": action, "target": decision["target"]})
-            self._emit("ballot", "已秘密提交投票。", actor, [actor], target=decision["target"])
+            s["pending"].append({"actor": actor, "action": action, "target": validated["target"]})
+            self._emit("ballot", "已秘密提交投票。", actor, [actor], target=validated["target"])
         if not s["queue"]:
             self._advance()
         return self.view()
@@ -255,6 +289,20 @@ class Game:
         if not god and s["phase"] == "night" and not s["winner"]:
             result["next_actor"] = None
             result["next_action"] = "night"
+        human_seat = s.get("human_seat")
+        if human_seat is not None:
+            result["human_seat"] = human_seat
+            if god or actor == human_seat:
+                actor_now, action_now = self.action()
+                turn = actor_now == human_seat and not s["winner"]
+                human = {"seat": human_seat, "turn": turn, "action": action_now if turn else None,
+                         "legal_targets": self.legal_targets(human_seat, action_now) if turn else []}
+                if turn:
+                    # Observation is built for the active actor only. Never call it
+                    # for a waiting human seat: at night it would expose the
+                    # acting role's action and target pool.
+                    human["observation"] = self.observation(human_seat)
+                result["human"] = human
         if "lineup" in s:
             result["lineup"] = copy.deepcopy(s["lineup"])
             totals = arena_stats(s)

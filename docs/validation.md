@@ -131,3 +131,11 @@ python scripts/browser_smoke.py
 | 5 | 2 号 `micu-4 / grok-4.7` 连续 4 次返回 HTTP 502。经脱敏响应确认 Cloudflare `origin_bad_gateway`，且 Magpie 自带极小探测同样失败；空消息无效请求返回 400，排除鉴权与端点错误。等待上游恢复后，Magpie 探测成功。 | 保留前 4 个成功行动与 4 条无用量失败记录，从 2 号首轮发言原地续跑；未重发任何已提交行动，全部后续 14 步完成。 |
 
 比赛过程与最终证据同步发布为[第 2 局完整档案](../examples/cs0502-arena-02.json)、[全过程实录](../examples/arena/cs0502-arena-02-transcript.md)、[PPT 战报](../examples/arena/cs0502-arena-02-ppt.md)、[战报数据](../examples/arena/cs0502-arena-02-ppt.json)和[终局票型图](images/cs0502-arena-02-votes.png)。
+
+## v2.4 真人入座本地验收（2026-12-23）
+
+- 环境：`/home/flagw/.conda/envs/ai-werewolf/bin/python`（Python 3.12）；统一使用离线演示与内存模拟，不发送真实模型请求。
+- `python -m unittest discover -s tests -v`：98 项通过（26.968 秒）。新增 `tests/test_human.py` 12 项覆盖：真人座位参数/拒绝 arena、人类回合拒绝模型推进与非法行动零状态变更、沉浸模式发言字段与私有记忆类型校验、人类提前出局不阻塞、含人类整局精确回放与信息隔离、五个 AI 席位使用 Myai MAX/32768/300 秒且人类不调用模型、默认 Myai 配置读取不泄露密钥、HTTP 人类行动/视角/导出/复盘边界、非法 `human_seat` 与无人类座位拒绝、服务重启等待人类状态续局、重启恢复与新一轮完成。
+- `python -m compileall -q werewolf tests scripts`、`node --check web/app.js`、`node --check web/lab.js`、`node --check web/common.js`、`node --check web/theme.js`：通过。
+- `python scripts/browser_smoke.py`：PASS。新增离线真人 4 号沉浸模式整局：座位选择、真人徽标、视角锁定、非法 `god` 请求返回 400、开始自动后停在人类回合、刷新恢复、发言面板提交（claim/stance/question_to/question/memory）、私有记忆展示、本人导出不含 snapshot 且隐藏他人身份、390px 无横向溢出、终局解锁全知、全知导出包含 `human_seat` 与 `source=human` 审计、`replay(human_god).state == snapshot`、档案显示「真人 4 号入座」；原有 arena/历史样例/复盘/18 局学习/子路径流程全部通过，无浏览器错误、404 或外部模型请求。
+- 未完成项：尚未提交/部署到 `ali`，尚无真实人类与五名 Myai AI 的实局记录；将在部署并完成实局后补充本节或后续条目。

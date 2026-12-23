@@ -56,9 +56,10 @@ function archiveItem(g) {
     ? html`<span class="chip ${g.winner === 'wolf' ? 'wolf' : g.winner === 'good' ? 'good' : ''}">${WINNER[g.winner]}</span>`
     : html`<span class="chip warn">进行中 · 第 ${g.day} 天</span>`;
   const source = g.provider === 'arena' ? '六模型 · HIGH' : g.provider === 'demo' ? '离线演示' : g.generation?.reasoning_effort === 'max' ? '真实模型 · MAX' : '真实模型';
+  const human = g.human_seat ? html`<span class="chip accent">真人 ${g.human_seat} 号入座</span>` : '';
   return html`<article class="archive-item">
     <div>
-      <h3>${result}<span class="chip">${source}</span></h3>
+      <h3>${result}<span class="chip">${source}</span>${human}</h3>
       <p>${g.ruleset === 'immersive' ? '沉浸' : '经典'}模式 · 种子 ${g.seed} · ${g.decisions} 次决策 · ${fmt.model(g.model)}</p>
       <p>${fmt.date(g.created_at)} · ${fmt.id(g.id)}</p>
     </div>
@@ -84,7 +85,7 @@ function renderLobbyExtras() {
   const card = $('#resume-card');
   card.hidden = !unfinished;
   if (unfinished) {
-    setHtml(card, html`<div><b>有一场对局尚未结束</b><span>${fmt.id(unfinished.id)} · 第 ${unfinished.day} 天 · 已完成 ${unfinished.decisions} 次决策</span></div>
+    setHtml(card, html`<div><b>有一场对局尚未结束${unfinished.human_seat ? ` · 真人 ${unfinished.human_seat} 号入座` : ''}</b><span>${fmt.id(unfinished.id)} · 第 ${unfinished.day} 天 · 已完成 ${unfinished.decisions} 次决策</span></div>
       <button class="btn btn-primary btn-sm" type="button" data-resume="${unfinished.id}">继续</button>`);
   }
   $('#return-button').hidden = !state.game;
@@ -110,11 +111,27 @@ function showLobby() {
   window.scrollTo({top: 0});
 }
 
+function humanLocked(g, source = state.source) {
+  if (!g?.human_seat) return false;
+  return source === 'games' ? !g.winner : Boolean(g.can_resume);
+}
+
 function enterRoom(game, source) {
   stopReplay();
+  // A live room started from an archive link must not reload that archive on refresh.
+  if (source === 'games' && (location.search || location.hash === '#archives')) {
+    history.replaceState(null, '', appUrl(''));
+  }
+  if (game.human_seat && humanLocked(game, source)) state.perspective = String(game.human_seat);
   Object.assign(state, {game, source, screen: 'room', view: 'table', day: 'all', voteFocus: null, situationActor: null, resetFeed: true});
   render();
   window.scrollTo({top: 0});
+}
+
+async function ensureHumanView() {
+  const g = state.game;
+  if (!g?.human_seat || !humanLocked(g)) return;
+  if (String(g.perspective) !== String(g.human_seat)) await refresh();
 }
 
 /* ---------------------------------------------------------------- 渲染：总入口 */
@@ -138,6 +155,7 @@ function render() {
 
   if (state.view === 'table') {
     renderStage(g, replay, finished);
+    renderHuman(g, replay, finished);
     renderDock(g, replay, finished);
     renderSide(g, replay);
     renderSituation(g);
@@ -151,11 +169,13 @@ function render() {
 }
 
 function renderHead(g, replay, finished) {
-  const status = replay ? '档案回放' : finished ? '对局结束' : g.auto ? '自动对局中' : g.busy ? '生成行动中' : '对局进行中';
-  const live = !replay && !finished && (g.busy || g.auto);
+  const awaitingHuman = !replay && !finished && Boolean(g.human?.turn);
+  const status = replay ? '档案回放' : finished ? '对局结束' : awaitingHuman ? '轮到你行动' : g.auto ? '自动对局中' : g.busy ? '生成行动中' : '对局进行中';
+  const live = !replay && !finished && (g.busy || g.auto || awaitingHuman);
   $('#room-title').textContent = fmt.id(g.id);
   setHtml($('#room-chips'), html`
     <span class="chip ${live ? 'accent' : ''}" id="game-status">${status}</span>
+    ${g.human_seat ? html`<span class="chip accent">真人 ${g.human_seat} 号入座</span>` : ''}
     ${sourceChip(g)}
     <span class="chip">${g.ruleset === 'immersive' ? '沉浸模式' : '经典模式'}</span>
     <span class="chip">种子 ${g.seed}</span>
@@ -203,13 +223,16 @@ function renderStage(g, replay, finished) {
     god: '主持人全知视角：包含身份与私有行动；AI 玩家的输入不受此影响。',
   };
   const seat = g.players.find((p) => String(p.id) === state.perspective);
-  $('#view-hint').textContent = hints[state.perspective] || (seat ? `${seat.id}号 ${seat.name} 的视角：仅包含其身份与有权知道的信息。` : '');
+  $('#view-hint').textContent = humanLocked(g)
+    ? `真人入座对局：当前只显示你（${g.human_seat}号）的私有观察与公开记录；终局后再揭晓全部身份。`
+    : (hints[state.perspective] || (seat ? `${seat.id}号 ${seat.name} 的视角：仅包含其身份与有权知道的信息。` : ''));
 }
 
 function renderSeats(g, finished) {
   setHtml($('#players'), html`${g.players.map((p) => {
     const dead = p.alive === false;
-    const active = !finished && !dead && g.next_actor === p.id;
+    const humanActive = Boolean(g.human?.turn) && g.human.seat === p.id;
+    const active = !finished && !dead && (humanActive || (!g.human?.turn && g.next_actor === p.id));
     const role = p.role;
     let label;
     if (role) label = ROLE[role] + (dead ? '·出局' : '');
@@ -295,12 +318,14 @@ function renderDock(g, replay, finished) {
   const dock = $('#dock');
   dock.dataset.busy = String(Boolean(g.busy));
   dock.dataset.error = String(Boolean(g.error));
-  const glyph = replay ? 'archive' : finished ? 'check' : g.busy ? 'refresh' : g.phase === 'night' ? 'moon' : 'sun';
+  const glyph = replay ? 'archive' : finished ? 'check' : g.busy ? 'refresh' : g.human?.turn ? 'user' : g.phase === 'night' ? 'moon' : 'sun';
   $('#control-icon').innerHTML = icon(glyph, 20).text;
+  const humanTurn = !replay && !finished && Boolean(g.human?.turn);
   let title;
   if (replay) title = `回放 · 第 ${g.day} 天 · ${PHASE[g.phase]}`;
   else if (finished) title = WINNER[g.winner];
   else if (g.busy) title = g.next_actor ? `${g.next_actor}号正在${ACTION[g.next_action]}…` : '玩家正在进行秘密行动…';
+  else if (humanTurn) title = `轮到你行动：${ACTION[g.human.action]}`;
   else title = g.next_actor ? `等待 ${g.next_actor}号${ACTION[g.next_action]}` : '夜幕已降临，等待玩家行动';
   $('#control-title').textContent = title;
 
@@ -309,6 +334,7 @@ function renderDock(g, replay, finished) {
   let subtitle;
   if (replay) subtitle = '拖动进度条重现每一次决策；回放不消耗模型额度。';
   else if (finished) subtitle = '终局身份已公开，可在「复盘」查看真相与 AI 复盘。';
+  else if (humanTurn) subtitle = '在下方「你的行动」面板提交决定；你的操作不会调用模型。';
   else if (g.provider === 'demo') subtitle = '启发式程序驱动 · 无 API 调用 · 不代表大模型表现';
   else subtitle = [
     effort && `推理 ${effort}`,
@@ -324,8 +350,8 @@ function renderDock(g, replay, finished) {
   const idle = replay || finished;
   step.hidden = run.hidden = idle;
   $('#review-button').hidden = !finished || replay;
-  step.disabled = g.busy || state.pending;
-  run.disabled = (g.busy && !g.auto) || state.pending;
+  step.disabled = g.busy || state.pending || humanTurn;
+  run.disabled = (g.busy && !g.auto) || state.pending || humanTurn;
   step.innerHTML = html`${icon('step', 16)} ${g.error ? '重试当前行动' : '下一步'}`.text;
   run.innerHTML = html`${icon(g.auto ? 'pause' : 'play', 16)} ${g.auto ? '暂停自动' : '自动对局'}`.text;
 
@@ -342,8 +368,103 @@ function renderDock(g, replay, finished) {
   }
 }
 
+/* ---------------------------------------------------------------- 真人玩家面板 */
+function renderHuman(g, replay, finished) {
+  const panel = $('#human-panel');
+  const active = !replay && !finished && g.human_seat && g.human?.turn
+    && String(g.human.seat) === String(state.perspective) && g.human.observation;
+  if (!active) { panel.hidden = true; setHtml(panel, ''); return; }
+  panel.hidden = false;
+  const human = g.human;
+  const obs = human.observation;
+  const me = obs.self;
+  const role = me.role;
+  const checks = obs.private.checks || [];
+  const mates = obs.private.teammates || [];
+  const proposals = obs.private.wolf_proposals || [];
+  const questions = obs.interaction?.questions_for_you || [];
+  const aliveOthers = obs.alive.filter((id) => id !== me.id);
+  const immersive = obs.ruleset === 'immersive';
+  const details = [];
+  if (role === 'wolf') details.push(html`<span class="chip wolf">狼队友 ${mates.length ? mates.map((id) => `${id}号`).join('、') : '无'}</span>`);
+  if (role === 'seer' && checks.length) {
+    details.push(html`<span class="human-checks"><b>查验记录</b>${checks.map((c) => html`<span class="chip ${c.role === 'wolf' ? 'wolf' : 'good'}">第 ${c.day} 天 ${c.target}号 → ${c.role === 'wolf' ? '狼人' : '好人'}</span>`)}</span>`);
+  }
+  if (proposals.length) details.push(html`<span class="human-checks"><b>当夜队友提名</b>${proposals.map((p) => html`<span class="chip">${p.actor}号 → ${p.target}号</span>`)}</span>`);
+  if (obs.private.memory) details.push(html`<div class="human-memory"><b>你的私有记忆</b><p>${obs.private.memory}</p></div>`);
+  const questionBlock = questions.length ? html`<div class="human-questions"><b>对你的公开追问</b>${questions.map((q) => html`<p><span class="chip">${q.actor}号</span> ${q.question}</p>`)}</div>` : '';
+  const playerOptions = aliveOthers.map((id) => html`<option value="${id}">${id}号 ${g.players[id - 1].name}</option>`);
+  const targetField = (label) => human.legal_targets.length
+    ? html`<label class="field">${label}<select name="target" required>${human.legal_targets.map((id) => html`<option value="${id}">${id}号 ${g.players[id - 1].name}</option>`)}</select></label>`
+    : html`<label class="field">${label}<select name="target"><option value="">没有合法目标（提交空目标）</option></select></label>`;
+  const reasonField = html`<label class="field">简短理由（可选）<input type="text" name="reason" maxlength="300" placeholder="只进入本人及主持人记录，不公开给其他玩家"></label>`;
+  const memoryField = immersive
+    ? html`<label class="field">留给自己的短记忆（可选，不公开）<input type="text" name="memory" maxlength="500" placeholder="记录承诺、怀疑变化或下一步计划"></label>` : '';
+
+  let body;
+  if (human.action === 'speak') {
+    body = html`<form id="human-form" class="human-form">
+      <label class="field human-speech">公开发言
+        <textarea name="speech" required maxlength="800" rows="4" placeholder="结合公开信息与角色目标发言（80–200 字更自然）"></textarea>
+      </label>
+      ${immersive ? html`<div class="human-grid">
+        <label class="field">公开身份声明<select name="claim"><option value="undisclosed">不声明</option><option value="villager">自称村民</option><option value="seer">自称预言家</option></select></label>
+        <label class="field">本轮倾向投<select name="stance"><option value="">不给出倾向</option>${playerOptions}</select></label>
+        <label class="field">点名追问<select name="question_to"><option value="">不追问</option>${playerOptions}</select></label>
+      </div>
+      <label class="field">追问内容（选择追问对象时必填）<input type="text" name="question" maxlength="240" placeholder="向被点名的玩家提一个具体问题"></label>` : ''}
+      <div class="human-grid">${reasonField}${memoryField}</div>
+      <div class="human-actions"><button class="btn btn-primary" type="submit">${icon('arrow', 16)} 提交发言</button><span class="muted">${g.phase === 'defense' ? '这是平票 PK 辩护。' : '提交后由主持程序裁决并记录。'}</span></div>
+    </form>`;
+  } else {
+    const labels = {kill: '夜间提名袭击目标', inspect: '查验目标（仅你可见）', vote: '秘密投票对象（不可自投）'};
+    body = html`<form id="human-form" class="human-form">
+      ${targetField(labels[human.action] || '行动目标')}
+      <div class="human-grid">${reasonField}${memoryField}</div>
+      <div class="human-actions"><button class="btn btn-primary" type="submit">${icon('arrow', 16)} 提交行动</button><span class="muted">合法目标由主持程序校验；提交后不会调用模型。</span></div>
+    </form>`;
+  }
+  setHtml(panel, html`<div class="human-head">
+    <div><p class="eyebrow">Your seat · ${human.seat}号</p><h2 id="human-title">${me.name}<span class="chip ${role}">${icon(ROLE_ICON[role], 13)} ${ROLE[role]}</span></h2></div>
+    <div class="human-meta">${immersive ? '沉浸模式' : '经典模式'} · 第 ${obs.day} 天 · ${PHASE[g.phase]}</div>
+  </div>
+  <div class="human-info">${details}</div>
+  ${questionBlock}
+  ${body}`);
+}
+
+function buildHumanDecision(form, action, immersive) {
+  const fd = new FormData(form);
+  const decision = {};
+  if (action === 'speak') {
+    const speech = String(fd.get('speech') || '').trim();
+    if (!speech) throw new Error('请填写公开发言。');
+    decision.speech = speech;
+    if (immersive) {
+      decision.claim = String(fd.get('claim') || 'undisclosed');
+      const stance = String(fd.get('stance') || '');
+      decision.stance = stance ? Number(stance) : null;
+      const qto = String(fd.get('question_to') || '');
+      decision.question_to = qto ? Number(qto) : null;
+      const question = String(fd.get('question') || '').trim();
+      if (qto && !question) throw new Error('选择追问对象后请填写追问内容。');
+      if (!qto && question) throw new Error('填写追问内容前请选择追问对象。');
+      decision.question = qto ? question : '';
+    }
+  } else {
+    const target = String(fd.get('target') || '');
+    decision.target = target ? Number(target) : null;
+  }
+  const reason = String(fd.get('reason') || '').trim();
+  decision.reason = reason || '由人类玩家在网页提交。';
+  if (immersive) decision.memory = String(fd.get('memory') || '').trim();
+  return decision;
+}
+
 /* ---------------------------------------------------------------- 侧栏 */
 function renderSide(g, replay) {
+  const locked = humanLocked(g);
+  $('#perspective-bar').hidden = locked;
   $$('#perspective-bar [data-persp]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.persp === state.perspective)));
   const select = $('#perspective');
   setHtml(select, html`<option value="">玩家视角</option>${g.players.map((p) => html`<option value="${p.id}">${p.id}号 · ${g.lineup?.[p.id-1]?.label || p.name}</option>`)}`);
@@ -351,11 +472,13 @@ function renderSide(g, replay) {
   select.dataset.active = String(select.value !== '');
 
   const seat = g.players.find((p) => String(p.id) === state.perspective);
-  $('#persp-hint').textContent = state.perspective === 'public'
-    ? '公开视角：所有玩家都能看到的发言与结果。'
-    : state.perspective === 'god'
-      ? '全知视角：包含身份、夜间行动和每个玩家的决策依据。'
-      : `${seat.id}号 ${seat.name}${seat.role ? '（' + ROLE[seat.role] + '）' : ''}视角：自己的身份、私有信息与决策依据。`;
+  $('#persp-hint').textContent = locked
+    ? `真人入座：${g.human_seat}号（你）的视角，仅包含你的身份、私有信息与公开记录。`
+    : state.perspective === 'public'
+      ? '公开视角：所有玩家都能看到的发言与结果。'
+      : state.perspective === 'god'
+        ? '全知视角：包含身份、夜间行动和每个玩家的决策依据。'
+        : `${seat.id}号 ${seat.name}${seat.role ? '（' + ROLE[seat.role] + '）' : ''}视角：自己的身份、私有信息与决策依据。`;
 
   $$('.tabs [data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === state.tab)));
   if (state.day !== 'all' && Number(state.day) > g.day) state.day = 'all';
@@ -795,6 +918,10 @@ async function command(action) {
 
 async function setPerspective(value) {
   if (!state.game || state.perspective === value) return;
+  if (humanLocked(state.game) && value !== String(state.game.human_seat)) {
+    toast('人类对局进行中仅可查看本人视角，终局后再复盘。');
+    return;
+  }
   state.perspective = value;
   state.situationActor = null;
   state.resetFeed = true;
@@ -815,9 +942,15 @@ async function seek(cursor) {
 
 async function openArchive(id) {
   if (state.game?.busy || state.game?.auto) { toast('请先暂停并等待当前行动完成，再打开回放。'); return; }
-  const game = await api(`api/archives/${id}?perspective=${state.perspective}&cursor=0`);
+  let game;
+  try {
+    game = await api(`api/archives/${id}?perspective=${encodeURIComponent(state.perspective)}&cursor=0`);
+  } catch {
+    game = await api(`api/archives/${id}?perspective=public&cursor=0`);
+  }
   $('#archive-dialog').close();
   enterRoom(game, 'archives');
+  try { await ensureHumanView(); } catch (error) { toast(error.message, 'error'); }
 }
 async function resumeGame(id) {
   if (state.game?.busy || state.game?.auto) { toast('请先暂停并等待当前行动完成。'); return; }
@@ -825,6 +958,7 @@ async function resumeGame(id) {
   state.perspective = 'public';
   $('#archive-dialog').close();
   enterRoom(game, 'games');
+  try { await ensureHumanView(); } catch (error) { toast(error.message, 'error'); }
   toast('已恢复最后完成的行动。点击「下一步」或「自动对局」继续。');
 }
 
@@ -866,12 +1000,18 @@ const PROVIDER_NOTES = {
   openai: '启动服务前通过 WEREWOLF_BASE_URL / WEREWOLF_MODEL / WEREWOLF_API_KEY 环境变量配置；可能产生调用费用。',
 };
 $('#setup-form').addEventListener('change', (event) => {
-  if (event.target.name === 'provider' && event.target.value === 'arena') {
-    $('[name=strategy]').value = 'dramatic';
-    $('[name=rounds]').value = '2';
-    $('[name=ruleset][value=immersive]').checked = true;
+  const form = new FormData($('#setup-form'));
+  if (event.target.name === 'provider') {
+    const arena = event.target.value === 'arena';
+    if (arena) {
+      $('[name=strategy]').value = 'dramatic';
+      $('[name=rounds]').value = '2';
+      $('[name=ruleset][value=immersive]').checked = true;
+      $('[name=human_seat]').value = '';
+    }
+    $('[name=human_seat]').disabled = arena;
   }
-  $('#provider-note').textContent = PROVIDER_NOTES[new FormData($('#setup-form')).get('provider')];
+  $('#provider-note').textContent = PROVIDER_NOTES[form.get('provider')];
 });
 $('#setup-form').addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -879,14 +1019,19 @@ $('#setup-form').addEventListener('submit', async (event) => {
   button.disabled = true;
   $('#setup-error').textContent = '';
   const form = new FormData(event.target);
+  const humanSeat = form.get('human_seat');
   try {
     const game = await api('api/games', {
       provider: form.get('provider'), seed: Number(form.get('seed')), discussion_rounds: Number(form.get('rounds')),
       strategy: form.get('strategy'), ruleset: form.get('ruleset'),
+      human_seat: humanSeat ? Number(humanSeat) : null,
     });
-    state.perspective = 'public'; state.tab = 'events';
+    state.perspective = game.human_seat ? String(game.human_seat) : 'public'; state.tab = 'events';
     enterRoom(game, 'games');
-    toast('身份已分配。点击「下一步」逐步观察，或「自动对局」。');
+    if (game.human_seat) await ensureHumanView();
+    toast(game.human_seat
+      ? `已入座 ${game.human_seat} 号。轮到你时在「你的行动」面板提交决定。`
+      : '身份已分配。点击「下一步」逐步观察，或「自动对局」。');
   } catch (error) { $('#setup-error').textContent = error.message; }
   finally { button.disabled = false; }
 });
@@ -894,6 +1039,34 @@ $('#setup-form').addEventListener('submit', async (event) => {
 $('#step-button').addEventListener('click', () => command('step'));
 $('#run-button').addEventListener('click', () => command(state.game?.auto ? 'pause' : 'run'));
 $('#review-button').addEventListener('click', () => { state.view = 'review'; render(); });
+
+$('#human-panel').addEventListener('submit', async (event) => {
+  const form = event.target.closest('#human-form');
+  if (!form) return;
+  event.preventDefault();
+  if (!state.game || state.pending) return;
+  const game = state.game;
+  if (!game.human?.turn) { toast('当前不是你的回合。', 'error'); return; }
+  let decision;
+  try { decision = buildHumanDecision(form, game.human.action, game.ruleset === 'immersive'); }
+  catch (error) { toast(error.message, 'error'); return; }
+  const button = form.querySelector('button[type="submit"]');
+  state.pending = true;
+  if (button) button.disabled = true;
+  try {
+    await api(`api/games/${game.id}/human`, decision);
+    await refresh();
+    toast('你的行动已提交。');
+  } catch (error) {
+    toast(error.message, 'error');
+  } finally {
+    state.pending = false;
+    if (button?.isConnected) button.disabled = false;
+    if (state.screen === 'room' && state.view === 'table' && state.game) {
+      renderDock(state.game, state.source === 'archives', Boolean(state.game.winner));
+    }
+  }
+});
 $('#view-switch').addEventListener('click', (event) => {
   const b = event.target.closest('[data-view]');
   if (!b) return;
@@ -909,6 +1082,10 @@ $('#perspective').addEventListener('change', (event) => { if (event.target.value
 $('#players').addEventListener('click', (event) => {
   const seat = event.target.closest('[data-seat]');
   if (!seat) return;
+  if (state.game && humanLocked(state.game)) {
+    toast('人类对局进行中仅可查看本人视角，终局后再复盘。');
+    return;
+  }
   setPerspective(state.perspective === seat.dataset.seat ? 'public' : seat.dataset.seat);
 });
 const situationPanel = $('#situation-panel');
@@ -1006,7 +1183,9 @@ document.addEventListener('keydown', (event) => {
 /* ---------------------------------------------------------------- 轮询 */
 let polling = false;
 setInterval(async () => {
-  if (!state.game || state.source !== 'games' || !state.game.busy || polling) return;
+  if (!state.game || state.source !== 'games' || polling) return;
+  const waitingHuman = !state.game.winner && Boolean(state.game.human?.turn);
+  if (!state.game.busy && !waitingHuman) return;
   polling = true;
   try { await refresh(); } catch (error) { setConnection(false); } finally { polling = false; }
 }, 900);
@@ -1040,6 +1219,7 @@ async function init() {
     try {
       state.perspective = 'public';
       enterRoom(await api(`api/archives/${encodeURIComponent(requested)}?perspective=public&cursor=0`), 'archives');
+      await ensureHumanView();
     } catch (error) { toast(error.message, 'error'); render(); }
     return;
   }
@@ -1049,8 +1229,13 @@ async function init() {
       state.perspective = saved.perspective || 'public';
       let game, source = saved.source;
       try { game = await api(`api/${source}/${saved.id}?perspective=${state.perspective}${source === 'archives' ? '&cursor=' + saved.cursor : ''}`); }
-      catch { source = 'archives'; game = await api(`api/archives/${saved.id}?perspective=${state.perspective}`); }
+      catch {
+        state.perspective = 'public';
+        try { game = await api(`api/${source}/${saved.id}?perspective=public${source === 'archives' ? '&cursor=' + saved.cursor : ''}`); }
+        catch { source = 'archives'; game = await api(`api/archives/${saved.id}?perspective=public`); }
+      }
       enterRoom(game, source);
+      try { await ensureHumanView(); } catch (error) { toast(error.message, 'error'); }
       return;
     }
   } catch {

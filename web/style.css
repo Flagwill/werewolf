@@ -144,6 +144,12 @@ input[type="number"], input[type="text"], select {
   height: 40px; width: 100%; min-width: 0; padding: 0 12px;
   background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 9px; color: var(--text);
 }
+textarea {
+  width: 100%; min-width: 0; padding: 9px 12px;
+  background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 9px; color: var(--text);
+  line-height: 1.55; resize: vertical;
+}
+textarea:focus { border-color: var(--accent); }
 select { appearance: none; padding-right: 32px; background-image: linear-gradient(45deg, transparent 50%, var(--text-3) 50%), linear-gradient(135deg, var(--text-3) 50%, transparent 50%); background-position: calc(100% - 17px) 17px, calc(100% - 12px) 17px; background-size: 5px 5px; background-repeat: no-repeat; }
 input:focus, select:focus { border-color: var(--accent); }
 .input-group { display: flex; gap: 6px; align-items: center; }
@@ -235,6 +241,8 @@ progress.lead::-moz-progress-bar { background: var(--warn); }
 .resume-card span { font-size: 13px; color: var(--text-3); }
 .setup { display: grid; gap: 18px; }
 .recent { position: sticky; top: 76px; }
+.small-note { font-size: 12px; line-height: 1.5; margin-top: 6px; }
+.human-seat-field { max-width: 360px; }
 
 /* 档案列表 */
 .archive-list { display: grid; gap: 8px; }
@@ -327,6 +335,22 @@ progress.lead::-moz-progress-bar { background: var(--warn); }
 @keyframes pulse { 0% { transform: scale(.9); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
 
 .legend { text-align: center; font-size: 12.5px; color: var(--text-3); min-height: 1.4em; }
+
+/* 真人玩家行动面板 */
+.human-panel { display: grid; gap: 12px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 8%, var(--surface-2)); border-radius: 12px; min-width: 0; }
+.human-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.human-head h2 { font-size: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+.human-meta { font-size: 12px; color: var(--text-3); white-space: nowrap; }
+.human-info { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.human-checks { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--text-2); }
+.human-memory, .human-questions { font-size: 13px; color: var(--text-2); background: var(--surface); border: 1px dashed var(--line-strong); border-radius: 9px; padding: 9px 12px; }
+.human-memory p, .human-questions p { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.human-form { display: grid; gap: 10px; }
+.human-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.human-speech textarea { min-height: 110px; }
+.human-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.human-actions .muted { font-size: 12.5px; }
+.human-wait { font-size: 13px; color: var(--text-2); }
 
 /* 控制台 */
 .dock { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 14px 16px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; }
@@ -566,6 +590,9 @@ button.vote-card { cursor: pointer; }
   .situation-pick select { flex: 1; min-width: 0; }
   .situation-event-list { grid-template-columns: 1fr; max-height: 240px; }
   .situation-chart-head { align-items: flex-start; }
+  .human-panel { padding: 12px; }
+  .human-grid { grid-template-columns: 1fr; }
+  .human-meta { white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }

@@ -116,7 +116,11 @@ def validate_decision(value: dict, observation: dict) -> dict:
     result = {"target": target if action != "speak" else None, "speech": speech.strip()[:800], "reason": reason[:300], "suspicions": beliefs}
     if observation.get("ruleset") == "immersive":
         memory = value.get("memory", "")
-        result["memory"] = memory[:500] if isinstance(memory, str) else ""
+        if memory is None:
+            memory = ""
+        if not isinstance(memory, str):
+            raise ModelError("私有记忆格式错误，状态未推进。")
+        result["memory"] = memory[:500]
         if action == "speak":
             claim = value.get("claim", "undisclosed")
             if claim is None:

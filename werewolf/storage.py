@@ -137,13 +137,20 @@ class RecordedAgent:
         self.parameters = archive.get("snapshot", {}).get("generation")
         self.current = {}
 
-    def decide(self, observation: dict) -> dict:
+    def _next_record(self, observation: dict) -> dict:
         decision = next(self.decisions)
         self.position += 1
         self.current = decision
         if decision["actor"] != observation["self"]["id"] or decision["action"] != observation["action"]:
             raise ValueError("回放记录与规则版本不兼容。")
         return decision
+
+    def decide(self, observation: dict) -> dict:
+        return self._next_record(observation)
+
+    def consume_human(self, observation: dict) -> dict:
+        """Advance the recorded cursor for a human-seat decision without calling a model."""
+        return self._next_record(observation)
 
     def learning_context(self, actor, role):
         if self.position < len(self.records):
@@ -163,8 +170,11 @@ class RecordedAgent:
 def replay(archive: dict, cursor: int | None = None) -> Game:
     total = len(archive["snapshot"]["audits"])
     cursor = total if cursor is None else max(0, min(cursor, total))
+    snapshot = archive["snapshot"]
     agent = RecordedAgent(archive)
-    game = Game(agent, archive["seed"], archive["discussion_rounds"], archive["strategy"], archive["snapshot"].get("ruleset", "classic"))
+    human_seat = snapshot.get("human_seat")
+    game = Game(agent, archive["seed"], archive["discussion_rounds"], archive["strategy"],
+                snapshot.get("ruleset", "classic"), human_seat=human_seat)
     game.state.update(id=archive["id"], created_at=archive["created_at"])
     if "learning" in archive["snapshot"]:
         game.state["learning"] = archive["snapshot"]["learning"].copy()
@@ -187,7 +197,12 @@ def replay(archive: dict, cursor: int | None = None) -> Game:
         game.state["interruptions"] = [i for i in archive["snapshot"]["interruptions"]
                                        if i["index"] <= cursor or cursor == total]
     for _ in range(cursor):
-        game.step()
+        if game.is_human_turn():
+            actor = game.state["queue"][0]
+            observation = game.observation(actor)
+            game.step(agent.consume_human(observation), human=True)
+        else:
+            game.step()
     return game
 
 
@@ -209,6 +224,8 @@ class ArchiveStore:
                     continue
                 results[archive["id"]] = {k: archive[k] for k in ("id", "created_at", "seed", "provider", "model", "day", "winner", "decisions")}
                 results[archive["id"]].update(ruleset=archive["snapshot"].get("ruleset", "classic"), generation=archive.get("generation"))
+                if archive["snapshot"].get("human_seat") is not None:
+                    results[archive["id"]]["human_seat"] = archive["snapshot"]["human_seat"]
             except (OSError, ValueError, KeyError, TypeError):
                 continue
         return sorted(results.values(), key=lambda x: x["created_at"], reverse=True)

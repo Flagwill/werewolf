@@ -19,7 +19,7 @@ from playwright.sync_api import sync_playwright, expect
 from werewolf.arena import read_lineup
 from werewolf.provider import ProviderConfig
 from werewolf.server import Application, handler_for
-from werewolf.storage import ArchiveStore, ROOT
+from werewolf.storage import ArchiveStore, ROOT, replay
 
 
 def verify_badges(page, base, game_id):
@@ -27,6 +27,7 @@ def verify_badges(page, base, game_id):
     page.locator("#new-button").click()
     page.locator("input[name=provider][value=arena]").check()
     expect(page.locator("[name=strategy]")).to_have_value("dramatic")
+    expect(page.locator("[name=human_seat]")).to_be_disabled()
     with patch.object(ProviderConfig, "magpie", side_effect=lambda source, model, **opts:
                       ProviderConfig("https://offline.invalid", model, "", **opts)):
         with page.expect_response(lambda r: r.url.endswith("/api/games") and r.request.method == "POST") as created:
@@ -298,6 +299,109 @@ def main(no_model):
                 expect(page.locator('#replay-bar')).to_be_visible()
                 expect(page.locator('.seat-role-badge.wolf')).to_have_count(0)
                 verify_badges(page, f"http://127.0.0.1:{server.server_port}", immersive_id)
+
+                # Human seat flow: offline demo, immersive, perspective lock, reload, UI actions, finish and replay.
+                page.set_viewport_size({"width": 1440, "height": 1100})
+                page.locator('#new-button').click()
+                expect(page.locator('#lobby')).to_be_visible()
+                page.locator('input[name=provider][value=demo]').check()
+                page.locator('input[name=ruleset][value=immersive]').check()
+                page.locator('[name=rounds]').select_option('2')
+                page.locator('#seed-input').fill('42')
+                page.locator('[name=human_seat]').select_option('4')
+                with page.expect_response(lambda response: response.url.endswith('/api/games') and response.request.method == 'POST') as created:
+                    page.locator('#create-button').click()
+                human_id = created.value.json()['id']
+                expect(page.locator('#room')).to_be_visible()
+                expect(page.locator('#room-chips')).to_contain_text('真人 4 号入座')
+                expect(page.locator('#perspective-bar')).to_be_hidden()
+                expect(page.locator('.seat-role-badge')).to_have_count(1)
+                expect(page.locator('.seat[data-seat="4"] .seat-role-badge.villager')).to_have_count(1)
+                expect(page.locator('[data-persp=god]')).to_be_hidden()
+                page.locator('.seat[data-seat="5"]').click()
+                expect(page.locator('.seat[data-seat="4"]')).to_have_attribute('aria-pressed', 'true')
+                expect(page.locator('.seat[data-seat="5"]')).to_have_attribute('aria-pressed', 'false')
+                import urllib.error
+                import urllib.request
+                try:
+                    urllib.request.urlopen(f"http://127.0.0.1:{server.server_port}/api/games/{human_id}?perspective=god")
+                    raise AssertionError("live human game allowed god perspective")
+                except urllib.error.HTTPError as error:
+                    assert error.code == 400
+                page.locator('#run-button').click()
+                expect(page.locator('#human-panel')).to_be_visible(timeout=15000)
+                expect(page.locator('#game-status')).to_have_text('轮到你行动')
+                expect(page.locator('#step-button')).to_be_disabled()
+                expect(page.locator('#run-button')).to_be_disabled()
+                expect(page.locator('.human-meta')).to_contain_text('白天讨论')
+                assert 'undefined' not in page.locator('.human-panel').inner_text()
+                page.reload(wait_until='networkidle')
+                expect(page.locator('#human-panel')).to_be_visible()
+                expect(page.locator('#perspective-bar')).to_be_hidden()
+                expect(page.locator('.seat-role-badge')).to_have_count(1)
+                expect(page.locator('.human-meta')).to_contain_text('白天讨论')
+                page.locator('#human-panel textarea[name=speech]').fill('我是4号村民，先回应公开质疑并给出我的判断。')
+                page.locator('#human-panel select[name=claim]').select_option('villager')
+                page.locator('#human-panel select[name=stance]').select_option('2')
+                page.locator('#human-panel select[name=question_to]').select_option('2')
+                page.locator('#human-panel input[name=question]').fill('你如何解释自己的提名？')
+                page.locator('#human-panel input[name=reason]').fill('本人依据公开信息决定')
+                human_marker = '记住先观察2号的回应，不盲目跟票。'
+                page.locator('#human-panel input[name=memory]').fill(human_marker)
+                before_decisions = int(page.locator('#decision-count').inner_text().split()[0])
+                with page.expect_response(lambda response: response.url.endswith(f'/api/games/{human_id}/human') and response.request.method == 'POST') as submitted:
+                    page.locator('#human-panel button[type=submit]').click()
+                assert submitted.value.status == 202
+                wait_human = r"""(min) => {
+                  const text = document.querySelector('#game-status')?.textContent || '';
+                  const count = Number((document.querySelector('#decision-count')?.textContent || '0').match(/\d+/)?.[0] || 0);
+                  const panel = document.querySelector('#human-panel');
+                  return count >= min && (text === '对局结束' || (text === '轮到你行动' && panel && !panel.hidden));
+                }"""
+                page.wait_for_function(wait_human, arg=before_decisions + 1, timeout=30000)
+                expect(page.locator('.human-memory')).to_contain_text(human_marker)
+                expect(page.locator('#toast')).to_be_visible()
+                page.screenshot(path=str(artifacts/'08-human-live-desktop.png'), full_page=True, animations='disabled')
+                with page.expect_download() as downloaded:
+                    page.locator('#export-button').click()
+                own_export = json.loads(Path(downloaded.value.path()).read_text())
+                assert own_export['human_seat'] == 4 and 'snapshot' not in own_export
+                assert all('role' not in p for p in own_export['players'] if p['id'] != 4)
+                page.set_viewport_size({"width": 390, "height": 844})
+                page.locator('#toast').wait_for(state='hidden', timeout=6000)
+                page.screenshot(path=str(artifacts/'09-human-live-mobile.png'), full_page=True, animations='disabled')
+                assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth'), 'Human panel mobile overflow'
+                page.set_viewport_size({"width": 1440, "height": 1100})
+                for _ in range(12):
+                    if page.locator('#game-status').inner_text() == '对局结束':
+                        break
+                    expect(page.locator('#human-panel')).to_be_visible(timeout=30000)
+                    count_before = int(page.locator('#decision-count').inner_text().split()[0])
+                    if page.locator('#human-panel textarea[name=speech]').count():
+                        page.locator('#human-panel textarea[name=speech]').fill('我是4号，结合公开信息继续给出本轮判断。')
+                    with page.expect_response(lambda response: response.url.endswith(f'/api/games/{human_id}/human') and response.request.method == 'POST') as submitted:
+                        page.locator('#human-panel button[type=submit]').click()
+                    assert submitted.value.status == 202
+                    page.wait_for_function(wait_human, arg=count_before + 1, timeout=30000)
+                expect(page.locator('#game-status')).to_have_text('对局结束')
+                expect(page.locator('#view-switch')).to_be_visible()
+                expect(page.locator('#perspective-bar')).to_be_visible()
+                expect(page.locator('#human-panel')).to_be_hidden()
+                page.locator('[data-persp=god]').click()
+                expect(page.locator('.seat-role-badge')).to_have_count(6)
+                with page.expect_download() as downloaded:
+                    page.locator('#export-button').click()
+                human_god = json.loads(Path(downloaded.value.path()).read_text())
+                assert human_god['snapshot']['human_seat'] == 4
+                assert any(a.get('source') == 'human' for a in human_god['snapshot']['audits'])
+                assert all(a.get('generation') == {'source': 'human'} for a in human_god['snapshot']['audits'] if a.get('source') == 'human')
+                assert all('observation' not in a for a in own_export['audits'])
+                assert replay(human_god).state == human_god['snapshot']
+                page.locator('#archive-nav').click()
+                expect(page.locator('#archive-dialog')).to_be_visible()
+                expect(page.locator(f'#archive-list .archive-item:has([data-archive="{human_id}"])')).to_contain_text('真人 4 号入座')
+                page.locator('#archive-dialog [data-close]').click()
+                page.screenshot(path=str(artifacts/'10-human-finished.png'), full_page=True, animations='disabled')
                 assert not errors, '\n'.join(errors)
 
                 # Reverse-proxy subpath mode: same UI and API under /werewolf/.
@@ -347,7 +451,7 @@ def main(no_model):
                     sub_temp.cleanup()
                 no_model.assert_not_called()
                 browser.close()
-                print('PASS: arena badges on offline replay, legacy examples, classic + immersive games, agent review, 18-game learning experiment (explicit offline), memories, frozen evaluation, export, archive links, cached reload and 390px layout; /werewolf subpath assets, navigation and API; no browser errors, 404s or external model requests.')
+                print('PASS: arena badges on offline replay, legacy examples, classic + immersive games, human-seat live flow with lock/reload/actions/replay, agent review, 18-game learning experiment (explicit offline), memories, frozen evaluation, export, archive links, cached reload and 390px layout; /werewolf subpath assets, navigation and API; no browser errors, 404s or external model requests.')
         finally:
             server.shutdown()
             server.server_close()

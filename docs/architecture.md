@@ -45,12 +45,13 @@ CLI 每行动保存；失败记录可用 `--resume` 继续。完整档案保留�
 | 方法/路径 | 输入 | 结果 |
 |---|---|---|
 | GET `/api/config` | — | 本机 Myai 配置是否可读、模型名；不检查余额，不返回密钥 |
-| POST `/api/games` | `provider: demo/myai/openai`, `seed`, `discussion_rounds: 1/2`, `strategy: standard/dramatic` | 201，公开初始状态 |
+| POST `/api/games` | `provider: demo/myai/openai/arena`, `seed`, `discussion_rounds: 1/2`, `strategy: standard/dramatic`, 可选 `human_seat: 1…6`（arena 不支持） | 201，公开初始状态；含真人座位时初始公开视图不泄露角色 |
 | GET `/api/games/{id}` | `perspective: public/god/1…6` | 过滤视图与 busy/auto/error |
-| POST `/api/games/{id}/action` | `action: step/run/pause` | 202，操作已接受；轮询 GET 查看完成结果 |
+| POST `/api/games/{id}/action` | `action: step/run/pause` | 202，操作已接受；轮询 GET 查看完成结果；人类回合拒绝推进 |
+| POST `/api/games/{id}/human` | 人类行动的合法 JSON 字段（与 AI 行动同 schema） | 202，校验并保存一次人类决定，不调用模型；非法或非人类回合 400 |
 | GET `/api/games/{id}/export` | 同上视角 | JSON 下载；god 含可重放 snapshot |
 | GET `/api/archives` | — | 本机与内置档案摘要 |
-| GET `/api/archives/{id}` | `perspective`, `cursor: 决策数` | 在指定决策时刻重建的视图 |
+| GET `/api/archives/{id}` | `perspective`, `cursor: 决策数` | 在指定决策时刻重建的视图；进行中人类对局仅允许 `public` 或本人座位 |
 | GET `/api/archives/{id}/export` | 同上 | 指定时刻/视角的导出 |
 
 参数错误 400，跨站浏览器写操作 403，对局不存在 404，保存创建失败 500。其他静态路径按白名单提供，模型生成文字在网页中作为纯文本展示。
@@ -93,6 +94,16 @@ MiniMax 请求配置由 ProviderConfig.generation 统一生成，所有阶段 re
 - 服务端静态资源改为显式白名单 `STATIC_ASSETS`（`/` 与 `/lab` 两个页面 + 列表内文件），其它路径一律 404；API 与路由未改变。
 - 路由：`/` 对局室（`?archive=ID` 直接回放，`#archives` 打开档案），`/lab?experiment=ID` 实验室。本地存储仅保存主题与当前对局的 id/视角/进度。
 - 对局室新增「局势脉搏」面板：用当前视角可见的 `audits[].suspicions` 绘制 SVG 怀疑度折线，并标记自称预言家、追问、立场变化、放逐票型、票型与发言倾向不一致、出局、PK/复投和终局等关键事件；标记点击后复用 `showEvidence` 跳到对应事件并高亮。公开视角不显示任何怀疑度（`game.view()` 已清空 audits），玩家视角只显示本人，全知视角可选择任一玩家。折线是玩家自报分数，不是客观概率；面板只使用已按视角过滤的接口数据，不新增私有导出字段，也不使用内联样式。
+
+## v2.4 真人入座（一名真人与五个 AI）
+
+`Game` 增加可选 `human_seat`（1–6 的整数；未设置时保持原六 AI 模式，电子斗蛐蛐/arena 拒绝）。`human_seat` 写入 `Game.state` 与完整档案 snapshot，随现有原子保存和重放机制持久化。
+
+- **人类回合**：`Game.is_human_turn()` 判断当前行动者是否人类座位。轮到人类时，Session 的自动/单步命令不会调用 `agent.decide()`，自动对局在轮次边界暂停并记住是否从 `run` 进入（`auto_after_human`）；人类提交后按需自动续跑。`Game.step(decision, human=True)` 与 `Session.human_action()` 只在人类回合接受显式决定，经同一个 `validate_decision()` 校验（含沉浸模式 `speak` 字段与私有记忆非字符串拒绝），在副本上推进、原子保存成功后才替换当前状态；非法字段、非法目标、空白/超长发言或非本人回合均返回错误且不推进。人类审计记录 `source="human"`、`generation={"source":"human"}`，不调用模型也不伪造模型用量。
+- **信息隔离**：`Game.observation(human_seat)` 仍只包含本人角色、本人查验/狼队友/队友当夜提案、公开历史与本人历史行动；前端行动面板只使用该 observation。`Game.view()` 仅在本人视角或 `god` 视角附带 `human` 结构，并且只在轮到人类时构造 observation；其他座位和公开视图不继承人类私有信息。`server.ensure_human_perspective()` 对进行中的人类对局拒绝 `god`、其他座位视角、`GET`/`POST` 导出和实时档案回放/复盘入口；服务端仅保留 `public` 与本人座位两个安全视角（公开视图本身不含身份、私有事件与私有审计），网页端在终局前隐藏视角切换并锁定为本人座位。终局后所有视角、导出与复盘解锁。
+- **续局与回放**：每步（包括等待人类行动的空档）均已保存到原档案；刷新直接读取会话，服务重启后可由档案接口恢复或由网页「继续」重新建立 Session，下一人类行动继续写入。`storage.replay()` 通过 `RecordedAgent.consume_human()` 推进本人已保存决定，不调用模型；失败/异常 dump 保留原断点。网页大厅显示真人座位，档案与回放卡显示「真人 n 号入座」，人类对局导出中的 `human_seat` 与审计来源可离线核验。
+- **前端**：大厅增加可选真人座位选择（arena 时禁用并清空）；对局室底部新增 `#human-panel`，按 `human.action` 渲染发言（沉浸模式的公开身份声明、投票倾向、点名追问、私有记忆）、夜间击杀、预言家查验或秘密投票表单；`buildHumanDecision()` 先做本地必填校验，再由服务端权威校验。对局状态显示「轮到你行动」，禁用「下一步/自动对局」；刷新、恢复缓存、键盘/座位点击均服从视角锁定。所有输出仍经自动转义 `html`，CSP 不放宽。
+- **默认 Myai 五 AI**：`provider=myai` 时除人类座位外仍由 `LLMAgent` 使用 `ProviderConfig.load("myai")` 生成，保持 `minimax-code-global/MiniMax-M3.1-Flash`、`reasoning_effort=max`、`max_tokens=32768`、超时 `300s`；人类回合不会触发该 provider。
 
 ## 多模型竞技
 

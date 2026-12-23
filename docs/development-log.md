@@ -97,3 +97,11 @@
 - 对局 `fcb2e9f7537a` 完成 18 个行动、27 个事件。首夜 3、5 号狼人共同袭击 1 号，4 号预言家查验 2 号金水。白天 3 号狼人悍跳预言家给队友 5 号发金水，4 号真预言家立即对跳，5 号配合施压。最终 4 号以 4–1 被放逐，狼人阵营获胜。
 - 共 23 次请求、累计 440.00 秒，已报告输入 49,367、输出 32,188、合计 88,902 tokens。5 次未返回用量的请求包括 1 次沙箱本地 DNS 阻断与 4 次 `micu-4` 上游 HTTP 502。经 Magpie 极小探测和端口错误分类确认上游故障，恢复后从原发言断点续跑，未重发已提交行动。Google Gemini 4 次调用回报的总量比输入加输出多 7,347 tokens，按原始字段保留。未启动赛后 AI 复盘。
 - 只读脚本生成 `artifacts/cs0502-arena-02-transcript.md`、`-ppt.md` 与 `-ppt.json`；终局票型图由本机离线回放界面截取。经授权将完整档案、实录、战报与截图作为固定样例发布到 `examples/` 与 `docs/images/`，本机 `data/` 和 `artifacts/` 继续忽略。
+## 2026-12-23 · 真人入座（一名真人与五名 AI）
+
+- 在现有 Game/Session/HTTP/Web 架构上增加可选 `human_seat`（1–6，最多一名真人，写入状态与档案 snapshot；电子斗蛐蛐/arena 拒绝）。`provider=myai` 时其余五席默认使用 `minimax-code-global/MiniMax-M3.1-Flash`，保持 `reasoning_effort=max`、`max_tokens=32768`、对局超时 300 秒。
+- 人类回合绝不调用模型：`Game.is_human_turn()`、`Game.step(decision, human=True)` 与 `Session.human_action()` 只接受显式决定，复用 `validate_decision()` 校验（并拒绝非字符串 `memory`），非法行动不推进；自动对局在人类回合并暂停并记录 `auto_after_human`，合法提交后可按原意图续跑。
+- 信息边界：`Game.observation(human_seat)` 只含本人角色/私有查验/狼队友/短期记忆与公开历史；`Game.view()` 仅在本人或主持人视角提供人类结构。`ensure_human_perspective()` 在人类对局进行中拒绝 `god`、其他座位视角、实时导出与复盘，仅允许 `public` 与本人视角；终局后解锁。公开视角不含身份、私有事件或私有审计。
+- 网页大厅增加真人座位选择；对局室新增人类行动面板，覆盖沉浸模式发言（声明/立场/追问/私有记忆）、夜间击杀、预言家查验与秘密投票；前端锁定本人视角并禁用人类回合的推进按钮，支持刷新与服务重启后从档案继续。人类审计记录 `source="human"`、`generation={"source":"human"}`，不伪造模型用量。
+- 存储通过 `RecordedAgent.consume_human()` 在 `replay()` 中精确重放人类决定；旧无 `human_seat` 档案兼容。浏览器离线冒烟新增完整人类对局（锁定视角、刷新、提交、导出过滤、390px、终局解锁、全知导出与回放）。
+- 本地验证：`unittest discover` 98 项通过（新增 `tests/test_human.py` 12 项）、compileall、JS 语法检查、`scripts/browser_smoke.py` 通过；未调用真实模型。部署到 `ali` 与最终真人实局状态见 [验证记录](validation.md)。

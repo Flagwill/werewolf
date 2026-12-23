@@ -18,8 +18,8 @@
   <section id="lobby" class="lobby" aria-labelledby="lobby-title">
     <div class="lobby-intro">
       <p class="eyebrow">Multi-agent social deduction</p>
-      <h1 id="lobby-title">六个智能体，<br><em>各怀心事。</em></h1>
-      <p class="lead">2 狼人 · 1 预言家 · 3 村民。每位玩家只能读到自己有权知道的信息，主持程序负责全部规则裁决。</p>
+      <h1 id="lobby-title">六个玩家，<br><em>各怀心事。</em></h1>
+      <p class="lead">2 狼人 · 1 预言家 · 3 村民。默认六名 AI 玩家，也可由一名真人入座与五个 AI 同桌；每位玩家只能读到自己有权知道的信息，主持程序负责全部规则裁决。</p>
       <ul class="facts">
         <li><b>信息隔离</b><span>每次行动单独请求，不共享会话</span></li>
         <li><b>全程可回放</b><span>每个决策存档，回放不消耗额度</span></li>
@@ -47,6 +47,22 @@
           <label class="choice"><input type="radio" name="ruleset" value="immersive" checked><span class="choice-body"><b>沉浸模式</b><small>点名追问 · 第二轮反向回应 · 平票 PK</small></span></label>
           <label class="choice"><input type="radio" name="ruleset" value="classic"><span class="choice-body"><b>经典模式</b><small>按座位讨论 · 平票直接复投</small></span></label>
         </div>
+      </fieldset>
+
+      <fieldset class="field-group">
+        <legend>真人入座（可选）</legend>
+        <label class="field human-seat-field">由你操作的座位
+          <select name="human_seat" id="human-seat">
+            <option value="">六席全由 AI 控制</option>
+            <option value="1">1号 · 林序（你操作）</option>
+            <option value="2">2号 · 沈雾（你操作）</option>
+            <option value="3">3号 · 陆白（你操作）</option>
+            <option value="4">4号 · 许星（你操作）</option>
+            <option value="5">5号 · 江野（你操作）</option>
+            <option value="6">6号 · 苏青（你操作）</option>
+          </select>
+        </label>
+        <p class="muted small-note" id="human-seat-note">选择后，该座位由你在网页提交行动，其余五席由所选驱动控制；轮到你的回合会暂停自动对局并显示你的私有观察。电子斗蛐蛐不支持真人入座。</p>
       </fieldset>
 
       <div class="field-row">
@@ -113,6 +129,8 @@
           </div>
         </div>
         <p class="legend" id="view-hint"></p>
+
+        <section id="human-panel" class="human-panel" aria-labelledby="human-title" hidden></section>
 
         <div class="dock" id="dock">
           <div class="dock-status" aria-live="polite">

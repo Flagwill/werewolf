@@ -82,6 +82,16 @@ def make_agent(provider: str, lineup=None):
     return LLMAgent(ChatProvider(ProviderConfig.load(provider)), provider)
 
 
+def ensure_human_perspective(state: dict, perspective: str, *, finished: bool | None = None) -> None:
+    """Keep a human seat from peeking at hidden roles while its game is live."""
+    if perspective not in ("public", "god", "1", "2", "3", "4", "5", "6"):
+        raise ValueError("无效观察视角。")
+    seat = state.get("human_seat")
+    done = bool(state["winner"]) if finished is None else finished
+    if seat is not None and not done and perspective not in ("public", str(seat)):
+        raise ValueError("人类对局进行中仅可查看本人视角，终局后再复盘。")
+
+
 def restore_game(archive):
     state = archive["snapshot"]
     if "learning" in state:
@@ -121,6 +131,7 @@ class Session:
         self.lock = threading.RLock()
         self.busy = False
         self.auto = False
+        self.auto_after_human = False
         self.error = None
         self.pause_requested = False
         self.action_started_at = None
@@ -134,6 +145,7 @@ class Session:
 
     def view(self, perspective: str) -> dict:
         with self.lock:
+            ensure_human_perspective(self.game.state, perspective)
             waited = round(time.monotonic() - self.action_started_at) if self.busy and self.action_started_at else 0
             return self.game.view(perspective) | {"busy": self.busy, "auto": self.auto, "error": self.error, "waiting_seconds": waited}
 
@@ -142,6 +154,7 @@ class Session:
             if action == "pause":
                 self.pause_requested = True
                 self.auto = False
+                self.auto_after_human = False
                 return
             if action not in ("step", "run"):
                 raise ValueError("未知操作。")
@@ -149,11 +162,39 @@ class Session:
                 raise ValueError("当前行动正在生成，请稍候。")
             if self.game.state["winner"]:
                 raise ValueError("对局已结束，请新建对局或查看回放。")
+            if self.game.is_human_turn():
+                raise ValueError("轮到人类玩家行动，请在行动面板提交你的决定。")
             self.busy = True
             self.pause_requested = False
             self.auto = action == "run"
+            self.auto_after_human = False
             self.error = None
             threading.Thread(target=self._work, daemon=True).start()
+
+    def human_action(self, decision: dict) -> None:
+        """Validate and commit one explicit human-seat decision, never calling a model."""
+        with self.lock:
+            if self.busy:
+                raise ValueError("当前行动正在生成，请稍候。")
+            if self.game.state["winner"]:
+                raise ValueError("对局已结束，请新建对局或查看回放。")
+            if self.game.state.get("human_seat") is None:
+                raise ValueError("该对局没有人类座位。")
+            if not self.game.is_human_turn():
+                raise ValueError("当前不是人类玩家的回合。")
+            working = Game.restore(self.game.agent, self.game.state)
+            working.step(decision, human=True)
+            self.store.save(working)
+            self.game = working
+            self.error = None
+            resume_auto = self.auto_after_human and not working.state["winner"]
+            self.auto_after_human = False
+            if resume_auto:
+                self.busy = True
+                self.auto = True
+                self.pause_requested = False
+                self.action_started_at = time.monotonic()
+                threading.Thread(target=self._work, daemon=True).start()
 
     def _stop(self):
         if self.pause_requested and self.game.agent.mode == "arena" and not self.game.state["winner"]:
@@ -166,6 +207,10 @@ class Session:
     def _work(self) -> None:
         while True:
             with self.lock:
+                if self.game.is_human_turn():
+                    self.auto_after_human = self.auto
+                    self._stop()
+                    return
                 working = Game.restore(self.game.agent, self.game.state)
                 self.action_started_at = time.monotonic()
             try:
@@ -191,6 +236,10 @@ class Session:
                 if not self.auto or self.game.state["winner"]:
                     self._stop()
                     return
+                if self.game.is_human_turn():
+                    self.auto_after_human = True
+                    self._stop()
+                    return
             time.sleep(0.35)
             with self.lock:
                 if not self.auto:
@@ -209,7 +258,8 @@ class Application:
     def create(self, data: dict) -> Session:
         agent = make_agent(data.get("provider", "demo"), data.get("lineup"))
         game = Game(agent, data.get("seed", 42), data.get("discussion_rounds", 2),
-                    data.get("strategy", "standard"), data.get("ruleset", "immersive"))
+                    data.get("strategy", "standard"), data.get("ruleset", "immersive"),
+                    human_seat=data.get("human_seat"))
         session = Session(game, self.store)
         self.sessions[session.game.state["id"]] = session
         return session
@@ -337,6 +387,7 @@ def handler_for(application: Application, base_path: str = "", allowed_origins=N
                 game_id = path[2]
                 if path[1] == "archives":
                     archive = application.store.load(game_id)
+                    ensure_human_perspective(archive["snapshot"], perspective, finished=bool(archive["winner"]))
                     cursor = int(query["cursor"][0]) if "cursor" in query else None
                     game = replay(archive, cursor)
                     view = game.view(perspective) | {"replay": True, "total_decisions": archive["decisions"], "can_resume": not bool(archive["winner"]), "busy": False, "auto": False, "error": None}
@@ -348,6 +399,11 @@ def handler_for(application: Application, base_path: str = "", allowed_origins=N
                     if path[3] != "export":
                         raise KeyError()
                     with (session.lock if path[1] == "games" else threading.RLock()):
+                        if path[1] == "games":
+                            game = session.game
+                            ensure_human_perspective(game.state, perspective)
+                        else:
+                            ensure_human_perspective(archive["snapshot"], perspective, finished=bool(archive["winner"]))
                         self.send(200, game.export(perspective), download=f"werewolf-{game_id}-{perspective}.json")
                 else:
                     self.send(200, view)
@@ -413,6 +469,10 @@ def handler_for(application: Application, base_path: str = "", allowed_origins=N
                 elif len(path) == 4 and path[:2] == ["api", "games"] and path[3] == "action":
                     session = application.sessions[path[2]]
                     session.command(data.get("action"))
+                    self.send(202, session.view("public"))
+                elif len(path) == 4 and path[:2] == ["api", "games"] and path[3] == "human":
+                    session = application.sessions.get(path[2]) or application.resume(path[2])
+                    session.human_action(data)
                     self.send(202, session.view("public"))
                 else:
                     raise KeyError()
